@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Building2, Activity, Calendar, Users, Home, Zap, DollarSign, RefreshCw, Loader2 } from 'lucide-react';
 import { quickActions } from './_services/constants';
@@ -17,16 +18,37 @@ import { roomAssignmentService } from '@/services/roomAssignmentService';
 import { invoiceService } from '@/services/invoiceService';
 import type { BuildingNodeResponseDto } from '@/types/models';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/app/(auth)/context/auth-context';
 
 export default function AdminCommandCenter() {
+  const router = useRouter();
+  const { user } = useAuth();
   const { t, language } = useLanguage();
+  const normalizedRoles = (user?.roles || []).map((r) =>
+    r.replace(/^ROLE_/i, '').toUpperCase()
+  );
+  const isManagerOnly =
+    normalizedRoles.includes('MANAGER') &&
+    !normalizedRoles.includes('ADMIN') &&
+    !normalizedRoles.includes('STAFF');
+
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [blocksData, setBlocksData] = useState<Block[]>([]);
   const [metrics, setMetrics] = useState<OverviewMetric[]>([]);
   const [recentActivities, setRecentActivities] = useState<ActivityItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    if (isManagerOnly) {
+      router.replace('/platform/analytics/insights');
+    }
+  }, [isManagerOnly, router]);
+
   const loadDashboardData = useCallback(async () => {
+    if (isManagerOnly) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const [allNodesRes, treeRes, ticketsPage, usersList, assignmentsList, invoicesList] = await Promise.allSettled([
@@ -160,7 +182,7 @@ export default function AdminCommandCenter() {
     } finally {
       setIsLoading(false);
     }
-  }, [t, language]);
+  }, [isManagerOnly, t, language]);
 
   useEffect(() => {
     loadDashboardData();

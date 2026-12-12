@@ -437,9 +437,7 @@ export default function AdminTransfersPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          if (req.toRoomId) {
-                            setTargetRoomNodeId(req.toRoomId);
-                          }
+                          setTargetRoomNodeId(req.toRoomId || rooms[0]?.id || '');
                           setExecuteModalReq(req);
                         }}
                         className="flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 shadow-sm transition"

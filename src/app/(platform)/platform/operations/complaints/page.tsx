@@ -10,7 +10,9 @@ import { StatusCards } from './_components/StatusCards';
 import { ComplaintsListView } from './_components/ComplaintsListView';
 import { ComplaintDetailModal } from './_components/ComplaintDetailModal';
 import { transferRequestService } from '@/services/transferRequestService';
+import { extractPlacementError, getPlacementFailureMessage } from '@/lib/placementErrors';
 import type { TransferRequestResponseDto } from '@/types/models';
+import { toast } from 'sonner';
 
 const currentUser = { id: 'admin-1', name: 'System Admin', role: 'admin' };
 
@@ -201,49 +203,61 @@ export default function ComplaintsPage() {
   };
 
   const handleResolve = async (complaintId: string) => {
-    try {
-      await transferRequestService
-        .updateStatus(complaintId, { status: 'APPROVED' })
-        .catch(() => {});
-    } catch (e) {
-      console.warn(e);
+    const existing = complaints.find((c) => c.id === complaintId);
+    if (existing && (existing.status === 'resolved' || existing.status === 'closed')) {
+      toast.info('Yêu cầu này đã được quyết định trước đó.');
+      return;
     }
-    setComplaints((prev) =>
-      prev.map((c) => {
-        if (c.id === complaintId) {
-          return {
-            ...c,
-            status: 'resolved',
-            resolvedAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        return c;
-      })
-    );
+
+    try {
+      const res = await transferRequestService.updateStatus(complaintId, { status: 'APPROVED' });
+      if (res.executionStatus === 'MOVED') {
+        toast.success('Đã duyệt và chuyển phòng thành công!');
+      } else if (res.executionStatus === 'WAITING') {
+        toast.info('Đã duyệt yêu cầu. Đang chờ xếp phòng đích (sinh viên vẫn ở phòng cũ).');
+      } else if (res.executionStatus === 'FAILED') {
+        toast.error(
+          `Đã duyệt nhưng thực thi chuyển phòng thất bại: ${getPlacementFailureMessage(
+            res.failureCode,
+            res.failureReason
+          )}`
+        );
+      } else {
+        toast.success('Đã duyệt yêu cầu.');
+      }
+
+      setComplaints((prev) =>
+        prev.map((c) => (c.id === complaintId ? mapTransferRequestToComplaint(res) : c))
+      );
+    } catch (e: unknown) {
+      const parsed = extractPlacementError(e, 'Không thể duyệt yêu cầu.');
+      toast.error(parsed.message);
+      if (parsed.isConflict) {
+        await loadComplaints();
+      }
+    }
   };
 
   const handleCloseComplaint = async (complaintId: string) => {
-    try {
-      await transferRequestService
-        .updateStatus(complaintId, { status: 'REJECTED' })
-        .catch(() => {});
-    } catch (e) {
-      console.warn(e);
+    const existing = complaints.find((c) => c.id === complaintId);
+    if (existing && (existing.status === 'resolved' || existing.status === 'closed')) {
+      toast.info('Yêu cầu này đã được quyết định trước đó.');
+      return;
     }
-    setComplaints((prev) =>
-      prev.map((c) => {
-        if (c.id === complaintId) {
-          return {
-            ...c,
-            status: 'closed',
-            closedAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        return c;
-      })
-    );
+
+    try {
+      const res = await transferRequestService.updateStatus(complaintId, { status: 'REJECTED' });
+      toast.success('Đã từ chối yêu cầu.');
+      setComplaints((prev) =>
+        prev.map((c) => (c.id === complaintId ? mapTransferRequestToComplaint(res) : c))
+      );
+    } catch (e: unknown) {
+      const parsed = extractPlacementError(e, 'Không thể từ chối yêu cầu.');
+      toast.error(parsed.message);
+      if (parsed.isConflict) {
+        await loadComplaints();
+      }
+    }
   };
 
   const handleAddComment = (complaintId: string, content: string) => {

@@ -61,22 +61,29 @@ export function extractPlacementError(
   const status = err.response?.status;
   const data = err.response?.data;
 
-  if (status === 409) {
-    return {
-      status,
-      code: "ALLOCATION_BUSY",
-      message:
-        data?.message ||
-        "Hệ thống xếp phòng đang bận hoặc yêu cầu đã thay đổi trạng thái, vui lòng thử lại.",
-      isBusy: true,
-      isConflict: true,
-    };
-  }
-
   const firstError = Array.isArray(data?.result)
     ? (data.result[0] as BackendFieldError | undefined)
     : undefined;
   const rejectedCode = firstError?.rejectedValue;
+
+  if (status === 409) {
+    const backendMsg = firstError?.message || data?.message || "";
+    const isLockBusy =
+      rejectedCode === "ALLOCATION_BUSY" ||
+      /busy|lock|bận/i.test(backendMsg);
+
+    return {
+      status,
+      code: isLockBusy ? "ALLOCATION_BUSY" : rejectedCode,
+      message:
+        backendMsg ||
+        (isLockBusy
+          ? PLACEMENT_FAILURE_MESSAGES.ALLOCATION_BUSY
+          : "Yêu cầu đã thay đổi trạng thái hoặc xung đột dữ liệu, hệ thống sẽ tải lại."),
+      isBusy: isLockBusy,
+      isConflict: true,
+    };
+  }
 
   if (rejectedCode && rejectedCode in PLACEMENT_FAILURE_MESSAGES) {
     return {

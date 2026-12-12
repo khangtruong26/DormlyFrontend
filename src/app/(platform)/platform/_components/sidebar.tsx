@@ -112,26 +112,26 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
     !normalizedRoles.includes("ADMIN") &&
     !normalizedRoles.includes("STAFF");
 
-  const MANAGER_FORBIDDEN_HREFS = new Set([
-    "/platform/residents/accounts",
-    "/platform/communication/notifications",
-    "/platform/settings/structure",
-    "/platform/settings/roles",
+  const MANAGER_ALLOWED_HREFS = new Set([
+    "/platform/analytics/insights",
+    "/platform/operations/tickets",
   ]);
 
   const menuItems = isManagerOnly
     ? rawMenuItems
-        .map((item) =>
-          item.submenu
-            ? {
-                ...item,
-                submenu: item.submenu.filter(
-                  (sub) => !MANAGER_FORBIDDEN_HREFS.has(sub.href)
-                ),
-              }
-            : item
-        )
-        .filter((item) => !item.submenu || item.submenu.length > 0)
+        .map((item) => {
+          if (item.href) {
+            return MANAGER_ALLOWED_HREFS.has(item.href) ? item : null;
+          }
+          if (item.submenu) {
+            const allowedSubs = item.submenu.filter((sub) =>
+              MANAGER_ALLOWED_HREFS.has(sub.href)
+            );
+            return allowedSubs.length > 0 ? { ...item, submenu: allowedSubs } : null;
+          }
+          return null;
+        })
+        .filter((item): item is MenuItem => item !== null)
     : rawMenuItems;
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     "platform.residents": true,
@@ -185,7 +185,7 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
       {/* Header */}
       <div className="flex h-20 items-center justify-between px-5 border-b border-white/45">
         <Link
-          href="/platform/dashboard"
+          href={isManagerOnly ? "/platform/analytics/insights" : "/platform/dashboard"}
           className={cn("flex items-center gap-3", collapsed && "justify-center")}
         >
           <div className="flex h-11 w-11 items-center justify-center">

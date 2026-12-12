@@ -5,9 +5,14 @@ export function getRedirectPathByRole(roles: string[] = []): string {
 
   const normalized = roles.map((r) => r.toLowerCase().replace("role_", ""));
 
-  // Platform roles: Manager, Admin, Staff
-  if (normalized.some((r) => ["manager", "admin", "staff"].includes(r))) {
+  // Admin / Staff go to main operational dashboard
+  if (normalized.some((r) => ["admin", "staff"].includes(r))) {
     return "/platform/dashboard";
+  }
+
+  // Manager-only goes to analytics insights (avoids 403 on building/resident endpoints)
+  if (normalized.includes("manager")) {
+    return "/platform/analytics/insights";
   }
 
   // Student roles: Student, User, Resident

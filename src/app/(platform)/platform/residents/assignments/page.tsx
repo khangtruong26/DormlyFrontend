@@ -361,7 +361,7 @@ export default function AssignmentsPage() {
   const handleConfirmAutoAssignAll = async (students: StudentAssignment[]) => {
     setIsProcessing(true);
     let successCount = 0;
-    let failCount = 0;
+    const failReasons: string[] = [];
 
     for (const student of students) {
       try {
@@ -370,17 +370,20 @@ export default function AssignmentsPage() {
           startDate: new Date().toISOString(),
         });
         successCount++;
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.error(`Auto assign failed for ${student.name}:`, e);
-        failCount++;
+        const parsed = extractPlacementError(e, 'Lỗi xếp phòng tự động');
+        failReasons.push(`${student.name}: ${parsed.message}`);
       }
     }
 
     if (successCount > 0) {
       toast.success(t("common.completed", `Auto assigned ${successCount} candidates successfully`));
     }
-    if (failCount > 0) {
-      toast.error(t("common.cancel", `Auto assign failed for ${failCount} candidates`));
+    if (failReasons.length > 0) {
+      const preview = failReasons.slice(0, 2).join(' | ');
+      const suffix = failReasons.length > 2 ? ` (+${failReasons.length - 2} khác)` : '';
+      toast.error(`Xếp tự động thất bại (${failReasons.length}): ${preview}${suffix}`);
     }
 
     await loadData();
