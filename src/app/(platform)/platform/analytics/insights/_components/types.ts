@@ -15,9 +15,9 @@ export interface FilterOptions {
 
 export interface KpiData {
   label: string;
-  value: number | string;
-  change?: number;
-  trend?: 'up' | 'down' | 'neutral';
+  value: number | string | null;
+  change?: number | null;
+  trend?: 'up' | 'down' | 'neutral' | null;
   icon?: React.ReactNode;
 }
 

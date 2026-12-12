@@ -114,6 +114,7 @@ export const viDictionary: Dictionary = {
     residentDocuments: "Hồ sơ Cư dân",
     buildingMap: "Sơ đồ Tòa nhà & Phòng",
     serviceTickets: "Phiếu Bảo trì & Sự cố",
+    incidents: "Sự cố hệ thống",
     roomTransfers: "Nguyện vọng Đổi phòng",
     invoicesBilling: "Hóa đơn & Thanh toán",
     announcementsNews: "Thông báo & Bản tin",

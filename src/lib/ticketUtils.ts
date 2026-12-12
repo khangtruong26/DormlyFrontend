@@ -173,7 +173,7 @@ export function formatCloseReason(closeReason?: string | null): string {
 
 export function formatDurationMinutes(minutes?: number | null): string {
   if (minutes === null || minutes === undefined || Number.isNaN(minutes)) {
-    return "—";
+    return "Chưa đủ dữ liệu.";
   }
   if (minutes < 60) {
     return `${Math.round(minutes)} phút`;
@@ -187,9 +187,9 @@ export function formatDurationMinutes(minutes?: number | null): string {
 
 export function formatPercentRate(rate?: number | null): string {
   if (rate === null || rate === undefined || Number.isNaN(rate)) {
-    return "—";
+    return "Chưa đủ dữ liệu.";
   }
-  // Backend may express rates as 0..1 ratio or 0..100 percentage
+  // Backend expresses rates as 0..1 ratio
   const pct = rate <= 1 ? rate * 100 : rate;
   return `${pct.toFixed(1)}%`;
 }

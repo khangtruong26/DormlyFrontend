@@ -112,6 +112,7 @@ export const enDictionary = {
     residentDocuments: "Resident Documents",
     buildingMap: "Building Map & Rooms",
     serviceTickets: "Service Tickets",
+    incidents: "System Incidents",
     roomTransfers: "Room Transfers",
     invoicesBilling: "Invoices & Billing",
     announcementsNews: "Notifications & News",

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Bell,
   Bot,
@@ -38,6 +38,7 @@ import { useAuth } from "@/app/(auth)/context/auth-context";
 import { notificationService } from "@/services/notificationService";
 import type { InboxNotificationResponseDto } from "@/types/models";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { StudentIncidentDetailModal } from "./StudentIncidentDetailModal";
 
 interface NavItem {
   keyPath: string;
@@ -67,6 +68,37 @@ export function StudentShellNav() {
 
   const [notifications, setNotifications] = useState<InboxNotificationResponseDto[]>([]);
   const [loadingNotifs, setLoadingNotifs] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
+
+  const fetchUnreadCount = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await notificationService.getUnreadCount();
+      setUnreadCount(res?.count ?? 0);
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, [user]);
+
+  const fetchNotifications = useCallback(async () => {
+    if (!user) return;
+    setLoadingNotifs(true);
+    try {
+      const res = await notificationService.getMyNotifications({
+        page: 0,
+        size: 20,
+        ...(unreadOnly ? { unreadOnly: true } : {}),
+      });
+      setNotifications(res?.content || []);
+    } catch (e) {
+      console.warn("Could not fetch student notifications:", e);
+    } finally {
+      setLoadingNotifs(false);
+    }
+  }, [user, unreadOnly]);
 
   useEffect(() => {
     if (user) {
@@ -84,16 +116,49 @@ export function StudentShellNav() {
         initials,
       });
 
-      setLoadingNotifs(true);
-      notificationService
-        .getMyNotifications({ page: 0, size: 20 })
-        .then((res) => {
-          setNotifications(res?.content || []);
-        })
-        .catch((e) => console.warn("Could not fetch student notifications:", e))
-        .finally(() => setLoadingNotifs(false));
+      void fetchUnreadCount();
     }
-  }, [user]);
+  }, [user, fetchUnreadCount]);
+
+  useEffect(() => {
+    if (!user) return;
+    void fetchNotifications();
+  }, [user, fetchNotifications]);
+
+  // Poll unread-count on window focus and every 60 seconds
+  useEffect(() => {
+    if (!user) return;
+    const onFocus = () => {
+      void fetchUnreadCount();
+    };
+    window.addEventListener("focus", onFocus);
+    const intervalId = window.setInterval(() => {
+      void fetchUnreadCount();
+    }, 60_000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(intervalId);
+    };
+  }, [user, fetchUnreadCount]);
+
+  const handleNotificationClick = async (n: InboxNotificationResponseDto) => {
+    if (n.type !== "INCIDENT") return;
+    if (!n.readAt) {
+      try {
+        const updated = await notificationService.markRead(n.id);
+        setNotifications((prev) =>
+          prev.map((item) => (item.id === n.id ? updated : item))
+        );
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      } catch {
+        // Proceed to open incident detail even if markRead fails
+      }
+    }
+    if (n.incidentId) {
+      setNotifPopoverOpen(false);
+      setSelectedIncidentId(n.incidentId);
+    }
+  };
 
   const isActive = (defaultLabel: string, href: string) => {
     if (defaultLabel === "My Room" || defaultLabel === "Residence") {
@@ -236,7 +301,7 @@ export function StudentShellNav() {
           </Popover>
 
           {/* Student Notifications Popover */}
-          <Popover>
+          <Popover open={notifPopoverOpen} onOpenChange={setNotifPopoverOpen}>
             <PopoverTrigger asChild>
               <Button
                 variant="ghost"
@@ -244,9 +309,9 @@ export function StudentShellNav() {
                 className="relative h-9 w-9 rounded-full border border-white/60 bg-white/32 text-stone-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:bg-white/55"
               >
                 <Bell className="h-4 w-4" />
-                {notifications.length > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-600 text-[10px] font-bold text-white shadow-sm">
-                    {notifications.length}
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-amber-600 text-[10px] font-bold text-white shadow-sm">
+                    {unreadCount}
                   </span>
                 )}
               </Button>
@@ -261,37 +326,80 @@ export function StudentShellNav() {
                     <Bell className="h-4 w-4 text-[#c3a26c]" />
                     <span>{t('common.notifications', 'Student Notifications')}</span>
                   </div>
-                  <span className="text-[11px] font-semibold text-stone-500 bg-white/60 px-2 py-0.5 rounded-full">
-                    {notifications.length} {t('common.notifications', 'notifications')}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setUnreadOnly((v) => !v)}
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[11px] font-semibold transition",
+                        unreadOnly
+                          ? "bg-[#2f2a24] text-white"
+                          : "bg-white/70 text-stone-600 hover:bg-white"
+                      )}
+                    >
+                      Chưa đọc ({unreadCount})
+                    </button>
+                  </div>
                 </div>
 
                 {loadingNotifs ? (
                   <div className="py-6 text-center text-xs text-stone-500">{t('common.loading', 'Loading notifications...')}</div>
                 ) : notifications.length > 0 ? (
                   <div className="space-y-2">
-                    {notifications.map((n) => (
-                      <div key={n.id} className="rounded-xl border border-white/60 bg-white/50 p-3 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            {n.type === 'INCIDENT' && (
-                              <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                                {n.incidentCode || 'INCIDENT'}
+                    {notifications.map((n) => {
+                      const isIncident = n.type === 'INCIDENT';
+                      const isUnreadIncident = isIncident && !n.readAt;
+                      return (
+                        <div
+                          key={n.id}
+                          role={isIncident ? "button" : undefined}
+                          tabIndex={isIncident ? 0 : undefined}
+                          onClick={() => {
+                            if (isIncident) void handleNotificationClick(n);
+                          }}
+                          onKeyDown={(e) => {
+                            if (isIncident && (e.key === "Enter" || e.key === " ")) {
+                              e.preventDefault();
+                              void handleNotificationClick(n);
+                            }
+                          }}
+                          className={cn(
+                            "rounded-xl border p-3 space-y-1 transition",
+                            isIncident && "cursor-pointer hover:border-[#c3a26c]",
+                            isUnreadIncident
+                              ? "border-amber-300 bg-amber-50/90"
+                              : "border-white/60 bg-white/50"
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              {isUnreadIncident && (
+                                <span className="h-2 w-2 shrink-0 rounded-full bg-amber-600" />
+                              )}
+                              {isIncident && (
+                                <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                  {n.incidentCode || 'INCIDENT'}
+                                </span>
+                              )}
+                              <span className="font-semibold text-xs text-stone-900 truncate">
+                                {n.title || t('common.notifications', 'Dormitory Notice')}
                               </span>
-                            )}
-                            <span className="font-semibold text-xs text-stone-900 truncate">
-                              {n.title || t('common.notifications', 'Dormitory Notice')}
+                            </div>
+                            <span className="shrink-0 text-[10px] text-stone-400">
+                              {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
                             </span>
                           </div>
-                          <span className="shrink-0 text-[10px] text-stone-400">
-                            {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
-                          </span>
+                          {n.message && (
+                            <p className="text-xs text-stone-600 leading-snug">{n.message}</p>
+                          )}
+                          {isIncident && (
+                            <p className="text-[10px] font-medium text-[#9d7443]">
+                              {n.readAt ? "Đã đọc · Xem chi tiết sự cố →" : "Chưa đọc · Nhấn để xem & đánh dấu đã đọc →"}
+                            </p>
+                          )}
                         </div>
-                        {n.message && (
-                          <p className="text-xs text-stone-600 leading-snug">{n.message}</p>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="py-6 text-center text-xs text-stone-500">{t('common.systemNormal', 'No notifications.')}</div>
@@ -386,6 +494,11 @@ export function StudentShellNav() {
           );
         })}
       </nav>
+
+      <StudentIncidentDetailModal
+        incidentId={selectedIncidentId}
+        onClose={() => setSelectedIncidentId(null)}
+      />
     </>
   );
 }

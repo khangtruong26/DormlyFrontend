@@ -46,8 +46,9 @@ export function OperationsTab() {
 
   const createdVsResolvedData = data.resolutionTrends.map((item) => ({
     month: item.month,
-    created: (item as any).created || 0,
-    resolved: (item as any).resolved || 0,
+    created: item.created ?? 0,
+    resolved: item.resolved ?? 0,
+    days: item.days,
   }));
 
   const CustomBarTooltip = ({ active, payload, label }: any) => {
@@ -64,8 +65,12 @@ export function OperationsTab() {
 
   const CustomAreaTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
-      const created = payload.find((p: any) => p.dataKey === 'created')?.value || 0;
-      const resolved = payload.find((p: any) => p.dataKey === 'resolved')?.value || 0;
+      const row = payload[0]?.payload as
+        | { created?: number; resolved?: number; days?: number | null }
+        | undefined;
+      const created = row?.created ?? 0;
+      const resolved = row?.resolved ?? 0;
+      const days = row?.days;
       const gap = created - resolved;
       
       return (
@@ -79,6 +84,14 @@ export function OperationsTab() {
             <div className="flex items-center justify-between gap-4 text-sm">
               <span className="text-stone-600">{t("common.completed", "Resolved")}</span>
               <span className="font-semibold text-stone-900">{resolved} {t("student.maintenanceRequests", "tickets")}</span>
+            </div>
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-stone-600">TB giải quyết</span>
+              <span className="font-semibold text-stone-900">
+                {days === null || days === undefined
+                  ? "Chưa đủ dữ liệu."
+                  : `${days.toFixed(1)} ngày`}
+              </span>
             </div>
             {gap !== 0 && (
               <div className="mt-2 pt-2 border-t border-stone-100">

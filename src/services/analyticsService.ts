@@ -42,7 +42,7 @@ export interface AnalyticsOperationsResult {
   kpis: KpiData[];
   byCategory: TicketCategoryData[];
   statusDistribution: { name: string; value: number; color: string }[];
-  resolutionTrends: { month: string; days: number }[];
+  resolutionTrends: { month: string; created?: number; resolved?: number; days: number | null }[];
   complaintsByType: { type: string; count: number }[];
   complaintsTrends: { month: string; count: number }[];
 }

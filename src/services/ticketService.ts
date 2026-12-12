@@ -363,7 +363,8 @@ export const ticketService = {
   },
 
   /**
-   * Admin/Staff Phase 3: Get SLA & operational metrics summary
+   * Admin/Staff/Manager Phase 3: Get SLA & operational metrics summary
+   * GET /api/tickets/metrics
    */
   async getMetrics(
     params?: TicketMetricsParams
@@ -371,13 +372,16 @@ export const ticketService = {
     const queryParams: Record<string, unknown> = {};
     if (params?.from) queryParams.from = params.from;
     if (params?.to) queryParams.to = params.to;
+    if (params?.asOf) queryParams.asOf = params.asOf;
     if (params?.category) queryParams.category = params.category;
     if (params?.priority) queryParams.priority = params.priority;
     if (params?.buildingNodeId) queryParams.buildingNodeId = params.buildingNodeId;
-    if (params?.assigneeId) queryParams.assigneeId = params.assigneeId;
+    if (params?.unassigned) {
+      queryParams.unassigned = true;
+    } else if (params?.assigneeId) {
+      queryParams.assigneeId = params.assigneeId;
+    }
     if (params?.cohort) queryParams.cohort = params.cohort;
-    if (params?.cycleType) queryParams.cycleType = params.cycleType;
-    if (params?.metric) queryParams.metric = params.metric;
 
     const { data } = await api.get<ApiResponse<TicketMetricsResponseDto>>(
       "/api/tickets/metrics",
@@ -388,6 +392,7 @@ export const ticketService = {
 
   /**
    * Admin/Staff Phase 3: Get paginated drill-down records for a specific SLA metric
+   * GET /api/tickets/metrics/records
    */
   async getMetricRecords(
     params: TicketMetricsParams & { metric: TicketMetricType }
@@ -399,10 +404,15 @@ export const ticketService = {
     };
     if (params.from) queryParams.from = params.from;
     if (params.to) queryParams.to = params.to;
+    if (params.asOf) queryParams.asOf = params.asOf;
     if (params.category) queryParams.category = params.category;
     if (params.priority) queryParams.priority = params.priority;
     if (params.buildingNodeId) queryParams.buildingNodeId = params.buildingNodeId;
-    if (params.assigneeId) queryParams.assigneeId = params.assigneeId;
+    if (params.unassigned) {
+      queryParams.unassigned = true;
+    } else if (params.assigneeId) {
+      queryParams.assigneeId = params.assigneeId;
+    }
     if (params.cohort) queryParams.cohort = params.cohort;
 
     const { data } = await api.get<ApiResponse<PageResponse<TicketMetricRecordDto>>>(

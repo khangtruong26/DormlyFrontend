@@ -1,3 +1,4 @@
+import type { LinkedIncidentSummaryDto } from "@/types/incident";
 import type {
   TicketAllowedAction,
   TicketCategory as SharedTicketCategory,
@@ -98,6 +99,7 @@ export interface TicketDetail extends TicketSummary {
   latestResolvedAt?: string | null;
   confirmationDueAt?: string | null;
   confirmationRemindedAt?: string | null;
+  linkedIncident?: LinkedIncidentSummaryDto | null;
   reopenEligibleUntil?: string | null;
   reopenRequest?: TicketReopenRequestDto | null;
   replayed?: boolean | null;

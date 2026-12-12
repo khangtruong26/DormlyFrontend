@@ -8,6 +8,7 @@ import { QuickActions } from "./_components/quick-actions";
 import { CommunityHighlights } from "./_components/community-highlights";
 import { RequestUpdates } from "./_components/request-updates";
 import { MyResidence } from "./_components/my-residence";
+import { StudentIncidentsBanner } from "../_components/StudentIncidentsBanner";
 import type { WeatherData } from "./_components/types";
 import { roomAssignmentService } from "@/services/roomAssignmentService";
 import { buildingService } from "@/services/buildingService";
@@ -178,6 +179,11 @@ export default function StudentHomePage() {
               isAssigned={residenceInfo.isAssigned}
             />
           </div>
+        </section>
+
+        {/* Active Infrastructure Incidents */}
+        <section className="mt-6">
+          <StudentIncidentsBanner />
         </section>
 
         {/* Grid 2 columns */}

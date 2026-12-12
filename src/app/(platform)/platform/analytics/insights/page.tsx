@@ -1,23 +1,48 @@
 // app/(platform)/analytics/insights/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/_components/ui/tabs';
 import { OverviewTab } from './_components/OverviewTab';
 import { ResidentsTab } from './_components/ResidentsTab';
 import { OperationsTab } from './_components/OperationsTab';
 import { PerformanceTab } from './_components/PerformanceTab';
+import { IncidentKpisTab } from './_components/IncidentKpisTab';
 import { DateRangeFilter } from './_components/DateRangeFilter';
 import { DateRange } from './_components/types';
 import { BarChart3 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/app/(auth)/context/auth-context';
+import { useTicketMetrics } from '../../operations/tickets/hooks/useTicketMetrics';
+import { TicketMetricsView } from '../../operations/tickets/_components/TicketMetricsView';
 
-export default function InsightsPage() {
+function InsightsPageContent() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') || 'overview';
+  const [activeTab, setActiveTab] = useState(initialTab);
+
   const [dateRange, setDateRange] = useState<DateRange>({
     from: new Date(new Date().getFullYear(), new Date().getMonth() - 6, 1),
     to: new Date(),
+  });
+
+  const isManagerOnly = useMemo(() => {
+    const normalized = (user?.roles || []).map((r) =>
+      r.replace(/^ROLE_/i, '').toUpperCase()
+    );
+    return (
+      normalized.includes('MANAGER') &&
+      !normalized.includes('ADMIN') &&
+      !normalized.includes('STAFF')
+    );
+  }, [user?.roles]);
+
+  const ticketMetrics = useTicketMetrics(activeTab === 'ticket-kpis', {
+    canViewRecords: !isManagerOnly,
   });
 
   return (
@@ -53,8 +78,8 @@ export default function InsightsPage() {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="mb-6 inline-flex h-auto w-full justify-start gap-2 rounded-xl bg-white/40 p-1 backdrop-blur-sm">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="mb-6 inline-flex h-auto w-full flex-wrap justify-start gap-2 rounded-xl bg-white/40 p-1 backdrop-blur-sm">
             <TabsTrigger
               value="overview"
               className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
@@ -72,6 +97,18 @@ export default function InsightsPage() {
               className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               {t("platform.liveOperations", "Operations")}
+            </TabsTrigger>
+            <TabsTrigger
+              value="ticket-kpis"
+              className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
+            >
+              Ticket KPIs
+            </TabsTrigger>
+            <TabsTrigger
+              value="incidents"
+              className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
+            >
+              Incident KPIs
             </TabsTrigger>
             <TabsTrigger
               value="performance"
@@ -93,11 +130,42 @@ export default function InsightsPage() {
             <OperationsTab />
           </TabsContent>
 
+          <TabsContent value="ticket-kpis" className="mt-0">
+            <TicketMetricsView
+              params={ticketMetrics.params}
+              onUpdateFilters={ticketMetrics.updateFilters}
+              selectedMetric={ticketMetrics.selectedMetric}
+              onSelectMetric={ticketMetrics.setSelectedMetric}
+              metrics={ticketMetrics.metrics}
+              records={ticketMetrics.records}
+              recordsPage={ticketMetrics.recordsPage}
+              recordsTotalPages={ticketMetrics.recordsTotalPages}
+              onRecordsPageChange={ticketMetrics.setRecordsPage}
+              canViewRecords={!isManagerOnly}
+              loading={ticketMetrics.loading}
+              recordsLoading={ticketMetrics.recordsLoading}
+              error={ticketMetrics.error}
+              onRefresh={ticketMetrics.refetch}
+            />
+          </TabsContent>
+
+          <TabsContent value="incidents" className="mt-0">
+            <IncidentKpisTab canViewRecords={!isManagerOnly} />
+          </TabsContent>
+
           <TabsContent value="performance" className="mt-0">
             <PerformanceTab />
           </TabsContent>
         </Tabs>
       </div>
     </motion.div>
+  );
+}
+
+export default function InsightsPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-stone-500">Đang tải...</div>}>
+      <InsightsPageContent />
+    </Suspense>
   );
 }

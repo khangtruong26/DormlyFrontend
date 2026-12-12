@@ -1,4 +1,5 @@
 // Complete data models mapping from Dormly Backend (Spring Boot 3.5)
+import type { LinkedIncidentSummaryDto } from "./incident";
 
 // ================= AUTH MODELS =================
 export interface LoginRequest {
@@ -448,6 +449,7 @@ export interface TicketDetailResponseDto {
   overdueSource?: string | null;
   reopenRequest?: TicketReopenRequestDto | null;
   replayed?: boolean | null;
+  linkedIncident?: LinkedIncidentSummaryDto | null;
 }
 
 export interface TicketAssigneeResponseDto {
@@ -589,12 +591,14 @@ export interface TicketMetricsParams {
   metric?: TicketMetricType;
   from?: string;
   to?: string;
+  asOf?: string;
   category?: TicketCategory;
   priority?: TicketPriority;
   buildingNodeId?: string;
   assigneeId?: string;
+  unassigned?: boolean;
   cycleType?: string;
-  cohort?: string;
+  cohort?: "LIVE" | "DEMO" | string;
   page?: number;
   size?: number;
 }
@@ -630,6 +634,10 @@ export interface TicketReworkMetricDto {
 
 export interface TicketReopenMetricDto {
   reopenRate?: number | null;
+  approvedReopenRate?: number | null;
+  eligibleTicketCount?: number;
+  requestedTicketCount?: number;
+  approvedTicketCount?: number;
   eligibleClosureCount: number;
   reopenRequestCount: number;
   pendingCount: number;
@@ -643,7 +651,13 @@ export interface TicketClosureMetricDto {
   studentConfirmedCount: number;
   autoClosedCount: number;
   adminClosedCount: number;
+  unknownCount?: number;
   distinctTicketCount: number;
+}
+
+export interface TicketBacklogGroupDto {
+  id: string | null;
+  count: number;
 }
 
 export interface TicketBacklogMetricDto {
@@ -651,6 +665,9 @@ export interface TicketBacklogMetricDto {
   inProgressCount: number;
   unassignedCount: number;
   byPriority?: Partial<Record<TicketPriority, number>>;
+  byAge?: Record<string, number>;
+  byArea?: TicketBacklogGroupDto[];
+  byAssignee?: TicketBacklogGroupDto[];
   resolvedAwaitingConfirmationCount: number;
   closedAwaitingReviewCount: number;
 }
@@ -681,10 +698,22 @@ export interface TicketMetricRecordDto {
   resolvedAt?: string | null;
   closedAt?: string | null;
   baselineDueAt?: string | null;
+  endedAt?: string | null;
   calculatedValue?: number | null;
   included: boolean;
   exclusionReason?: string | null;
   breached: boolean;
+  obligationCount?: number | null;
+  breachedObligationCount?: number | null;
+  closeReason?: TicketCloseReason | null;
+  closeNote?: string | null;
+  reopenRequestId?: string | null;
+  reopenStatus?: string | null;
+  status?: TicketStatus | null;
+  priority?: TicketPriority | null;
+  buildingNodeId?: string | null;
+  assigneeIds?: string[] | null;
+  ageBucket?: string | null;
 }
 
 // ================= INVOICE MODELS =================

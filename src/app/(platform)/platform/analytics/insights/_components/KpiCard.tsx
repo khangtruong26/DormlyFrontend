@@ -76,7 +76,10 @@ export function KpiCard({ data, index }: KpiCardProps) {
     }
   };
 
-  const getLocalizedValue = (val: any) => {
+  const getLocalizedValue = (val: number | string | null | undefined) => {
+    if (val === null || val === undefined) {
+      return 'Chưa đủ dữ liệu.';
+    }
     if (typeof val === 'string') {
       if (language === 'en') {
         return val.replace('phút', 'min').replace('ngày', 'days');
@@ -107,9 +110,18 @@ export function KpiCard({ data, index }: KpiCardProps) {
       className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow"
     >
       <p className="text-sm font-medium text-stone-500">{getLocalizedLabel(data.label)}</p>
-      <div className="mt-2 flex items-baseline justify-between">
-        <span className="text-3xl font-semibold text-stone-900">{getLocalizedValue(data.value)}</span>
-        {data.change !== undefined && (
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <span
+          className={cn(
+            'font-semibold text-stone-900',
+            data.value === null || data.value === undefined
+              ? 'text-base text-stone-500'
+              : 'text-3xl'
+          )}
+        >
+          {getLocalizedValue(data.value)}
+        </span>
+        {data.change !== undefined && data.change !== null && (
           <div className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", getTrendColor())}>
             {getTrendIcon()}
             <span>{Math.abs(data.change)}%</span>

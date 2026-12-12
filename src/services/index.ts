@@ -11,6 +11,7 @@ export * from "./buildingService";
 export * from "./roomAssignmentService";
 export * from "./transferRequestService";
 export * from "./ticketService";
+export * from "./incidentService";
 export * from "./invoiceService";
 export * from "./announcementService";
 export * from "./notificationService";

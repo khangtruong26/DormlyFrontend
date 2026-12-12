@@ -21,6 +21,8 @@ import {
   ResolvedConfirmationBanner,
   StudentReasonDialog,
 } from "./student-phase3-panels";
+import { StudentIncidentDetailModal } from "../../_components/StudentIncidentDetailModal";
+import { INCIDENT_STATUS_BADGE, INCIDENT_STATUS_LABEL } from "@/lib/incidentUtils";
 import { ticketService } from "../services/ticketService";
 import {
   formatCloseReason,
@@ -106,6 +108,9 @@ export function RequestDetailModal({
   const [isSending, setIsSending] = useState(false);
   const [reasonDialogMode, setReasonDialogMode] = useState<
     "rework" | "reopen" | null
+  >(null);
+  const [linkedIncidentOpenId, setLinkedIncidentOpenId] = useState<
+    string | null
   >(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -252,6 +257,49 @@ export function RequestDetailModal({
           ) : (
             <>
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Linked Incident Summary Card */}
+                {ticket.linkedIncident && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLinkedIncidentOpenId(ticket.linkedIncident!.id)
+                    }
+                    className="w-full text-left rounded-2xl border border-amber-200 bg-amber-50/85 p-4 transition hover:border-[#c3a26c] hover:bg-amber-50 space-y-1.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-stone-900 px-2 py-0.5 text-[11px] font-semibold text-white">
+                          {ticket.linkedIncident.code}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                            INCIDENT_STATUS_BADGE[ticket.linkedIncident.status]
+                          }`}
+                        >
+                          {INCIDENT_STATUS_LABEL[ticket.linkedIncident.status]}
+                        </span>
+                      </div>
+                      <span className="text-xs font-semibold text-[#9d7443] underline-offset-2 hover:underline">
+                        Xem chi tiết sự cố →
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-stone-900">
+                      Sự cố liên kết: {ticket.linkedIncident.title}
+                    </p>
+                    <p className="text-xs text-stone-600">
+                      Cập nhật kế tiếp:{" "}
+                      {formatTicketDateTime(
+                        ticket.linkedIncident.nextUpdateDueAt
+                      )}
+                      {ticket.linkedIncident.estimatedRestoreAt
+                        ? ` · Dự kiến khôi phục: ${formatTicketDateTime(
+                            ticket.linkedIncident.estimatedRestoreAt
+                          )}`
+                        : ""}
+                    </p>
+                  </button>
+                )}
+
                 {/* Phase 3: Resolved Confirmation Banner (§5.1 & §5.2) */}
                 {ticket.status === "RESOLVED" && (
                   <ResolvedConfirmationBanner
@@ -661,6 +709,11 @@ export function RequestDetailModal({
             await onSubmitReopen(reason, files);
           }
         }}
+      />
+
+      <StudentIncidentDetailModal
+        incidentId={linkedIncidentOpenId}
+        onClose={() => setLinkedIncidentOpenId(null)}
       />
     </>
   );

@@ -60,6 +60,7 @@ const rawMenuItems: MenuItem[] = [
     submenu: [
       { keyPath: "platform.buildingMap", defaultLabel: "Building Map & Rooms", href: "/platform/operations/rooms" },
       { keyPath: "platform.serviceTickets", defaultLabel: "Service Tickets", href: "/platform/operations/tickets" },
+      { keyPath: "platform.incidents", defaultLabel: "System Incidents", href: "/platform/operations/incidents" },
       { keyPath: "platform.roomTransfers", defaultLabel: "Room Transfers", href: "/platform/operations/transfers" },
       { keyPath: "platform.invoicesBilling", defaultLabel: "Invoices & Billing", href: "/platform/operations/invoices" },
     ]

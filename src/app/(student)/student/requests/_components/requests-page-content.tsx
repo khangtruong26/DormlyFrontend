@@ -8,6 +8,7 @@ import { RequestCard } from "./request-card";
 import { RequestFilters } from "./request-filters";
 import { CreateRequestModal } from "./create-request-modal";
 import { RequestDetailModal } from "./request-detail-modal";
+import { StudentIncidentsBanner } from "../../_components/StudentIncidentsBanner";
 import { useTickets } from "../hooks/useTickets";
 import { useTicketDetail } from "../hooks/useTicketDetail";
 import type { TabType, TicketStatus } from "../types/ticket";
@@ -110,6 +111,8 @@ export function RequestsPageContent() {
           {t("student.newRequest", "New Request")}
         </button>
       </div>
+
+      <StudentIncidentsBanner />
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-6">

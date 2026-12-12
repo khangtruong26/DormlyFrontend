@@ -89,6 +89,17 @@ export default function TicketsPage() {
     refetch: refetchBoard,
   } = useTicketBoard(activeView === 'board');
 
+  const isManagerOnly = useMemo(() => {
+    const normalized = (authUser?.roles || []).map((r) =>
+      r.replace(/^ROLE_/i, '').toUpperCase()
+    );
+    return (
+      normalized.includes('MANAGER') &&
+      !normalized.includes('ADMIN') &&
+      !normalized.includes('STAFF')
+    );
+  }, [authUser?.roles]);
+
   const {
     params: metricsParams,
     updateFilters: updateMetricsFilters,
@@ -96,11 +107,16 @@ export default function TicketsPage() {
     setSelectedMetric,
     metrics,
     records: metricRecords,
+    recordsPage,
+    setRecordsPage,
+    recordsTotalPages,
     loading: isMetricsLoading,
     recordsLoading: isMetricRecordsLoading,
     error: metricsError,
     refetch: refetchMetrics,
-  } = useTicketMetrics(activeView === 'metrics');
+  } = useTicketMetrics(activeView === 'metrics', {
+    canViewRecords: !isManagerOnly,
+  });
 
   useEffect(() => {
     boardRefetchRef.current = refetchBoard;
@@ -417,6 +433,10 @@ export default function TicketsPage() {
               onSelectMetric={setSelectedMetric}
               metrics={metrics}
               records={metricRecords}
+              recordsPage={recordsPage}
+              recordsTotalPages={recordsTotalPages}
+              onRecordsPageChange={setRecordsPage}
+              canViewRecords={!isManagerOnly}
               loading={isMetricsLoading}
               recordsLoading={isMetricRecordsLoading}
               error={metricsError}

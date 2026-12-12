@@ -11,81 +11,141 @@ import type {
   TicketMetricType,
 } from '@/types/models';
 
-export function useTicketMetrics(enabled: boolean, initialParams?: TicketMetricsParams) {
-  const [params, setParams] = useState<TicketMetricsParams>(initialParams ?? {});
+export interface UseTicketMetricsOptions {
+  canViewRecords?: boolean;
+  initialParams?: TicketMetricsParams;
+}
+
+export function useTicketMetrics(
+  enabled: boolean,
+  options?: UseTicketMetricsOptions | TicketMetricsParams
+) {
+  const normalizedOpts: UseTicketMetricsOptions =
+    options && ('canViewRecords' in options || 'initialParams' in options)
+      ? (options as UseTicketMetricsOptions)
+      : { initialParams: options as TicketMetricsParams | undefined };
+
+  const canViewRecords = normalizedOpts.canViewRecords ?? true;
+
+  const [params, setParams] = useState<TicketMetricsParams>({
+    cohort: 'LIVE',
+    ...normalizedOpts.initialParams,
+  });
   const [metrics, setMetrics] = useState<TicketMetricsResponseDto | null>(null);
   const [records, setRecords] = useState<TicketMetricRecordDto[]>([]);
-  const [selectedMetric, setSelectedMetric] = useState<TicketMetricType>('FIRST_RESPONSE_TIME');
+  const [recordsPage, setRecordsPage] = useState(0);
+  const [recordsTotalPages, setRecordsTotalPages] = useState(0);
+  const [selectedMetric, setSelectedMetric] =
+    useState<TicketMetricType>('FIRST_RESPONSE');
   const [loading, setLoading] = useState(false);
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchMetrics = useCallback(async (overrideParams?: TicketMetricsParams) => {
-    const activeParams = overrideParams ?? params;
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ticketService.getMetrics({
-        ...activeParams,
-        metric: selectedMetric,
-      });
-      setMetrics(result);
-    } catch (err) {
-      const message = mapTicketErrorMessage(err, 'Không tải được chỉ số SLA.');
-      setError(message);
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [params, selectedMetric]);
-
-  const fetchRecords = useCallback(
-    async (metric: TicketMetricType, overrideParams?: TicketMetricsParams) => {
+  const fetchMetrics = useCallback(
+    async (overrideParams?: TicketMetricsParams) => {
       const activeParams = overrideParams ?? params;
-      setRecordsLoading(true);
+      setLoading(true);
+      setError(null);
       try {
-        const page = await ticketService.getMetricRecords({
-          ...activeParams,
-          metric,
-          page: 0,
-          size: 20,
-        });
-        setRecords(page?.content ?? []);
-      } catch {
-        setRecords([]);
+        const result = await ticketService.getMetrics(activeParams);
+        setMetrics(result);
+        return result;
+      } catch (err) {
+        const message = mapTicketErrorMessage(err, 'Không tải được chỉ số SLA.');
+        setError(message);
+        toast.error(message);
+        return null;
       } finally {
-        setRecordsLoading(false);
+        setLoading(false);
       }
     },
     [params]
   );
 
+  const fetchRecords = useCallback(
+    async (
+      metric: TicketMetricType,
+      pageNum: number,
+      summaryAsOf?: string,
+      overrideParams?: TicketMetricsParams
+    ) => {
+      if (!canViewRecords) {
+        setRecords([]);
+        setRecordsTotalPages(0);
+        return;
+      }
+      const activeParams = overrideParams ?? params;
+      setRecordsLoading(true);
+      try {
+        const page = await ticketService.getMetricRecords({
+          ...activeParams,
+          asOf: activeParams.asOf ?? summaryAsOf,
+          metric,
+          page: pageNum,
+          size: 20,
+        });
+        setRecords(page?.content ?? []);
+        setRecordsTotalPages(page?.totalPages ?? 0);
+      } catch {
+        setRecords([]);
+        setRecordsTotalPages(0);
+      } finally {
+        setRecordsLoading(false);
+      }
+    },
+    [canViewRecords, params]
+  );
+
   useEffect(() => {
     if (!enabled) return;
-    const timer = window.setTimeout(() => {
-      void fetchMetrics();
-      void fetchRecords(selectedMetric);
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      const summary = await fetchMetrics();
+      if (!cancelled && canViewRecords) {
+        await fetchRecords(selectedMetric, recordsPage, summary?.asOf);
+      }
     }, 0);
-    return () => window.clearTimeout(timer);
-  }, [enabled, fetchMetrics, fetchRecords, selectedMetric]);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [
+    enabled,
+    canViewRecords,
+    fetchMetrics,
+    fetchRecords,
+    selectedMetric,
+    recordsPage,
+  ]);
 
   const updateFilters = useCallback((next: Partial<TicketMetricsParams>) => {
+    setRecordsPage(0);
     setParams((prev) => ({ ...prev, ...next }));
+  }, []);
+
+  const handleSelectMetric = useCallback((metric: TicketMetricType) => {
+    setRecordsPage(0);
+    setSelectedMetric(metric);
   }, []);
 
   return {
     params,
     updateFilters,
     selectedMetric,
-    setSelectedMetric,
+    setSelectedMetric: handleSelectMetric,
     metrics,
     records,
+    recordsPage,
+    setRecordsPage,
+    recordsTotalPages,
     loading,
     recordsLoading,
     error,
-    refetch: () => {
-      fetchMetrics();
-      fetchRecords(selectedMetric);
+    refetch: async () => {
+      const summary = await fetchMetrics();
+      if (canViewRecords) {
+        await fetchRecords(selectedMetric, recordsPage, summary?.asOf);
+      }
     },
   };
 }

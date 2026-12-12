@@ -91,4 +91,20 @@ export const notificationService = {
     });
     return data.result;
   },
+
+  /** GET /api/users/me/notifications/unread-count — Student: get unread incident notice count. */
+  async getUnreadCount(): Promise<{ count: number }> {
+    const { data } = await api.get<ApiResponse<{ count: number }>>(
+      "/api/users/me/notifications/unread-count"
+    );
+    return data.result;
+  },
+
+  /** POST /api/users/me/notifications/{noticeId}/read — Student: mark an incident notice as read. */
+  async markRead(noticeId: string): Promise<InboxNotificationResponseDto> {
+    const { data } = await api.post<ApiResponse<InboxNotificationResponseDto>>(
+      `/api/users/me/notifications/${encodeURIComponent(noticeId)}/read`
+    );
+    return data.result;
+  },
 };
