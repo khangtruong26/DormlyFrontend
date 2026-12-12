@@ -54,35 +54,13 @@ export function useIncidentMetrics(canViewRecords: boolean) {
       .catch(() => setNodes([]));
   }, [canViewRecords]);
 
-  const fetchAll = useCallback(async () => {
+  const fetchSummary = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const summary = await incidentService.getMetrics(params);
       setMetrics(summary);
-
-      if (canViewRecords) {
-        setRecordsLoading(true);
-        try {
-          const recPage = await incidentService.getMetricRecords({
-            ...params,
-            asOf: params.asOf ?? summary.asOf,
-            metric: selectedMetric,
-            page: recordsPage,
-            size: 20,
-          });
-          setRecords(recPage.content ?? []);
-          setRecordsTotalPages(recPage.totalPages ?? 0);
-        } catch {
-          setRecords([]);
-          setRecordsTotalPages(0);
-        } finally {
-          setRecordsLoading(false);
-        }
-      } else {
-        setRecords([]);
-        setRecordsTotalPages(0);
-      }
+      return summary;
     } catch (err) {
       const msg = mapIncidentErrorMessage(
         err,
@@ -90,14 +68,52 @@ export function useIncidentMetrics(canViewRecords: boolean) {
       );
       setError(msg);
       toast.error(msg);
+      return null;
     } finally {
       setLoading(false);
     }
-  }, [params, canViewRecords, selectedMetric, recordsPage]);
+  }, [params]);
 
+  const fetchRecords = useCallback(
+    async (resolvedAsOf?: string) => {
+      if (!canViewRecords || !resolvedAsOf) {
+        if (!canViewRecords) {
+          setRecords([]);
+          setRecordsTotalPages(0);
+        }
+        return;
+      }
+      setRecordsLoading(true);
+      try {
+        const recPage = await incidentService.getMetricRecords({
+          ...params,
+          asOf: params.asOf ?? resolvedAsOf,
+          metric: selectedMetric,
+          page: recordsPage,
+          size: 20,
+        });
+        setRecords(recPage.content ?? []);
+        setRecordsTotalPages(recPage.totalPages ?? 0);
+      } catch {
+        setRecords([]);
+        setRecordsTotalPages(0);
+      } finally {
+        setRecordsLoading(false);
+      }
+    },
+    [canViewRecords, params, selectedMetric, recordsPage]
+  );
+
+  // Fetch summary only when filter params change
   useEffect(() => {
-    void fetchAll();
-  }, [fetchAll]);
+    void fetchSummary();
+  }, [fetchSummary]);
+
+  // Fetch records using the current summary's asOf so pagination/metric switches never drift asOf
+  useEffect(() => {
+    if (!canViewRecords || !metrics?.asOf) return;
+    void fetchRecords(metrics.asOf);
+  }, [canViewRecords, metrics?.asOf, fetchRecords]);
 
   const updateFilters = useCallback((next: Partial<IncidentMetricsParams>) => {
     setRecordsPage(0);
@@ -108,6 +124,13 @@ export function useIncidentMetrics(canViewRecords: boolean) {
     setRecordsPage(0);
     setSelectedMetric(metric);
   }, []);
+
+  const refetch = useCallback(async () => {
+    const summary = await fetchSummary();
+    if (canViewRecords && summary?.asOf) {
+      await fetchRecords(summary.asOf);
+    }
+  }, [fetchSummary, fetchRecords, canViewRecords]);
 
   return {
     params,
@@ -123,6 +146,6 @@ export function useIncidentMetrics(canViewRecords: boolean) {
     loading,
     recordsLoading,
     error,
-    refetch: fetchAll,
+    refetch,
   };
 }

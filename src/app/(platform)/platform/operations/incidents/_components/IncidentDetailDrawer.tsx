@@ -103,6 +103,7 @@ export function IncidentDetailDrawer({
   const [statusMsg, setStatusMsg] = useState("");
   const [statusNextDue, setStatusNextDue] = useState("");
   const [statusEstRestore, setStatusEstRestore] = useState("");
+  const [statusWorkaround, setStatusWorkaround] = useState("");
 
   // Edit details state
   const [showEditDetails, setShowEditDetails] = useState(false);
@@ -116,6 +117,8 @@ export function IncidentDetailDrawer({
   const [areaIds, setAreaIds] = useState<string[]>([]);
   const [areaMsg, setAreaMsg] = useState("");
   const [areaNextDue, setAreaNextDue] = useState("");
+  const [areaEstRestore, setAreaEstRestore] = useState("");
+  const [areaWorkaround, setAreaWorkaround] = useState("");
 
   // Ticket link state
   const [candidateTickets, setCandidateTickets] = useState<
@@ -127,6 +130,8 @@ export function IncidentDetailDrawer({
 
   useEffect(() => {
     if (!detail) return;
+    const canPostPublic = detail.allowedActions?.includes("POST_UPDATE");
+    setUpdateVisibility(canPostPublic ? "PUBLIC" : "INTERNAL");
     setUpdateNextDue(
       isoUtcToLocalDateTimeInput(
         detail.nextUpdateDueAt || new Date(Date.now() + 2 * 3600_000).toISOString()
@@ -143,6 +148,8 @@ export function IncidentDetailDrawer({
         detail.nextUpdateDueAt || new Date(Date.now() + 2 * 3600_000).toISOString()
       )
     );
+    setAreaEstRestore(isoUtcToLocalDateTimeInput(detail.estimatedRestoreAt));
+    setAreaWorkaround(detail.workaround || "");
   }, [detail]);
 
   useEffect(() => {
@@ -167,24 +174,27 @@ export function IncidentDetailDrawer({
   const handlePostUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!detail || !updateMsg.trim()) return;
-    if (updateVisibility === "PUBLIC" && isOpenStatus && !updateNextDue) {
+    const effectiveVisibility: IncidentVisibility = allowed.has("POST_UPDATE")
+      ? updateVisibility
+      : "INTERNAL";
+    if (effectiveVisibility === "PUBLIC" && isOpenStatus && !updateNextDue) {
       toast.error("Cập nhật công khai cần có thời hạn cập nhật tiếp theo.");
       return;
     }
     const res = await postUpdate({
       expectedVersion: detail.version,
-      visibility: updateVisibility,
+      visibility: effectiveVisibility,
       message: updateMsg.trim(),
       nextUpdateDueAt:
-        updateVisibility === "PUBLIC" && updateNextDue
+        effectiveVisibility === "PUBLIC" && updateNextDue
           ? localDateTimeInputToIsoUtc(updateNextDue)
           : null,
       estimatedRestoreAt:
-        updateVisibility === "PUBLIC" && updateEstRestore
+        effectiveVisibility === "PUBLIC" && updateEstRestore
           ? localDateTimeInputToIsoUtc(updateEstRestore)
           : null,
       workaround:
-        updateVisibility === "PUBLIC" ? updateWorkaround.trim() || null : null,
+        effectiveVisibility === "PUBLIC" ? updateWorkaround.trim() || null : null,
     });
     if (res) setUpdateMsg("");
   };
@@ -209,6 +219,7 @@ export function IncidentDetailDrawer({
         needsSchedule && statusEstRestore
           ? localDateTimeInputToIsoUtc(statusEstRestore)
           : null,
+      workaround: needsSchedule ? statusWorkaround.trim() || "" : null,
     });
     if (res) {
       setStatusTarget(null);
@@ -241,6 +252,10 @@ export function IncidentDetailDrawer({
       toast.error("Chọn ít nhất 1 khu vực và nhập thông báo.");
       return;
     }
+    if (isOpenStatus && !areaNextDue) {
+      toast.error("Cập nhật khu vực cần thời hạn cập nhật tiếp theo.");
+      return;
+    }
     const res = await changeAreas({
       expectedVersion: detail.version,
       areaNodeIds: areaIds,
@@ -249,6 +264,11 @@ export function IncidentDetailDrawer({
         isOpenStatus && areaNextDue
           ? localDateTimeInputToIsoUtc(areaNextDue)
           : null,
+      estimatedRestoreAt:
+        isOpenStatus && areaEstRestore
+          ? localDateTimeInputToIsoUtc(areaEstRestore)
+          : null,
+      workaround: isOpenStatus ? areaWorkaround.trim() || "" : null,
     });
     if (res) {
       setShowChangeAreas(false);
@@ -427,6 +447,10 @@ export function IncidentDetailDrawer({
                         new Date(Date.now() + 2 * 3600_000).toISOString()
                       )
                     );
+                    setStatusEstRestore(
+                      isoUtcToLocalDateTimeInput(detail.estimatedRestoreAt)
+                    );
+                    setStatusWorkaround(detail.workaround || "");
                   }}
                   className="rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
                 >
@@ -448,7 +472,18 @@ export function IncidentDetailDrawer({
                 <button
                   type="button"
                   disabled={actionLoading}
-                  onClick={() => setStatusTarget("INVESTIGATING")}
+                  onClick={() => {
+                    setStatusTarget("IN_PROGRESS");
+                    setStatusNextDue(
+                      isoUtcToLocalDateTimeInput(
+                        new Date(Date.now() + 2 * 3600_000).toISOString()
+                      )
+                    );
+                    setStatusEstRestore(
+                      isoUtcToLocalDateTimeInput(detail.estimatedRestoreAt)
+                    );
+                    setStatusWorkaround(detail.workaround || "");
+                  }}
                   className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
                 >
                   Mở lại sự cố (trong 24h)
@@ -513,7 +548,7 @@ export function IncidentDetailDrawer({
                   className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs"
                 />
                 {statusTarget === "IN_PROGRESS" && (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
                       <label className="mb-1 block text-[11px] font-medium text-stone-600">
                         Hẹn cập nhật kế tiếp *
@@ -534,6 +569,18 @@ export function IncidentDetailDrawer({
                         type="datetime-local"
                         value={statusEstRestore}
                         onChange={(e) => setStatusEstRestore(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-stone-600">
+                        Biện pháp tạm thời
+                      </label>
+                      <input
+                        type="text"
+                        value={statusWorkaround}
+                        onChange={(e) => setStatusWorkaround(e.target.value)}
+                        placeholder="Giữ nguyên hoặc cập nhật..."
                         className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
                       />
                     </div>
@@ -671,12 +718,42 @@ export function IncidentDetailDrawer({
                   className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
                 />
                 {isOpenStatus && (
-                  <input
-                    type="datetime-local"
-                    value={areaNextDue}
-                    onChange={(e) => setAreaNextDue(e.target.value)}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
-                  />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div>
+                      <label className="mb-1 block text-[11px] text-stone-500">
+                        Hẹn cập nhật kế tiếp *
+                      </label>
+                      <input
+                        type="datetime-local"
+                        required
+                        value={areaNextDue}
+                        onChange={(e) => setAreaNextDue(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] text-stone-500">
+                        Dự kiến khôi phục
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={areaEstRestore}
+                        onChange={(e) => setAreaEstRestore(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] text-stone-500">
+                        Biện pháp tạm thời
+                      </label>
+                      <input
+                        type="text"
+                        value={areaWorkaround}
+                        onChange={(e) => setAreaWorkaround(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                  </div>
                 )}
                 <div className="flex justify-end">
                   <button

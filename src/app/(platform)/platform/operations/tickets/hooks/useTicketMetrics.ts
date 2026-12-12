@@ -96,27 +96,23 @@ export function useTicketMetrics(
     [canViewRecords, params]
   );
 
+  // Fetch summary only when enabled or filter params change
   useEffect(() => {
     if (!enabled) return;
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      const summary = await fetchMetrics();
-      if (!cancelled && canViewRecords) {
-        await fetchRecords(selectedMetric, recordsPage, summary?.asOf);
-      }
+    const timer = window.setTimeout(() => {
+      void fetchMetrics();
     }, 0);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [
-    enabled,
-    canViewRecords,
-    fetchMetrics,
-    fetchRecords,
-    selectedMetric,
-    recordsPage,
-  ]);
+    return () => window.clearTimeout(timer);
+  }, [enabled, fetchMetrics]);
+
+  // Fetch records using the current summary's asOf so pagination/metric switches never drift asOf
+  useEffect(() => {
+    if (!enabled || !canViewRecords || !metrics?.asOf) return;
+    const timer = window.setTimeout(() => {
+      void fetchRecords(selectedMetric, recordsPage, metrics.asOf);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [enabled, canViewRecords, metrics?.asOf, fetchRecords, selectedMetric, recordsPage]);
 
   const updateFilters = useCallback((next: Partial<TicketMetricsParams>) => {
     setRecordsPage(0);
@@ -143,8 +139,8 @@ export function useTicketMetrics(
     error,
     refetch: async () => {
       const summary = await fetchMetrics();
-      if (canViewRecords) {
-        await fetchRecords(selectedMetric, recordsPage, summary?.asOf);
+      if (canViewRecords && summary?.asOf) {
+        await fetchRecords(selectedMetric, recordsPage, summary.asOf);
       }
     },
   };
