@@ -67,6 +67,25 @@ export interface ChangePasswordRequest {
   confirmPassword?: string;
 }
 
+export interface ResidentResponseDto {
+  id: string;
+  fullName: string;
+  email: string;
+  phoneNumber?: string | null;
+  dateOfBirth?: string | null;
+  studentCode?: string | null;
+  isActive: boolean;
+  createdAt?: string | null;
+}
+
+export interface MyProfileUpdateRequest {
+  fullName?: string;
+  phoneNumber?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  email?: string;
+}
+
 // ================= STUDENT PROFILE MODELS =================
 export interface StudentProfileResponseDto {
   id: string;
@@ -239,20 +258,45 @@ export interface RoomHistoryResponseDto {
   notes?: string;
 }
 
+export interface RoommateResponseDto {
+  fullName: string;
+  avatar?: string | null;
+}
+
 // ================= TRANSFER REQUEST MODELS =================
 export type TransferRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type TransferExecutionStatus = "WAITING" | "MOVED" | "FAILED";
+
+export type PlacementFailureCode =
+  | "ROOM_NOT_CONFIGURED"
+  | "ROOM_UNAVAILABLE"
+  | "ROOM_FULL"
+  | "GENDER_NOT_ALLOWED"
+  | "GENDER_UNVERIFIABLE"
+  | "STUDENT_ALREADY_ASSIGNED"
+  | "INVALID_PERIOD"
+  | "NO_ELIGIBLE_ROOM"
+  | "SAME_ROOM"
+  | "STUDENT_NOT_IN_SOURCE_ROOM"
+  | "ALLOCATION_BUSY"
+  | "UNEXPECTED_ERROR";
 
 export interface TransferRequestResponseDto {
   id: string;
   userId: string;
-  fromRoomId?: string;
-  toRoomId?: string;
+  fromRoomId?: string | null;
+  toRoomId?: string | null;
   reason: string;
   status: TransferRequestStatus;
-  reviewedBy?: string;
-  reviewedAt?: string;
-  reviewNote?: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
   createdAt: string;
+  executionStatus?: TransferExecutionStatus | null;
+  failureCode?: PlacementFailureCode | null;
+  failureReason?: string | null;
+  executedAt?: string | null;
+  resultingAssignmentId?: string | null;
 }
 
 export interface RoomTransferRequest {
@@ -263,6 +307,10 @@ export interface TransferRequestStatusUpdateRequest {
   status: TransferRequestStatus;
   reviewNote?: string;
   adminNotes?: string;
+  toRoomId?: string;
+}
+
+export interface TransferExecutionRequest {
   toRoomId?: string;
 }
 
@@ -708,6 +756,21 @@ export interface NotificationLog {
   errorMessage?: string;
   createdAt: string;
   updatedAt?: string;
+}
+
+export type InboxNotificationType = "GENERAL" | "INCIDENT" | string;
+
+export interface InboxNotificationResponseDto {
+  id: string;
+  type: InboxNotificationType;
+  title?: string | null;
+  message?: string | null;
+  createdAt: string;
+  incidentId?: string;
+  incidentCode?: string;
+  status?: string;
+  kind?: string;
+  readAt?: string | null;
 }
 
 // ================= AUDIT LOG MODELS =================

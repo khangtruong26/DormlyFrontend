@@ -14,9 +14,10 @@ import { StudentAssignment, AvailableRoom, AssignmentTabType } from './_componen
 import { roomAssignmentService } from '@/services/roomAssignmentService';
 import { buildingService } from '@/services/buildingService';
 import { studentProfileService } from '@/services/studentProfileService';
-import { userService } from '@/services/userService';
+import { residentService } from '@/services/residentService';
 import { userDocumentService } from '@/services/userDocumentService';
-import type { UserResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto } from '@/types/models';
+import { extractPlacementError } from '@/lib/placementErrors';
+import type { ResidentResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
@@ -42,12 +43,12 @@ export default function AssignmentsPage() {
       const [assignmentsRes, profilesRes, usersRes, nodesRes, groupedDocsRes] = await Promise.allSettled([
         roomAssignmentService.list(),
         studentProfileService.listAllProfiles(),
-        userService.list(),
+        residentService.list(),
         buildingService.listNodes(),
         userDocumentService.listGroupedByUserId(),
       ]);
 
-      const users: UserResponseDto[] = usersRes.status === 'fulfilled' && usersRes.value ? usersRes.value : [];
+      const users: ResidentResponseDto[] = usersRes.status === 'fulfilled' && usersRes.value ? usersRes.value : [];
       const profiles: StudentProfileResponseDto[] = profilesRes.status === 'fulfilled' && profilesRes.value ? profilesRes.value : [];
       const assignments = assignmentsRes.status === 'fulfilled' && assignmentsRes.value ? assignmentsRes.value : [];
       const nodes: BuildingNodeResponseDto[] = nodesRes.status === 'fulfilled' && nodesRes.value ? nodesRes.value : [];
@@ -103,7 +104,7 @@ export default function AssignmentsPage() {
         assignmentMap.set(asg.userId, asg);
       });
 
-      const userMap = new Map<string, UserResponseDto>();
+      const userMap = new Map<string, ResidentResponseDto>();
       users.forEach((u) => userMap.set(u.id, u));
 
       const loadedAssigned: StudentAssignment[] = [];
@@ -117,9 +118,9 @@ export default function AssignmentsPage() {
 
         loadedAssigned.push({
           id: asg.userId,
-          name: u?.fullName || prof?.friendName || `Resident ${idx + 1}`,
-          studentId: prof?.studentCode || `SV202${idx + 1}00${idx + 1}`,
-          email: u?.email || `student${idx + 1}@dormly.edu`,
+          name: u?.fullName || prof?.friendName || `Cư dân không xác định (${asg.userId.slice(0, 8)})`,
+          studentId: prof?.studentCode || (u ? `SV202${idx + 1}00${idx + 1}` : 'UNKNOWN'),
+          email: u?.email || 'unknown@dormly.edu',
           phone: u?.phoneNumber || '0901234567',
           dateOfBirth: u?.dateOfBirth || '2003-05-15',
           startYear: prof?.startYear?.toString() || '2022',
@@ -294,10 +295,9 @@ export default function AssignmentsPage() {
       toast.success(t("common.completed", `Auto assignment successful for ${student.name}`));
       await loadData();
       setExpandedId(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Auto assign error:', e);
-      const errMsg = e.response?.data?.message || e.message || 'Error occurred';
-      toast.error(`${t("common.cancel", "Auto assignment error")}: ${errMsg}`);
+      toast.error(extractPlacementError(e, t("common.cancel", "Auto assignment error")).message);
     } finally {
       setIsProcessing(false);
     }
@@ -325,10 +325,9 @@ export default function AssignmentsPage() {
       setShowManualAssignModal(false);
       setSelectedStudent(null);
       setExpandedId(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Manual assign error:', e);
-      const errMsg = e.response?.data?.message || e.message || 'Error occurred';
-      toast.error(`${t("common.cancel", "Manual assignment error")}: ${errMsg}`);
+      toast.error(extractPlacementError(e, t("common.cancel", "Manual assignment error")).message);
     } finally {
       setIsProcessing(false);
     }

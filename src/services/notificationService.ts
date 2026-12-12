@@ -1,9 +1,10 @@
 import { api } from "@/lib/axios";
-import type { PageResponse } from "@/types/api";
+import type { ApiResponse, PageResponse } from "@/types/api";
 import type {
   NotificationRequest,
   NotificationLog,
   ChannelType,
+  InboxNotificationResponseDto,
 } from "@/types/models";
 
 export interface SendNotificationResult {
@@ -69,5 +70,25 @@ export const notificationService = {
       `/api/notifications/logs/${eventId}`
     );
     return data;
+  },
+
+  /** GET /api/users/me/notifications — Student: get own inbox notifications. */
+  async getMyNotifications(params?: {
+    page?: number;
+    size?: number;
+    unreadOnly?: boolean;
+  }): Promise<PageResponse<InboxNotificationResponseDto>> {
+    const { data } = await api.get<
+      ApiResponse<PageResponse<InboxNotificationResponseDto>>
+    >("/api/users/me/notifications", {
+      params: {
+        page: params?.page ?? 0,
+        size: params?.size ?? 20,
+        ...(params?.unreadOnly !== undefined
+          ? { unreadOnly: params.unreadOnly }
+          : {}),
+      },
+    });
+    return data.result;
   },
 };

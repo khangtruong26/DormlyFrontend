@@ -19,6 +19,7 @@ export default function ProfilePage() {
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabType>('info');
   const [isLoading, setIsLoading] = useState(true);
+  const [isManager, setIsManager] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [profile, setProfile] = useState<UserProfile>({
     id: '',
@@ -40,16 +41,36 @@ export default function ProfilePage() {
       const stored = localStorage.getItem('session.user') || localStorage.getItem('user');
       const sessionObj = stored ? JSON.parse(stored) : null;
 
+      const rawRoles: unknown[] = Array.isArray(sessionObj?.roles)
+        ? sessionObj.roles
+        : Array.isArray(decoded?.roles)
+        ? decoded.roles
+        : [];
+      const normalizedRoles = rawRoles.map((r) =>
+        (typeof r === 'string' ? r : (r as { name?: string })?.name || String(r))
+          .replace(/^ROLE_/i, '')
+          .toUpperCase()
+      );
+      const managerOnly =
+        normalizedRoles.includes('MANAGER') &&
+        !normalizedRoles.includes('ADMIN') &&
+        !normalizedRoles.includes('STAFF');
+      setIsManager(managerOnly);
+
       let userData: any = null;
-      try {
-        userData = await userService.getMe();
-      } catch {
-        let userId = sessionObj?.id || decoded?.id;
-        if (userId) {
-          try {
-            userData = await userService.getById(userId);
-          } catch {
-            // Fallback to session data
+      if (managerOnly) {
+        userData = await userService.getMyProfile();
+      } else {
+        try {
+          userData = await userService.getMe();
+        } catch {
+          const userId = sessionObj?.id || decoded?.id;
+          if (userId) {
+            try {
+              userData = await userService.getById(userId);
+            } catch {
+              // Fallback to session data
+            }
           }
         }
       }
@@ -108,7 +129,15 @@ export default function ProfilePage() {
       const sessionObj = stored ? JSON.parse(stored) : {};
       const userId = profile.id || sessionObj.id;
 
-      if (userId) {
+      if (isManager) {
+        await userService.updateMyProfile({
+          fullName: updatedProfile.name,
+          phoneNumber: updatedProfile.phone,
+          dateOfBirth: updatedProfile.dateOfBirth,
+          gender: updatedProfile.gender,
+          email: updatedProfile.email,
+        });
+      } else if (userId) {
         await userService.update(userId, {
           email: updatedProfile.email,
           fullName: updatedProfile.name,
@@ -190,7 +219,9 @@ export default function ProfilePage() {
             {activeTab === 'info' && (
               <ProfileInfoTab profile={profile} onUpdate={handleUpdateProfile} />
             )}
-            {activeTab === 'security' && <SecurityTab userId={profile.id} userEmail={profile.email} />}
+            {activeTab === 'security' && (
+              <SecurityTab userId={profile.id} userEmail={profile.email} isManager={isManager} />
+            )}
             {activeTab === 'activity' && <ActivityTab userId={profile.id} />}
           </motion.div>
         )}

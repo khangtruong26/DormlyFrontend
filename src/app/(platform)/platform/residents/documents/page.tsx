@@ -20,14 +20,14 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { userDocumentService } from '@/services/userDocumentService';
-import { userService } from '@/services/userService';
+import { residentService } from '@/services/residentService';
 import { fileServeService } from '@/services/fileServeService';
-import type { UserDocumentResponseDto, UserResponseDto } from '@/types/models';
+import type { UserDocumentResponseDto, ResidentResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 interface StudentWithDocs {
-  user: UserResponseDto;
+  user: ResidentResponseDto;
   docs: UserDocumentResponseDto[];
 }
 
@@ -41,7 +41,7 @@ export default function DocumentVerificationPage() {
 
   // Preview State
   const [selectedPreviewDoc, setSelectedPreviewDoc] = useState<UserDocumentResponseDto | null>(null);
-  const [previewUser, setPreviewUser] = useState<UserResponseDto | null>(null);
+  const [previewUser, setPreviewUser] = useState<ResidentResponseDto | null>(null);
   const [previewBlobUrl, setPreviewBlobUrl] = useState<string | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
@@ -59,7 +59,7 @@ export default function DocumentVerificationPage() {
     try {
       const [groupedDocsRes, usersRes] = await Promise.allSettled([
         userDocumentService.listGroupedByUserId(),
-        userService.list(),
+        residentService.list(),
       ]);
 
       const grouped = groupedDocsRes.status === 'fulfilled' ? groupedDocsRes.value : {};
@@ -69,9 +69,15 @@ export default function DocumentVerificationPage() {
       const list: StudentWithDocs[] = [];
       Object.entries(grouped).forEach(([userId, docs]) => {
         const u = userMap.get(userId);
-        if (u) {
-          list.push({ user: u, docs });
-        }
+        list.push({
+          user: u ?? {
+            id: userId,
+            fullName: `Cư dân không xác định (${userId.slice(0, 8)})`,
+            email: userId,
+            isActive: false,
+          },
+          docs,
+        });
       });
 
       setStudentsWithDocs(list);

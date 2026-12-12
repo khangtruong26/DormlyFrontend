@@ -28,8 +28,9 @@ import { MoveOutModal } from "./_components/MoveOutModal";
 import { AddRoomModal } from "./_components/AddRoomModal";
 import { buildingService } from "@/services/buildingService";
 import { roomAssignmentService } from "@/services/roomAssignmentService";
-import { userService } from "@/services/userService";
+import { residentService } from "@/services/residentService";
 import { studentProfileService } from "@/services/studentProfileService";
+import { extractPlacementError } from "@/lib/placementErrors";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 type NavigationView = "blocks" | "floors" | "rooms" | "roomDetail";
@@ -73,7 +74,7 @@ export default function RoomsPage() {
         buildingService.getNodeTreeByLevel(0),
         buildingService.listNodes(),
         roomAssignmentService.list(),
-        userService.list(),
+        residentService.list(),
         studentProfileService.listAllProfiles(),
       ]);
 
@@ -363,9 +364,9 @@ export default function RoomsPage() {
       });
       toast.success(t("common.completed", `Transferred resident ${selectedStudentForTransfer.name} successfully!`));
       await loadTree();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to transfer student:', e);
-      toast.error(t("common.cancel", "Transfer resident failed"));
+      toast.error(extractPlacementError(e, t("common.cancel", "Transfer resident failed")).message);
     } finally {
       setSelectedStudentForTransfer(null);
       setShowTransferModal(false);
@@ -379,9 +380,9 @@ export default function RoomsPage() {
       await roomAssignmentService.moveOut(selectedStudentForMoveOut.id);
       toast.success(t("common.completed", `Moved out resident ${selectedStudentForMoveOut.name} successfully!`));
       await loadTree();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to move out student:', e);
-      toast.error(t("common.cancel", "Move out failed"));
+      toast.error(extractPlacementError(e, t("common.cancel", "Move out failed")).message);
     } finally {
       setSelectedStudentForMoveOut(null);
       setShowMoveOutModal(false);

@@ -7,7 +7,19 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 interface Roommate {
   name: string;
-  avatar: string;
+  avatar?: string | null;
+}
+
+function getInitials(name: string): string {
+  return (
+    name
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) || "RM"
+  );
 }
 
 interface MyResidenceProps {
@@ -86,11 +98,20 @@ export function MyResidence({
               <div className="mt-3 flex flex-wrap gap-4">
                 {roommates.map((roommate, idx) => (
                   <div key={idx} className="flex flex-col items-center gap-1">
-                    <img
-                      src={roommate.avatar}
-                      alt={roommate.name}
-                      className="h-10 w-10 rounded-full border border-white/20"
-                    />
+                    {roommate.avatar ? (
+                      <img
+                        src={roommate.avatar}
+                        alt={roommate.name}
+                        className="h-10 w-10 rounded-full border border-white/20 object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#9d7443] text-xs font-semibold text-white"
+                        aria-label={roommate.name}
+                      >
+                        {getInitials(roommate.name)}
+                      </div>
+                    )}
                     <span className="text-xs font-medium text-stone-300 max-w-[64px] truncate" title={roommate.name}>
                       {roommate.name.split(' ').pop()}
                     </span>

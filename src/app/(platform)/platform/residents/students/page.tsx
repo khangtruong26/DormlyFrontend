@@ -16,9 +16,9 @@ import { SearchSection } from './_components/SearchSection';
 import { BreadcrumbNav } from './_components/BreadcrumbNav';
 import { buildingService } from '@/services/buildingService';
 import { studentProfileService } from '@/services/studentProfileService';
-import { userService } from '@/services/userService';
+import { residentService } from '@/services/residentService';
 import { roomAssignmentService } from '@/services/roomAssignmentService';
-import type { UserResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto } from '@/types/models';
+import type { ResidentResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto } from '@/types/models';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function StudentsPage() {
@@ -48,11 +48,11 @@ export default function StudentsPage() {
         buildingService.listNodes(),
         buildingService.getNodeTreeByLevel(1),
         studentProfileService.listAllProfiles(),
-        userService.list(),
+        residentService.list(),
         roomAssignmentService.list(),
       ]);
 
-      const users: UserResponseDto[] = usersRes.status === 'fulfilled' && usersRes.value ? usersRes.value : [];
+      const users: ResidentResponseDto[] = usersRes.status === 'fulfilled' && usersRes.value ? usersRes.value : [];
       const profiles: StudentProfileResponseDto[] = profilesRes.status === 'fulfilled' && profilesRes.value ? profilesRes.value : [];
       const assignments = assignmentsRes.status === 'fulfilled' && assignmentsRes.value ? assignmentsRes.value : [];
       const allNodes: BuildingNodeResponseDto[] = nodesListRes.status === 'fulfilled' && nodesListRes.value ? nodesListRes.value : [];
@@ -60,7 +60,7 @@ export default function StudentsPage() {
       const nodeMap = new Map<string, BuildingNodeResponseDto>();
       allNodes.forEach((n) => nodeMap.set(n.id, n));
 
-      const userMap = new Map<string, UserResponseDto>();
+      const userMap = new Map<string, ResidentResponseDto>();
       users.forEach((u) => userMap.set(u.id, u));
 
       const studentsByRoomNodeId = new Map<string, StudentWithLocation[]>();

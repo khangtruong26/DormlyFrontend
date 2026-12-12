@@ -36,7 +36,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/_components/ui/avatar";
 import { Button } from "@/_components/ui/button";
 import { useAuth } from "@/app/(auth)/context/auth-context";
 import { notificationService } from "@/services/notificationService";
-import type { NotificationLog } from "@/types/models";
+import type { InboxNotificationResponseDto } from "@/types/models";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 interface NavItem {
@@ -65,7 +65,7 @@ export function StudentShellNav() {
     initials: "ST",
   });
 
-  const [notifications, setNotifications] = useState<NotificationLog[]>([]);
+  const [notifications, setNotifications] = useState<InboxNotificationResponseDto[]>([]);
   const [loadingNotifs, setLoadingNotifs] = useState(false);
 
   useEffect(() => {
@@ -84,16 +84,14 @@ export function StudentShellNav() {
         initials,
       });
 
-      if (user.email) {
-        setLoadingNotifs(true);
-        notificationService.getLogs({ recipient: user.email })
-          .then((res) => {
-            const list = res?.content || (Array.isArray(res) ? res : []);
-            setNotifications(list);
-          })
-          .catch((e) => console.warn("Could not fetch student notifications:", e))
-          .finally(() => setLoadingNotifs(false));
-      }
+      setLoadingNotifs(true);
+      notificationService
+        .getMyNotifications({ page: 0, size: 20 })
+        .then((res) => {
+          setNotifications(res?.content || []);
+        })
+        .catch((e) => console.warn("Could not fetch student notifications:", e))
+        .finally(() => setLoadingNotifs(false));
     }
   }, [user]);
 
@@ -272,13 +270,26 @@ export function StudentShellNav() {
                   <div className="py-6 text-center text-xs text-stone-500">{t('common.loading', 'Loading notifications...')}</div>
                 ) : notifications.length > 0 ? (
                   <div className="space-y-2">
-                    {notifications.map((n, idx) => (
-                      <div key={n.eventId || idx} className="rounded-xl border border-white/60 bg-white/50 p-3 space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-xs text-stone-900">{n.subject || t('common.notifications', 'Dormitory Notice')}</span>
-                          <span className="text-[10px] text-stone-400">{n.createdAt ? new Date(n.createdAt).toLocaleDateString() : ''}</span>
+                    {notifications.map((n) => (
+                      <div key={n.id} className="rounded-xl border border-white/60 bg-white/50 p-3 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {n.type === 'INCIDENT' && (
+                              <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                {n.incidentCode || 'INCIDENT'}
+                              </span>
+                            )}
+                            <span className="font-semibold text-xs text-stone-900 truncate">
+                              {n.title || t('common.notifications', 'Dormitory Notice')}
+                            </span>
+                          </div>
+                          <span className="shrink-0 text-[10px] text-stone-400">
+                            {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
+                          </span>
                         </div>
-                        <p className="text-xs text-stone-600 leading-snug">{n.message}</p>
+                        {n.message && (
+                          <p className="text-xs text-stone-600 leading-snug">{n.message}</p>
+                        )}
                       </div>
                     ))}
                   </div>

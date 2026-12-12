@@ -18,15 +18,16 @@ import {
 import { cn } from '@/lib/utils';
 import { transferRequestService } from '@/services/transferRequestService';
 import { buildingService } from '@/services/buildingService';
-import { userService } from '@/services/userService';
-import type { TransferRequestResponseDto, UserResponseDto, BuildingNodeResponseDto } from '@/types/models';
+import { residentService } from '@/services/residentService';
+import { extractPlacementError, getPlacementFailureMessage } from '@/lib/placementErrors';
+import type { TransferRequestResponseDto, ResidentResponseDto, BuildingNodeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function AdminTransfersPage() {
   const { t } = useLanguage();
   const [requests, setRequests] = useState<TransferRequestResponseDto[]>([]);
-  const [users, setUsers] = useState<UserResponseDto[]>([]);
+  const [users, setUsers] = useState<ResidentResponseDto[]>([]);
   const [rooms, setRooms] = useState<BuildingNodeResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
@@ -34,6 +35,7 @@ export default function AdminTransfersPage() {
   
   // Modal states
   const [manualModalReq, setManualModalReq] = useState<TransferRequestResponseDto | null>(null);
+  const [executeModalReq, setExecuteModalReq] = useState<TransferRequestResponseDto | null>(null);
   const [confirmRejectId, setConfirmRejectId] = useState<string | null>(null);
   const [confirmAutoReq, setConfirmAutoReq] = useState<TransferRequestResponseDto | null>(null);
   
@@ -45,7 +47,7 @@ export default function AdminTransfersPage() {
     try {
       const [transfersRes, usersRes, nodesRes] = await Promise.allSettled([
         transferRequestService.listAll(),
-        userService.list(),
+        residentService.list(),
         buildingService.listNodes(),
       ]);
 
@@ -73,6 +75,21 @@ export default function AdminTransfersPage() {
     loadData();
   }, [loadData]);
 
+  const notifyTransferResult = (result: TransferRequestResponseDto, fallbackRoomName?: string) => {
+    if (result.executionStatus === 'MOVED') {
+      toast.success(
+        `Đã duyệt và chuyển sinh viên sang phòng ${fallbackRoomName || result.toRoomId || 'mới'} thành công!`
+      );
+    } else if (result.executionStatus === 'WAITING') {
+      toast.info('Đã duyệt yêu cầu. Đang chờ xếp phòng đích (sinh viên vẫn ở phòng cũ).');
+    } else if (result.executionStatus === 'FAILED') {
+      const reason = getPlacementFailureMessage(result.failureCode, result.failureReason);
+      toast.error(`Đã duyệt nhưng thực thi chuyển phòng thất bại: ${reason}`);
+    } else {
+      toast.success('Đã cập nhật trạng thái yêu cầu chuyển phòng.');
+    }
+  };
+
   // Manual Assign
   const handleApproveAndAssignManual = async (req: TransferRequestResponseDto) => {
     if (!targetRoomNodeId) {
@@ -82,20 +99,25 @@ export default function AdminTransfersPage() {
     const targetRoom = rooms.find(r => r.id === targetRoomNodeId);
     setIsProcessing(true);
     try {
-      await transferRequestService.updateStatus(req.id, {
-        status: 'APPROVED' as any,
+      const result = await transferRequestService.updateStatus(req.id, {
+        status: 'APPROVED',
         toRoomId: targetRoomNodeId,
-        adminNotes: `Manual assignment to room ${targetRoom?.name || targetRoomNodeId}`,
-      } as any);
+        reviewNote: `Manual assignment to room ${targetRoom?.name || targetRoomNodeId}`,
+      });
 
       setRequests((prev) =>
-        prev.map((r) => (r.id === req.id ? { ...r, status: 'APPROVED' as any, toRoomId: targetRoomNodeId } : r))
+        prev.map((r) => (r.id === req.id ? result : r))
       );
-      toast.success(t("common.completed", `Approved & assigned student to room ${targetRoom?.name || 'new'}!`));
+      notifyTransferResult(result, targetRoom?.name);
       setManualModalReq(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to approve transfer:', e);
-      toast.error(e?.response?.data?.message || t("common.cancel", "Manual assignment failed!"));
+      const parsed = extractPlacementError(e, 'Không thể duyệt yêu cầu chuyển phòng.');
+      toast.error(parsed.message);
+      if (parsed.isConflict) {
+        await loadData();
+        setManualModalReq(null);
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -115,20 +137,64 @@ export default function AdminTransfersPage() {
 
     setIsProcessing(true);
     try {
-      await transferRequestService.updateStatus(req.id, {
-        status: 'APPROVED' as any,
+      const result = await transferRequestService.updateStatus(req.id, {
+        status: 'APPROVED',
         toRoomId: selectedRoomId,
-        adminNotes: 'Auto-assigned suitable room by system',
-      } as any);
+        reviewNote: 'Auto-assigned suitable room by system',
+      });
 
       setRequests((prev) =>
-        prev.map((r) => (r.id === req.id ? { ...r, status: 'APPROVED' as any, toRoomId: selectedRoomId } : r))
+        prev.map((r) => (r.id === req.id ? result : r))
       );
-      toast.success(t("common.completed", `Auto assignment successful! Assigned to room ${selectedRoom?.name || selectedRoomId}.`));
+      notifyTransferResult(result, selectedRoom?.name || selectedRoomId);
       setConfirmAutoReq(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to auto assign transfer:', e);
-      toast.error(e?.response?.data?.message || t("common.cancel", "Auto assignment failed!"));
+      const parsed = extractPlacementError(e, 'Không thể duyệt tự động yêu cầu chuyển phòng.');
+      toast.error(parsed.message);
+      if (parsed.isConflict) {
+        await loadData();
+        setConfirmAutoReq(null);
+      }
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Execute / Retry approved transfer
+  const handleExecuteTransfer = async (req: TransferRequestResponseDto, roomId?: string) => {
+    const effectiveRoomId = roomId || req.toRoomId || undefined;
+    if (!effectiveRoomId) {
+      toast.error('Vui lòng chọn phòng đích để thực thi chuyển phòng.');
+      return;
+    }
+    const targetRoom = rooms.find(r => r.id === effectiveRoomId);
+    setIsProcessing(true);
+    try {
+      const result = await transferRequestService.executeTransfer(req.id, {
+        toRoomId: effectiveRoomId,
+      });
+      setRequests((prev) =>
+        prev.map((r) => (r.id === req.id ? result : r))
+      );
+      if (result.executionStatus === 'MOVED') {
+        toast.success(`Đã thực thi chuyển phòng sang ${targetRoom?.name || effectiveRoomId} thành công!`);
+      } else if (result.executionStatus === 'FAILED') {
+        toast.error(
+          `Thực thi chuyển phòng thất bại: ${getPlacementFailureMessage(result.failureCode, result.failureReason)}`
+        );
+      } else {
+        toast.info('Đã cập nhật trạng thái thực thi chuyển phòng.');
+      }
+      setExecuteModalReq(null);
+    } catch (e: unknown) {
+      console.error('Failed to execute transfer:', e);
+      const parsed = extractPlacementError(e, 'Không thể thực thi chuyển phòng.');
+      toast.error(parsed.message);
+      if (parsed.isConflict) {
+        await loadData();
+        setExecuteModalReq(null);
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -138,18 +204,23 @@ export default function AdminTransfersPage() {
   const handleReject = async (id: string) => {
     setIsProcessing(true);
     try {
-      await transferRequestService.updateStatus(id, {
-        status: 'REJECTED' as any,
-        adminNotes: 'Transfer request ineligible',
+      const result = await transferRequestService.updateStatus(id, {
+        status: 'REJECTED',
+        reviewNote: 'Transfer request ineligible',
       });
       setRequests((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, status: 'REJECTED' as any } : r))
+        prev.map((r) => (r.id === id ? result : r))
       );
       toast.success(t("common.completed", "Transfer request rejected."));
       setConfirmRejectId(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to reject transfer:', e);
-      toast.error(e?.response?.data?.message || t("common.cancel", "Rejection failed."));
+      const parsed = extractPlacementError(e, 'Từ chối yêu cầu thất bại.');
+      toast.error(parsed.message);
+      if (parsed.isConflict) {
+        await loadData();
+        setConfirmRejectId(null);
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -255,8 +326,14 @@ export default function AdminTransfersPage() {
         ) : (
           <div className="space-y-3">
             {filtered.map((req) => {
-              const u = userMap.get((req as any).userId);
+              const u = userMap.get(req.userId);
               const isPending = req.status === 'PENDING';
+              const isApproved = req.status === 'APPROVED';
+              const canExecuteOrRetry =
+                isApproved &&
+                (req.executionStatus === 'WAITING' ||
+                  req.executionStatus === 'FAILED' ||
+                  !req.executionStatus);
               const preferredRoom = req.toRoomId ? roomMap.get(req.toRoomId)?.name || req.toRoomId : null;
 
               return (
@@ -271,7 +348,7 @@ export default function AdminTransfersPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-stone-800 text-base">
-                          {u?.fullName || t("student.studentPortal", "Resident Applicant")}
+                          {u?.fullName || `Cư dân không xác định (${req.userId.slice(0, 8)})`}
                         </span>
                         <span
                           className={cn(
@@ -283,17 +360,42 @@ export default function AdminTransfersPage() {
                         >
                           {req.status === 'APPROVED' ? t("common.completed", "APPROVED") : req.status === 'REJECTED' ? t("common.urgent", "REJECTED") : t("common.pending", "PENDING")}
                         </span>
+                        {isApproved && (
+                          <span
+                            className={cn(
+                              'px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide',
+                              req.executionStatus === 'MOVED' && 'bg-sky-100 text-sky-800',
+                              req.executionStatus === 'FAILED' && 'bg-rose-100 text-rose-800',
+                              (!req.executionStatus || req.executionStatus === 'WAITING') && 'bg-amber-100 text-amber-800'
+                            )}
+                          >
+                            {req.executionStatus === 'MOVED'
+                              ? 'Đã chuyển phòng'
+                              : req.executionStatus === 'FAILED'
+                              ? 'Thực thi thất bại (vẫn ở phòng cũ)'
+                              : 'Chờ thực thi (vẫn ở phòng cũ)'}
+                          </span>
+                        )}
                       </div>
                       
                       {/* Preferred Room display */}
                       <div className="flex items-center gap-2 text-xs font-medium text-[#c3a26c]">
                         <Home className="h-3.5 w-3.5" />
-                        <span>{t("student.myRoom", "Preferred Room")}: <strong className="text-stone-900">{preferredRoom ? `${t("student.myRoom", "Room")} ${preferredRoom}` : t("platform.allocateRoom", "Auto-matched suitable room")}</strong></span>
+                        <span>{t("student.myRoom", "Target Room")}: <strong className="text-stone-900">{preferredRoom ? `${t("student.myRoom", "Room")} ${preferredRoom}` : 'Chưa chọn phòng đích'}</strong></span>
                       </div>
 
                       <p className="text-xs text-stone-600 max-w-xl">
                         {t("student.reportIssue", "Reason")}: <span className="text-stone-800 font-medium">{req.reason || t("common.operationalUpdates", "No specific reason provided")}</span>
                       </p>
+
+                      {req.executionStatus === 'FAILED' && (req.failureReason || req.failureCode) && (
+                        <div className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50/90 px-2.5 py-1.5 text-xs text-rose-800">
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-rose-600" />
+                          <span>
+                            {getPlacementFailureMessage(req.failureCode, req.failureReason)}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -330,6 +432,21 @@ export default function AdminTransfersPage() {
                           {t("common.cancel", "Reject")}
                         </button>
                       </>
+                    )}
+                    {canExecuteOrRetry && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (req.toRoomId) {
+                            setTargetRoomNodeId(req.toRoomId);
+                          }
+                          setExecuteModalReq(req);
+                        }}
+                        className="flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 shadow-sm transition"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        {req.executionStatus === 'FAILED' ? 'Thử lại' : 'Thực thi chuyển phòng'}
+                      </button>
                     )}
                   </div>
                 </div>
@@ -421,6 +538,62 @@ export default function AdminTransfersPage() {
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                 {t("common.confirm", "Confirm Auto Assign")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Execute / Retry Transfer Modal */}
+      {executeModalReq && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+            <div className="border-b pb-3">
+              <h3 className="font-bold text-lg text-stone-800">
+                {executeModalReq.executionStatus === 'FAILED'
+                  ? 'Thử lại thực thi chuyển phòng'
+                  : 'Thực thi chuyển phòng'}
+              </h3>
+              <p className="text-xs text-stone-500 mt-0.5">
+                Chọn phòng đích để thực hiện chuyển sinh viên sang phòng mới.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                  Phòng đích
+                </label>
+                <select
+                  value={targetRoomNodeId}
+                  onChange={(e) => setTargetRoomNodeId(e.target.value)}
+                  className="w-full rounded-xl border border-stone-300 p-2.5 text-sm focus:border-[#c3a26c] focus:outline-none"
+                >
+                  {rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {t("student.myRoom", "Room")} {r.name} ({t("platform.availableRooms", "Available beds")}: {(r.maxCapacity || 4) - (r.currentOccupancy || 0)} / {r.maxCapacity || 4})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t">
+              <button
+                type="button"
+                onClick={() => setExecuteModalReq(null)}
+                className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
+              >
+                {t("common.cancel", "Cancel")}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExecuteTransfer(executeModalReq, targetRoomNodeId)}
+                disabled={isProcessing}
+                className="flex items-center gap-1.5 rounded-xl bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-700 shadow-sm"
+              >
+                {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                {executeModalReq.executionStatus === 'FAILED' ? 'Thử lại' : 'Thực thi'}
               </button>
             </div>
           </div>

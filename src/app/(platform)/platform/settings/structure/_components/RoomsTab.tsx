@@ -10,7 +10,7 @@ import { RoomOccupantsModal } from './RoomOccupantsModal';
 import { ConfirmModal } from './ConfirmModal';
 import { buildingService } from '@/services/buildingService';
 import { roomAssignmentService } from '@/services/roomAssignmentService';
-import { userService } from '@/services/userService';
+import { residentService } from '@/services/residentService';
 import { studentProfileService } from '@/services/studentProfileService';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -121,7 +121,7 @@ export function RoomsTab() {
         buildingService.listNodes(),
         buildingService.listNodeTypes(),
         roomAssignmentService.list(),
-        userService.list(),
+        residentService.list(),
         studentProfileService.listAllProfiles(),
       ]);
 

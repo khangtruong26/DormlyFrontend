@@ -18,17 +18,17 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { invoiceService } from '@/services/invoiceService';
-import { userService } from '@/services/userService';
+import { residentService } from '@/services/residentService';
 import { roomAssignmentService } from '@/services/roomAssignmentService';
 import { buildingService } from '@/services/buildingService';
-import type { InvoiceResponseDto, UserResponseDto, RoomAssignmentResponseDto, BuildingNodeResponseDto } from '@/types/models';
+import type { InvoiceResponseDto, ResidentResponseDto, RoomAssignmentResponseDto, BuildingNodeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function AdminInvoicesPage() {
   const { t, language } = useLanguage();
   const [invoices, setInvoices] = useState<InvoiceResponseDto[]>([]);
-  const [users, setUsers] = useState<UserResponseDto[]>([]);
+  const [users, setUsers] = useState<ResidentResponseDto[]>([]);
   const [assignments, setAssignments] = useState<RoomAssignmentResponseDto[]>([]);
   const [nodes, setNodes] = useState<BuildingNodeResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,7 +83,7 @@ export default function AdminInvoicesPage() {
     try {
       const [invRes, usersRes, asgRes, nodesRes] = await Promise.allSettled([
         invoiceService.listAllInvoices(),
-        userService.list(),
+        residentService.list(),
         roomAssignmentService.list(),
         buildingService.listNodes(),
       ]);

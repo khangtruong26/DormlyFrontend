@@ -50,6 +50,41 @@ export function Header({ onMenuClick }: HeaderProps) {
   });
 
   useEffect(() => {
+    try {
+      const token = tokenService.getAccessToken();
+      const decoded = token ? decodeJWT(token) : null;
+      const stored = localStorage.getItem('session.user') || localStorage.getItem('user');
+      const sessionObj = stored ? JSON.parse(stored) : null;
+      const rawRoles: unknown[] = Array.isArray(sessionObj?.roles)
+        ? sessionObj.roles
+        : Array.isArray(decoded?.roles)
+        ? decoded.roles
+        : [];
+      const normalizedRoles = rawRoles.map((r) =>
+        (typeof r === 'string' ? r : (r as { name?: string })?.name || String(r))
+          .replace(/^ROLE_/i, '')
+          .toUpperCase()
+      );
+      const isManagerOnly =
+        normalizedRoles.includes('MANAGER') &&
+        !normalizedRoles.includes('ADMIN') &&
+        !normalizedRoles.includes('STAFF');
+
+      if (isManagerOnly) {
+        setLiveNotifs([
+          {
+            title: t('common.systemNormal', 'Hệ thống vận hành bình thường'),
+            message: t('common.systemNormal', 'Toàn bộ các tòa nhà đang hoạt động ổn định.'),
+            time: 'Just now',
+            urgent: false,
+          }
+        ]);
+        return;
+      }
+    } catch {
+      // Ignore role parse errors and proceed
+    }
+
     announcementService.getAll().then((data: any) => {
       if (data && data.length > 0) {
         setLiveNotifs(

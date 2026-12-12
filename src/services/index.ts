@@ -3,6 +3,7 @@ export * from "./tokenService";
 export * from "./refreshTokenService";
 export * from "./authService";
 export * from "./userService";
+export * from "./residentService";
 export * from "./requestCodeService";
 export * from "./studentProfileService";
 export * from "./userDocumentService";

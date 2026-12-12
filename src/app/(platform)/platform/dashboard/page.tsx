@@ -12,7 +12,7 @@ import { RecentActivity } from './_components/recent-activity';
 import { Block, OverviewMetric, ActivityItem, Signal } from './_types/types';
 import { buildingService } from '@/services/buildingService';
 import { ticketService } from '@/services/ticketService';
-import { userService } from '@/services/userService';
+import { residentService } from '@/services/residentService';
 import { roomAssignmentService } from '@/services/roomAssignmentService';
 import { invoiceService } from '@/services/invoiceService';
 import type { BuildingNodeResponseDto } from '@/types/models';
@@ -33,7 +33,7 @@ export default function AdminCommandCenter() {
         buildingService.listNodes(),
         buildingService.getNodeTreeByLevel(1),
         ticketService.listTickets({ size: 10 }),
-        userService.list(),
+        residentService.list(),
         roomAssignmentService.list(),
         invoiceService.listAllInvoices(),
       ]);

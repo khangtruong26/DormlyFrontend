@@ -4,6 +4,7 @@ import type {
   UserResponseDto,
   UserRequest,
   ChangePasswordRequest,
+  MyProfileUpdateRequest,
 } from "@/types/models";
 import { tokenService, decodeJWT } from "./tokenService";
 
@@ -69,10 +70,37 @@ export const userService = {
     return data.result;
   },
 
-  /**
-   * Update user password
-   */
+  /** PUT /api/users/{id}/update-password — Update user password. */
   async updatePassword(id: string, payload: ChangePasswordRequest): Promise<void> {
     await api.put<ApiResponse<void>>(`/api/users/${id}/update-password`, payload);
+  },
+
+  /** GET /api/users/me/profile — Manager: get own profile. */
+  async getMyProfile(): Promise<UserResponseDto> {
+    const { data } = await api.get<ApiResponse<UserResponseDto>>(
+      "/api/users/me/profile"
+    );
+    return data.result;
+  },
+
+  /** PUT /api/users/me/profile — Manager: update own profile (editable fields only). */
+  async updateMyProfile(payload: MyProfileUpdateRequest): Promise<UserResponseDto> {
+    const { data } = await api.put<ApiResponse<UserResponseDto>>(
+      "/api/users/me/profile",
+      payload
+    );
+    return data.result;
+  },
+
+  /** PUT /api/users/me/update-password — Manager: update own password. */
+  async updateMyPassword(payload: {
+    oldPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }): Promise<void> {
+    await api.put<ApiResponse<void>>(
+      "/api/users/me/update-password",
+      payload
+    );
   },
 };

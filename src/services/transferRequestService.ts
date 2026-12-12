@@ -4,6 +4,7 @@ import type {
   TransferRequestResponseDto,
   RoomTransferRequest,
   TransferRequestStatusUpdateRequest,
+  TransferExecutionRequest,
 } from "@/types/models";
 
 export const transferRequestService = {
@@ -41,9 +42,7 @@ export const transferRequestService = {
     await api.delete<ApiResponse<void>>(`/api/transfer-request/${id}`);
   },
 
-  /**
-   * Admin: Approve/Reject transfer request status
-   */
+  /** PATCH /api/transfer-request/{id}/status — Admin/Staff: Approve or reject transfer request. */
   async updateStatus(
     id: string,
     payload: TransferRequestStatusUpdateRequest
@@ -51,6 +50,18 @@ export const transferRequestService = {
     const { data } = await api.patch<ApiResponse<TransferRequestResponseDto>>(
       `/api/transfer-request/${id}/status`,
       payload
+    );
+    return data.result;
+  },
+
+  /** POST /api/transfer-request/{id}/execute — Admin/Staff: Execute or retry an approved transfer. */
+  async executeTransfer(
+    id: string,
+    payload?: TransferExecutionRequest
+  ): Promise<TransferRequestResponseDto> {
+    const { data } = await api.post<ApiResponse<TransferRequestResponseDto>>(
+      `/api/transfer-request/${id}/execute`,
+      payload ?? {}
     );
     return data.result;
   },

@@ -6,8 +6,8 @@ import { ChevronDown, Users, Building2, Layers, DoorOpen, User, X } from 'lucide
 import { cn } from '@/lib/utils';
 import { AudienceFilter, Block } from './types';
 import { blocks } from './mockData';
-import { userService } from '@/services/userService';
-import type { UserResponseDto } from '@/types/models';
+import { residentService } from '@/services/residentService';
+import type { ResidentResponseDto } from '@/types/models';
 
 interface AudienceSelectProps {
   value: AudienceFilter;
@@ -87,12 +87,12 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
   const [selectedBlock, setSelectedBlock] = useState<string>('');
   const [selectedFloor, setSelectedFloor] = useState<number>(1);
   const [selectedRoom, setSelectedRoom] = useState<string>('');
-  const [userList, setUserList] = useState<UserResponseDto[]>([]);
+  const [userList, setUserList] = useState<ResidentResponseDto[]>([]);
   const [customEmail, setCustomEmail] = useState<string>('');
 
   useEffect(() => {
-    userService.list()
-      .then((users) => setUserList(users || []))
+    residentService.list()
+      .then((residents) => setUserList(residents || []))
       .catch(() => {});
   }, []);
   

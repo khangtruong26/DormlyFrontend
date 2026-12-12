@@ -11,7 +11,6 @@ import { MyResidence } from "./_components/my-residence";
 import type { WeatherData } from "./_components/types";
 import { roomAssignmentService } from "@/services/roomAssignmentService";
 import { buildingService } from "@/services/buildingService";
-import { userService } from "@/services/userService";
 
 export default function StudentHomePage() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
@@ -22,7 +21,7 @@ export default function StudentHomePage() {
     roomNumber: string;
     floorLevel: string;
     blockName: string;
-    roommates: { name: string; avatar: string }[];
+    roommates: { name: string; avatar?: string | null }[];
     isAssigned: boolean;
   }>({
     roomNumber: "Chưa xếp phòng",
@@ -84,14 +83,16 @@ export default function StudentHomePage() {
       try {
         const currentAsg = await roomAssignmentService.getCurrentRoom();
         if (currentAsg && currentAsg.roomNodeId) {
-          const [allNodes, allAssignments, allUsers] = await Promise.all([
+          const [nodesResult, roommatesResult] = await Promise.allSettled([
             buildingService.listNodes(),
-            roomAssignmentService.list(),
-            userService.list(),
+            roomAssignmentService.getRoommates(),
           ]);
 
+          const allNodes =
+            nodesResult.status === "fulfilled" && Array.isArray(nodesResult.value)
+              ? nodesResult.value
+              : [];
           const nodeMap = new Map(allNodes.map((n) => [n.id, n]));
-          const userMap = new Map(allUsers.map((u) => [u.id, u]));
 
           // Resolve room hierarchy details
           const roomNode = nodeMap.get(currentAsg.roomNodeId);
@@ -108,23 +109,16 @@ export default function StudentHomePage() {
             }
           }
 
-          // Resolve roommates
-          const roomOccupants = allAssignments.filter(
-            (asg) => asg.roomNodeId === currentAsg.roomNodeId
-          );
+          // Load roommates separately so a roommate error does not hide the room
+          const rawRoommates =
+            roommatesResult.status === "fulfilled" && Array.isArray(roommatesResult.value)
+              ? roommatesResult.value
+              : [];
 
-          const mates = roomOccupants
-            .map((asg) => {
-              const u = userMap.get(asg.userId);
-              if (!u) return null;
-              return {
-                name: u.fullName || "Bạn cùng phòng",
-                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                  u.fullName || "RM"
-                )}&background=9d7443&color=fff&bold=true&size=40`,
-              };
-            })
-            .filter(Boolean) as { name: string; avatar: string }[];
+          const mates = rawRoommates.map((rm) => ({
+            name: rm.fullName || "Bạn cùng phòng",
+            avatar: rm.avatar ?? null,
+          }));
 
           setResidenceInfo({
             roomNumber,

@@ -22,9 +22,10 @@ interface Session {
 interface SecurityTabProps {
   userId?: string;
   userEmail?: string;
+  isManager?: boolean;
 }
 
-export function SecurityTab({ userId, userEmail }: SecurityTabProps) {
+export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }: SecurityTabProps) {
   const { t, language } = useLanguage();
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -86,6 +87,10 @@ export function SecurityTab({ userId, userEmail }: SecurityTabProps) {
       setPasswordMsg({ type: 'error', text: t('auth.passMinLength', 'New password must be at least 6 characters.') });
       return;
     }
+    if (!confirmPassword) {
+      setPasswordMsg({ type: 'error', text: t('auth.passMismatch', 'Please confirm your new password.') });
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setPasswordMsg({ type: 'error', text: t('auth.passMismatch', 'New password confirmation does not match.') });
       return;
@@ -93,10 +98,21 @@ export function SecurityTab({ userId, userEmail }: SecurityTabProps) {
 
     setIsSubmitting(true);
     try {
-      if (userId) {
+      if (isManager) {
+        await userService.updateMyPassword({
+          oldPassword,
+          newPassword,
+          confirmPassword,
+        });
+        setPasswordMsg({ type: 'success', text: t('auth.passUpdateSuccess', 'Password updated successfully!') });
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      } else if (userId) {
         await userService.updatePassword(userId, {
           oldPassword,
           newPassword,
+          confirmPassword,
         });
         setPasswordMsg({ type: 'success', text: t('auth.passUpdateSuccess', 'Password updated successfully!') });
         setOldPassword('');

@@ -56,8 +56,8 @@ function mapTransferRequestToComplaint(tr: TransferRequestResponseDto): Complain
     ],
     createdAt: tr.createdAt,
     updatedAt: tr.reviewedAt || tr.createdAt,
-    resolvedAt: tr.status === 'APPROVED' ? tr.reviewedAt : undefined,
-    closedAt: tr.status === 'REJECTED' ? tr.reviewedAt : undefined,
+    resolvedAt: tr.status === 'APPROVED' ? (tr.reviewedAt ?? undefined) : undefined,
+    closedAt: tr.status === 'REJECTED' ? (tr.reviewedAt ?? undefined) : undefined,
   };
 }
 

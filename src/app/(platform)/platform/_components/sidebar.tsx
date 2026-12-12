@@ -102,8 +102,37 @@ interface SidebarProps {
 
 export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile }: SidebarProps) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { t } = useLanguage();
+  const normalizedRoles = (user?.roles || []).map((r) =>
+    r.replace(/^ROLE_/i, "").toUpperCase()
+  );
+  const isManagerOnly =
+    normalizedRoles.includes("MANAGER") &&
+    !normalizedRoles.includes("ADMIN") &&
+    !normalizedRoles.includes("STAFF");
+
+  const MANAGER_FORBIDDEN_HREFS = new Set([
+    "/platform/residents/accounts",
+    "/platform/communication/notifications",
+    "/platform/settings/structure",
+    "/platform/settings/roles",
+  ]);
+
+  const menuItems = isManagerOnly
+    ? rawMenuItems
+        .map((item) =>
+          item.submenu
+            ? {
+                ...item,
+                submenu: item.submenu.filter(
+                  (sub) => !MANAGER_FORBIDDEN_HREFS.has(sub.href)
+                ),
+              }
+            : item
+        )
+        .filter((item) => !item.submenu || item.submenu.length > 0)
+    : rawMenuItems;
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     "platform.residents": true,
     "platform.operations": true,
@@ -193,7 +222,7 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
 
       {/* Nav items */}
       <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-1.5">
-        {rawMenuItems.map((item) => {
+        {menuItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);
           const hasSubmenu = Boolean(item.submenu);

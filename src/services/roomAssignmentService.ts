@@ -5,6 +5,7 @@ import type {
   RoomAssignmentRequest,
   CurrentRoomResponseDto,
   RoomHistoryResponseDto,
+  RoommateResponseDto,
 } from "@/types/models";
 
 export const roomAssignmentService = {
@@ -120,6 +121,14 @@ export const roomAssignmentService = {
   async getRoomHistory(): Promise<RoomHistoryResponseDto[]> {
     const { data } = await api.get<ApiResponse<RoomHistoryResponseDto[]>>(
       "/api/users/me/room-history"
+    );
+    return data.result;
+  },
+
+  /** GET /api/users/me/roommates — Student: Get current roommates (name & avatar only). */
+  async getRoommates(): Promise<RoommateResponseDto[]> {
+    const { data } = await api.get<ApiResponse<RoommateResponseDto[]>>(
+      "/api/users/me/roommates"
     );
     return data.result;
   },
