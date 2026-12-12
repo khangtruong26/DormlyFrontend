@@ -10,15 +10,18 @@ export type TabType = 'info' | 'security' | 'activity';
 interface ProfileTabsProps {
   activeTab: TabType;
   onTabChange: (tab: TabType) => void;
+  showActivity?: boolean;
 }
 
-export function ProfileTabs({ activeTab, onTabChange }: ProfileTabsProps) {
+export function ProfileTabs({ activeTab, onTabChange, showActivity = true }: ProfileTabsProps) {
   const { t } = useLanguage();
 
   const tabs = [
     { id: 'info' as const, label: t('platform.personalInfo', 'Personal Info'), icon: User },
     { id: 'security' as const, label: t('platform.security', 'Security'), icon: Shield },
-    { id: 'activity' as const, label: t('platform.activityLogs', 'Activity Log'), icon: Activity },
+    ...(showActivity
+      ? [{ id: 'activity' as const, label: t('platform.activityLogs', 'Activity Log'), icon: Activity }]
+      : []),
   ];
 
   return (

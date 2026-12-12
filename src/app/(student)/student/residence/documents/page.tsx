@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { toast } from "sonner";
 import {
   Download,
   Eye,
@@ -54,7 +55,7 @@ export default function StudentDocumentsPage() {
       await refetch();
     } catch (err: any) {
       console.error("Failed to upload document:", err);
-      alert(err?.response?.data?.message || err?.message || t("common.cancel", "Upload document failed."));
+      toast.error(err?.response?.data?.message || err?.message || t("common.cancel", "Upload document failed."));
     } finally {
       setIsUploading(false);
       setActiveUploadType(null);

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown, Loader2, RefreshCw } from 'lucide-react';
 import { KpiCard } from './KpiCard';
 import { SmartInsights } from './SmartInsights';
+import { AnalyticsErrorState } from './AnalyticsErrorState';
 import { analyticsService, AnalyticsOverviewResult } from '@/services/analyticsService';
 import { DateRange } from './types';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -17,14 +18,20 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
   const { t, language } = useLanguage();
   const [data, setData] = useState<AnalyticsOverviewResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const res = await analyticsService.getOverview(dateRange);
       setData(res);
-    } catch (err) {
-      console.error('Failed to load overview analytics:', err);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err instanceof Error ? err.message : null) ||
+        'Failed to load overview analytics.';
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -34,13 +41,17 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
     loadData();
   }, [loadData]);
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24 gap-3 text-stone-500">
         <Loader2 className="h-6 w-6 animate-spin text-[#c3a26c]" />
         <span>{t("common.loading", "Calculating statistics and metrics...")}</span>
       </div>
     );
+  }
+
+  if (error || !data) {
+    return <AnalyticsErrorState message={error || 'Unable to load overview statistics.'} onRetry={loadData} />;
   }
 
   // Localize top KPI labels if needed

@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download, FileSpreadsheet, FileText, FileJson } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -46,24 +47,27 @@ export function ExportModal({ isOpen, onClose, activities }: ExportModalProps) {
   };
 
   const exportToExcel = () => {
-    // Simulate Excel export (in production, use xlsx library)
-    alert('Excel export would be implemented with xlsx library');
+    toast.info('Excel export is not yet supported. Please use CSV export.');
   };
 
   const exportToPDF = () => {
-    // Simulate PDF export (in production, use jsPDF or similar)
-    alert('PDF export would be implemented with jsPDF library');
+    toast.info('PDF export is not yet supported. Please use CSV export.');
   };
 
   const handleExport = () => {
     setIsExporting(true);
     setTimeout(() => {
-      if (selectedFormat === 'csv') exportToCSV();
-      else if (selectedFormat === 'excel') exportToExcel();
-      else if (selectedFormat === 'pdf') exportToPDF();
+      if (selectedFormat === 'csv') {
+        exportToCSV();
+        toast.success('Activity logs exported to CSV.');
+      } else if (selectedFormat === 'excel') {
+        exportToExcel();
+      } else if (selectedFormat === 'pdf') {
+        exportToPDF();
+      }
       setIsExporting(false);
       onClose();
-    }, 1000);
+    }, 400);
   };
 
   return (

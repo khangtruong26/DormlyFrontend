@@ -20,6 +20,7 @@ export interface RegisterRequest {
 export interface ForgotPasswordRequest {
   email: string;
   newPassword?: string;
+  confirmPassword?: string;
   code?: string;
 }
 
@@ -719,6 +720,13 @@ export interface TicketMetricRecordDto {
 // ================= INVOICE MODELS =================
 export type FeeCategory = "ROOM_FEE" | "ELECTRICITY" | "WATER" | "INTERNET" | "SERVICE" | "PENALTY" | "OTHER";
 export type InvoiceStatus = "PENDING" | "PAID" | "OVERDUE" | "CANCELLED";
+export type PaymentMethod = "BANK_TRANSFER" | "CASH";
+
+export interface InvoicePaymentConfirmationRequest {
+  method: PaymentMethod;
+  reference?: string;
+  note?: string;
+}
 
 export interface InvoiceResponseDto {
   id: string;
@@ -736,6 +744,10 @@ export interface InvoiceResponseDto {
   paidAt?: string;
   paymentQrCodeUrl?: string;
   notes?: string;
+  paymentMethod?: PaymentMethod;
+  paymentReference?: string;
+  paymentNote?: string;
+  confirmedByName?: string;
 }
 
 export interface InvoiceRequestDto {

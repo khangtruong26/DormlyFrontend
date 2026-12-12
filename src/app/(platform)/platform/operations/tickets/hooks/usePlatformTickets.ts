@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ticketService } from '@/services/ticketService';
-import { userService } from '@/services/userService';
+import { incidentService } from '@/services/incidentService';
 import {
   isTicketConflictError,
   mapTicketErrorMessage,
@@ -14,25 +14,31 @@ import type { Ticket, TicketPriority } from '../_components/types';
 import { mapDetailDtoToTicket, mapSummaryDtoToTicket } from '../utils/ticketMappers';
 
 interface UsePlatformTicketsOptions {
+  enabled?: boolean;
   onMutated?: () => void;
 }
 
 export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
+  const enabled = options?.enabled ?? true;
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [usersList, setUsersList] = useState<UserResponseDto[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(enabled);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   const onMutated = options?.onMutated;
 
   const loadTickets = useCallback(async () => {
+    if (!enabled) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
-      const [pageResult, allUsers] = await Promise.allSettled([
+      const [pageResult, candidates] = await Promise.allSettled([
         ticketService.listTickets({ size: 100 }),
-        userService.list(),
+        incidentService.getOwnerCandidates(),
       ]);
 
       if (pageResult.status === 'fulfilled' && pageResult.value?.content) {
@@ -43,20 +49,32 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
         );
       }
 
-      if (allUsers.status === 'fulfilled' && allUsers.value) {
-        setUsersList(allUsers.value);
+      if (candidates.status === 'fulfilled' && candidates.value) {
+        setUsersList(
+          candidates.value.map((c) => ({
+            id: c.id,
+            fullName: c.fullName,
+            email: '',
+            roles: ['STAFF'],
+            isActive: true,
+          }))
+        );
       }
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) {
+      setIsLoading(false);
+      return;
+    }
     const timer = window.setTimeout(() => {
       void loadTickets();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [loadTickets]);
+  }, [enabled, loadTickets]);
 
   const fetchTicketDetail = useCallback(async (ticketId: string) => {
     setIsDetailLoading(true);

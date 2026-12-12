@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Clock, UserCheck, Users, GraduationCap, Building2, Loader2, RefreshCw } from 'lucide-react';
 import { KpiCard } from './KpiCard';
 import { SmartInsights } from './SmartInsights';
+import { AnalyticsErrorState } from './AnalyticsErrorState';
 import { analyticsService, AnalyticsResidentsResult } from '@/services/analyticsService';
 import Link from 'next/link';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -28,14 +29,20 @@ export function ResidentsTab() {
   const { t } = useLanguage();
   const [data, setData] = useState<AnalyticsResidentsResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const res = await analyticsService.getResidentsAnalytics();
       setData(res);
-    } catch (err) {
-      console.error('Failed to load residents analytics:', err);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err instanceof Error ? err.message : null) ||
+        'Failed to load residents analytics.';
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -45,13 +52,17 @@ export function ResidentsTab() {
     loadData();
   }, [loadData]);
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24 gap-3 text-stone-500">
         <Loader2 className="h-6 w-6 animate-spin text-[#c3a26c]" />
         <span>{t("platform.loadingResidents", "Loading resident student analytics...")}</span>
       </div>
     );
+  }
+
+  if (error || !data) {
+    return <AnalyticsErrorState message={error || 'Unable to load resident analytics.'} onRetry={loadData} />;
   }
 
   const totalStudents = data.byBlock.reduce((acc, d) => acc + d.students, 0);

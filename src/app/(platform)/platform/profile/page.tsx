@@ -20,6 +20,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<TabType>('info');
   const [isLoading, setIsLoading] = useState(true);
   const [isManager, setIsManager] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [profile, setProfile] = useState<UserProfile>({
     id: '',
@@ -56,6 +57,7 @@ export default function ProfilePage() {
         !normalizedRoles.includes('ADMIN') &&
         !normalizedRoles.includes('STAFF');
       setIsManager(managerOnly);
+      setIsAdmin(normalizedRoles.includes('ADMIN'));
 
       let userData: any = null;
       if (managerOnly) {
@@ -200,7 +202,7 @@ export default function ProfilePage() {
         )}
 
         {/* Tabs Navigation */}
-        <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
+        <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} showActivity={isAdmin} />
 
         {/* Tab Content */}
         {isLoading ? (
@@ -222,7 +224,7 @@ export default function ProfilePage() {
             {activeTab === 'security' && (
               <SecurityTab userId={profile.id} userEmail={profile.email} isManager={isManager} />
             )}
-            {activeTab === 'activity' && <ActivityTab userId={profile.id} />}
+            {isAdmin && activeTab === 'activity' && <ActivityTab userId={profile.id} />}
           </motion.div>
         )}
       </div>

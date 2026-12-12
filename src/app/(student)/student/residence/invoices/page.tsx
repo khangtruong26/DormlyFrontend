@@ -2,7 +2,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Receipt, CheckCircle2, Clock, DollarSign, Loader2, CreditCard } from 'lucide-react';
+import { Receipt, CheckCircle2, Clock, DollarSign, Loader2, CreditCard, Info, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { invoiceService } from '@/services/invoiceService';
 import type { InvoiceResponseDto } from '@/types/models';
@@ -13,14 +14,19 @@ export default function StudentInvoicesPage() {
   const { t, language } = useLanguage();
   const [invoices, setInvoices] = useState<InvoiceResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [showPaymentGuide, setShowPaymentGuide] = useState(false);
 
   const loadInvoices = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await invoiceService.getMyInvoices().catch(() => []);
-      setInvoices(data);
-    } catch (e) {
-      console.error('Failed to load student invoices:', e);
+      const data = await invoiceService.getMyInvoices();
+      setInvoices(data || []);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err instanceof Error ? err.message : null) ||
+        'Failed to load invoices';
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -70,12 +76,46 @@ export default function StudentInvoicesPage() {
           </div>
 
           {totalDue > 0 && (
-            <button type="button" className="flex items-center gap-2 rounded-2xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white hover:bg-stone-800 transition shadow-md">
+            <button
+              type="button"
+              onClick={() => setShowPaymentGuide((prev) => !prev)}
+              className="flex items-center gap-2 rounded-2xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white hover:bg-stone-800 transition shadow-md"
+            >
               <CreditCard className="h-4 w-4" />
-              {t("common.confirm", "Pay Balance Online")}
+              {language === 'vi' ? 'Hướng dẫn thanh toán' : 'Payment Instructions'}
             </button>
           )}
         </div>
+
+        {showPaymentGuide && totalDue > 0 && (
+          <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-950">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                <div className="space-y-1.5">
+                  <p className="font-semibold">
+                    {language === 'vi'
+                      ? 'Cổng thanh toán trực tuyến chưa kích hoạt'
+                      : 'Online Payment Gateway Not Yet Enabled'}
+                  </p>
+                  <p className="text-xs leading-relaxed text-amber-900">
+                    {language === 'vi'
+                      ? 'Vui lòng chuyển khoản ngân hàng theo thông tin của Ban Quản Lý KTX (ghi rõ Mã SV và Số phòng) hoặc đóng tiền mặt trực tiếp tại Văn phòng BQL. Sau khi tiếp nhận, BQL sẽ xác nhận trạng thái ĐÃ THANH TOÁN trên hệ thống.'
+                      : 'Please pay via bank transfer to the Dormitory Management account (include your Student ID and Room Number) or pay in cash at the Management Office. Once verified, staff will mark your invoice as PAID on the system.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPaymentGuide(false)}
+                className="rounded-lg p-1 text-amber-700 hover:bg-amber-100"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Invoice List */}

@@ -12,9 +12,16 @@ import { roomAssignmentService } from '@/services/roomAssignmentService';
 import type { BuildingNodeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/app/(auth)/context/auth-context';
+import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
 
 export function BlocksTab() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const roles = user?.roles?.length
+    ? normalizeRoleNames(user.roles)
+    : getSessionRoleFlags().roles;
+  const isAdmin = roles.includes('ADMIN');
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -130,15 +137,19 @@ export function BlocksTab() {
   const handleDeleteConfirm = async () => {
     if (deletingId) {
       try {
-        await buildingService.deleteNode(deletingId).catch(() => {});
+        await buildingService.deleteNode(deletingId);
         toast.success('Block deleted successfully.');
-      } catch (err) {
-        console.warn('API delete node error:', err);
-        toast.error('Failed to delete block.');
+        setBlocks((prev) => prev.filter((b) => b.id !== deletingId));
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to delete block.';
+        toast.error(msg);
+      } finally {
+        setDeletingId(null);
+        setIsConfirmOpen(false);
       }
-      setBlocks((prev) => prev.filter((b) => b.id !== deletingId));
-      setDeletingId(null);
-      setIsConfirmOpen(false);
     }
   };
 
@@ -147,7 +158,7 @@ export function BlocksTab() {
       try {
         let bTypeId = (editingBlock as any).nodeTypeId;
         if (!bTypeId || bTypeId.startsWith('type-')) {
-          const types = await buildingService.listNodeTypes().catch(() => []);
+          const types = await buildingService.listNodeTypes();
           const bType = types.find((t) => t.name === 'Building' || t.level === 1) || types[0];
           bTypeId = bType?.id;
         }
@@ -269,13 +280,15 @@ export function BlocksTab() {
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
               {t('platform.refreshData', 'Sync API')}
             </button>
-            <button
-              onClick={handleAdd}
-              className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
-            >
-              <Plus className="h-4 w-4" />
-              {t('platform.byBlock', 'Add Block')}
-            </button>
+            {isAdmin && (
+              <button
+                onClick={handleAdd}
+                className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
+              >
+                <Plus className="h-4 w-4" />
+                {t('platform.byBlock', 'Add Block')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -382,20 +395,22 @@ export function BlocksTab() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex justify-end gap-2 pt-2 border-t border-white/40">
-                  <button
-                    onClick={() => handleEdit(block)}
-                    className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/60 transition"
-                  >
-                    <Edit className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(block.id)}
-                    className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/60 transition"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                {isAdmin && (
+                  <div className="flex justify-end gap-2 pt-2 border-t border-white/40">
+                    <button
+                      onClick={() => handleEdit(block)}
+                      className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/60 transition"
+                    >
+                      <Edit className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(block.id)}
+                      className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/60 transition"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

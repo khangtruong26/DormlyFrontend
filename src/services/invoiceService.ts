@@ -3,11 +3,12 @@ import type { ApiResponse } from "@/types/api";
 import type {
   InvoiceResponseDto,
   InvoiceRequestDto,
+  InvoicePaymentConfirmationRequest,
 } from "@/types/models";
 
 export const invoiceService = {
   /**
-   * Get invoice details by ID
+   * GET /api/invoices/{id} — Get invoice details by ID
    */
   async getById(id: string): Promise<InvoiceResponseDto> {
     const { data } = await api.get<ApiResponse<InvoiceResponseDto>>(
@@ -17,11 +18,15 @@ export const invoiceService = {
   },
 
   /**
-   * Pay invoice
+   * POST /api/invoices/{id}/confirm-payment — Staff/Admin confirms payment for an invoice
    */
-  async payInvoice(id: string): Promise<InvoiceResponseDto> {
+  async payInvoice(
+    id: string,
+    payload: InvoicePaymentConfirmationRequest = { method: "CASH" }
+  ): Promise<InvoiceResponseDto> {
     const { data } = await api.post<ApiResponse<InvoiceResponseDto>>(
-      `/api/invoices/${id}/pay`
+      `/api/invoices/${id}/confirm-payment`,
+      payload
     );
     return data.result;
   },

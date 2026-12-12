@@ -1,65 +1,69 @@
 // app/(student)/home/_components/community-highlights.tsx
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Calendar, Users, ArrowRight } from "lucide-react";
+import { Calendar, Megaphone, ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { announcementService } from "@/services/announcementService";
+import type { AnnouncementResponseDto } from "@/types/models";
 
-interface CommunityEvent {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  date: string;
-  attendees: number;
+function formatAnnouncementDate(raw?: string): string {
+  if (!raw) return "";
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
 }
 
-const events: CommunityEvent[] = [
-  {
-    id: "1",
-    title: "Football Tournament",
-    description: "East House vs West House. Join the annual championship!",
-    imageUrl: "https://picsum.photos/seed/football2024/400/300",
-    date: "Aug 25, 2024",
-    attendees: 24,
-  },
-  {
-    id: "2",
-    title: "Movie Night",
-    description: "Oppenheimer screening in the common lounge. Free popcorn!",
-    imageUrl: "https://picsum.photos/seed/movie2024/400/300",
-    date: "Aug 28, 2024",
-    attendees: 42,
-  },
-  {
-    id: "3",
-    title: "Volunteer Program",
-    description: "Help clean the neighborhood park. Free lunch provided.",
-    imageUrl: "https://picsum.photos/seed/volunteer2024/400/300",
-    date: "Sep 02, 2024",
-    attendees: 18,
-  },
-  {
-    id: "4",
-    title: "Study Workshop",
-    description: "Time management and productivity tips from senior students.",
-    imageUrl: "https://picsum.photos/seed/workshop2024/400/300",
-    date: "Sep 05, 2024",
-    attendees: 35,
-  },
-];
+function priorityBadgeClass(priority?: string): string {
+  const normalized = (priority || "NORMAL").toUpperCase();
+  if (normalized === "URGENT") return "bg-rose-100 text-rose-800 border-rose-200";
+  if (normalized === "IMPORTANT") return "bg-amber-100 text-amber-800 border-amber-200";
+  return "bg-stone-100 text-stone-700 border-stone-200";
+}
 
 export function CommunityHighlights() {
+  const [announcements, setAnnouncements] = useState<AnnouncementResponseDto[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadAnnouncements = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await announcementService.getAll();
+      const sorted = [...(data || [])].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+      setAnnouncements(sorted.slice(0, 4));
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err instanceof Error ? err.message : null) ||
+        "Unable to load announcements.";
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAnnouncements();
+  }, [loadAnnouncements]);
+
   return (
     <div className="rounded-[1.75rem] border border-white/50 bg-white/70 p-5 shadow-lg backdrop-blur-md sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          {/* Label - Màu tối đậm, đọc rõ */}
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-stone-800">
-            Community Highlights
+            Residence Announcements
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-stone-900">
-            What's happening around you.
+            Latest updates from management.
           </h2>
         </div>
         <Link
@@ -71,47 +75,67 @@ export function CommunityHighlights() {
         </Link>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
-        {events.map((event, idx) => (
-          <motion.article
-            key={event.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.08 }}
-            className="group cursor-pointer overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      {isLoading ? (
+        <div className="mt-6 flex items-center justify-center gap-2 py-12 text-sm text-stone-500">
+          <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
+          <span>Loading announcements...</span>
+        </div>
+      ) : error ? (
+        <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
+          <p className="text-sm font-medium text-rose-800">{error}</p>
+          <button
+            type="button"
+            onClick={loadAnnouncements}
+            className="mt-3 rounded-xl bg-stone-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
           >
-            {/* Thumbnail lớn */}
-            <div className="relative h-48 w-full overflow-hidden">
-              <img
-                src={event.imageUrl}
-                alt={event.title}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            </div>
-
-            {/* Content - Text đậm, rõ ràng */}
-            <div className="p-4">
-              <h3 className="text-lg font-bold text-stone-900">
-                {event.title}
-              </h3>
-              <p className="mt-1 text-sm leading-5 text-stone-700 line-clamp-2">
-                {event.description}
-              </p>
-              <div className="mt-3 flex items-center gap-4 text-xs font-medium text-stone-600">
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {event.date}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Users className="h-3.5 w-3.5" />
-                  {event.attendees} going
-                </span>
+            Retry
+          </button>
+        </div>
+      ) : announcements.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-stone-300 bg-white/60 py-12 text-center text-stone-500">
+          <Megaphone className="mx-auto mb-2 h-7 w-7 text-stone-400" />
+          <p className="text-sm font-medium">No announcements have been posted yet.</p>
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {announcements.map((item, idx) => (
+            <motion.article
+              key={item.id}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.06 }}
+              className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${priorityBadgeClass(
+                      item.priority
+                    )}`}
+                  >
+                    {item.priority || "NORMAL"}
+                  </span>
+                  <span className="flex items-center gap-1 text-xs text-stone-500">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {formatAnnouncementDate(item.createdAt)}
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-stone-900 line-clamp-1">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600 line-clamp-3">
+                  {item.content}
+                </p>
               </div>
-            </div>
-          </motion.article>
-        ))}
-      </div>
+              {item.author && (
+                <p className="mt-3 border-t border-stone-100 pt-2.5 text-xs font-medium text-stone-500">
+                  Posted by {item.author}
+                </p>
+              )}
+            </motion.article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

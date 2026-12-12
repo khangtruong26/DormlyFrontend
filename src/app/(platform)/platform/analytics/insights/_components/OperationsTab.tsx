@@ -6,6 +6,7 @@ import { BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, Cart
 import { cn } from '@/lib/utils';
 import { KpiCard } from './KpiCard';
 import { SmartInsights } from './SmartInsights';
+import { AnalyticsErrorState } from './AnalyticsErrorState';
 import { analyticsService, AnalyticsOperationsResult } from '@/services/analyticsService';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -16,14 +17,20 @@ export function OperationsTab() {
   const { t } = useLanguage();
   const [data, setData] = useState<AnalyticsOperationsResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const res = await analyticsService.getOperationsAnalytics();
       setData(res);
-    } catch (err) {
-      console.error('Failed to load operations analytics:', err);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err instanceof Error ? err.message : null) ||
+        'Failed to load operations analytics.';
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -33,13 +40,17 @@ export function OperationsTab() {
     loadData();
   }, [loadData]);
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24 gap-3 text-stone-500">
         <Loader2 className="h-6 w-6 animate-spin text-[#c3a26c]" />
         <span>{t("common.loading", "Calculating maintenance and operational metrics...")}</span>
       </div>
     );
+  }
+
+  if (error || !data) {
+    return <AnalyticsErrorState message={error || 'Unable to load operations analytics.'} onRetry={loadData} />;
   }
 
   const totalTickets = data.statusDistribution.reduce((acc, curr) => acc + curr.value, 0);

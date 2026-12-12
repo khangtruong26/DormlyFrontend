@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   X,
   Wrench,
@@ -197,7 +198,7 @@ export function CreateRequestModal({
       handleClose();
     } catch (e: unknown) {
       console.error("Failed to submit request:", e);
-      alert(mapTicketErrorMessage(e, "Gửi yêu cầu thất bại, vui lòng thử lại!"));
+      toast.error(mapTicketErrorMessage(e, "Gửi yêu cầu thất bại, vui lòng thử lại!"));
     } finally {
       setIsSubmitting(false);
     }

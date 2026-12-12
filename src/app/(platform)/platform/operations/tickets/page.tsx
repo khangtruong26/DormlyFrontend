@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isPastTimestamp } from '@/lib/ticketUtils';
+import { getSessionRoleFlags } from '@/lib/roleUtils';
 import { useAuth } from '@/app/(auth)/context/auth-context';
 import type { FilterOptions, Ticket } from './_components/types';
 import { FilterBar } from './_components/FilterBar';
@@ -39,7 +40,23 @@ const VIEW_TABS: {
 
 export default function TicketsPage() {
   const { user: authUser } = useAuth();
-  const [activeView, setActiveView] = useState<TicketsViewMode>('list');
+  const isManagerOnly = useMemo(() => {
+    if (authUser?.roles?.length) {
+      const normalized = authUser.roles.map((r) =>
+        r.replace(/^ROLE_/i, '').toUpperCase()
+      );
+      return (
+        normalized.includes('MANAGER') &&
+        !normalized.includes('ADMIN') &&
+        !normalized.includes('STAFF')
+      );
+    }
+    return getSessionRoleFlags().isManagerOnly;
+  }, [authUser]);
+
+  const [activeView, setActiveView] = useState<TicketsViewMode>(() =>
+    getSessionRoleFlags().isManagerOnly ? 'metrics' : 'list'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [filters, setFilters] = useState<FilterOptions>({
@@ -80,25 +97,20 @@ export default function TicketsPage() {
     reviewReopenRequest,
     updateTicketAssignment,
     addComment,
-  } = usePlatformTickets({ onMutated: handleMutated });
+  } = usePlatformTickets({ enabled: !isManagerOnly, onMutated: handleMutated });
 
   const {
     board,
     loading: isBoardLoading,
     error: boardError,
     refetch: refetchBoard,
-  } = useTicketBoard(activeView === 'board');
+  } = useTicketBoard(!isManagerOnly && activeView === 'board');
 
-  const isManagerOnly = useMemo(() => {
-    const normalized = (authUser?.roles || []).map((r) =>
-      r.replace(/^ROLE_/i, '').toUpperCase()
-    );
-    return (
-      normalized.includes('MANAGER') &&
-      !normalized.includes('ADMIN') &&
-      !normalized.includes('STAFF')
-    );
-  }, [authUser?.roles]);
+  useEffect(() => {
+    if (isManagerOnly && activeView !== 'metrics') {
+      setActiveView('metrics');
+    }
+  }, [isManagerOnly, activeView]);
 
   const {
     params: metricsParams,
@@ -124,15 +136,15 @@ export default function TicketsPage() {
   }, [refetchBoard, refetchMetrics]);
 
   const currentUser = useMemo(() => {
-    if (!authUser) return { id: 'admin-1', name: 'System Admin', role: 'admin' };
+    if (!authUser) return { id: 'staff-1', name: 'Nhân viên', role: 'staff' };
     const normalized = (authUser.roles || []).map((r) =>
       r.toLowerCase().replace(/^role_/, '')
     );
-    const isAdm = normalized.some((r) => ['admin', 'manager'].includes(r));
+    const isAdm = normalized.includes('admin');
     return {
       id: authUser.id,
       name: authUser.fullname || 'Nhân viên',
-      role: isAdm ? 'admin' : 'staff',
+      role: isAdm ? 'admin' : normalized.includes('staff') ? 'staff' : 'manager',
     };
   }, [authUser]);
 
@@ -308,7 +320,10 @@ export default function TicketsPage() {
 
             {/* List / Kanban Board / SLA Metrics Tabs */}
             <div className="inline-flex items-center rounded-2xl border border-white/60 bg-white/45 p-1 backdrop-blur-md shadow-xs self-start lg:self-auto">
-              {VIEW_TABS.map((tab) => {
+              {(isManagerOnly
+                ? VIEW_TABS.filter((tab) => tab.id === 'metrics')
+                : VIEW_TABS
+              ).map((tab) => {
                 const Icon = tab.icon;
                 const active = activeView === tab.id;
                 return (

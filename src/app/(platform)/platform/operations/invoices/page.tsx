@@ -21,7 +21,13 @@ import { invoiceService } from '@/services/invoiceService';
 import { residentService } from '@/services/residentService';
 import { roomAssignmentService } from '@/services/roomAssignmentService';
 import { buildingService } from '@/services/buildingService';
-import type { InvoiceResponseDto, ResidentResponseDto, RoomAssignmentResponseDto, BuildingNodeResponseDto } from '@/types/models';
+import type {
+  InvoiceResponseDto,
+  ResidentResponseDto,
+  RoomAssignmentResponseDto,
+  BuildingNodeResponseDto,
+  PaymentMethod,
+} from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
@@ -36,6 +42,11 @@ export default function AdminInvoicesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmInvoiceId, setConfirmInvoiceId] = useState<string | null>(null);
+  const [confirmMethod, setConfirmMethod] = useState<PaymentMethod>('CASH');
+  const [confirmReference, setConfirmReference] = useState('');
+  const [confirmNote, setConfirmNote] = useState('');
+  const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
 
   const [invoiceForm, setInvoiceForm] = useState({
     roomAssignmentId: '',
@@ -142,16 +153,42 @@ export default function AdminInvoicesPage() {
     }
   };
 
-  const handleMarkPaid = async (id: string) => {
+  const openConfirmPaymentModal = (id: string) => {
+    setConfirmInvoiceId(id);
+    setConfirmMethod('CASH');
+    setConfirmReference('');
+    setConfirmNote('');
+  };
+
+  const handleMarkPaid = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!confirmInvoiceId) return;
+    const trimmedRef = confirmReference.trim();
+    if (confirmMethod === 'BANK_TRANSFER' && !trimmedRef) {
+      toast.error(t('platform.paymentReferenceRequired', 'Transaction reference is required for bank transfer.'));
+      return;
+    }
+
+    setIsConfirmingPayment(true);
     try {
-      await invoiceService.payInvoice(id);
+      const updated = await invoiceService.payInvoice(confirmInvoiceId, {
+        method: confirmMethod,
+        reference: trimmedRef || undefined,
+        note: confirmNote.trim() || undefined,
+      });
       toast.success(t('platform.markPaidSuccess', 'Invoice payment confirmed!'));
       setInvoices((prev) =>
-        prev.map((inv) => (inv.id === id ? { ...inv, status: 'PAID' } : inv))
+        prev.map((inv) => (inv.id === confirmInvoiceId ? updated : inv))
       );
-    } catch (e: any) {
-      console.error('Failed to pay invoice:', e);
-      toast.error(t('common.cancel', 'Payment confirmation failed!'));
+      setConfirmInvoiceId(null);
+    } catch (err: unknown) {
+      const errMsg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        (err instanceof Error ? err.message : null) ||
+        t('platform.paymentFailed', 'Payment confirmation failed!');
+      toast.error(errMsg);
+    } finally {
+      setIsConfirmingPayment(false);
     }
   };
 
@@ -349,7 +386,7 @@ export default function AdminInvoicesPage() {
 
                     {!isPaid && (
                       <button
-                        onClick={() => handleMarkPaid(inv.id)}
+                        onClick={() => openConfirmPaymentModal(inv.id)}
                         className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -474,6 +511,101 @@ export default function AdminInvoicesPage() {
                 >
                   {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   {t("platform.issueInvoice", "Issue Invoice")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {confirmInvoiceId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h2 className="text-lg font-bold text-stone-900">
+                {t("platform.confirmPaymentTitle", "Confirm Invoice Payment")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setConfirmInvoiceId(null)}
+                disabled={isConfirmingPayment}
+                className="text-stone-400 hover:text-stone-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleMarkPaid} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+                  {t("platform.paymentMethodLabel", "Payment Method")}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['CASH', 'BANK_TRANSFER'] as PaymentMethod[]).map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => setConfirmMethod(method)}
+                      className={cn(
+                        'rounded-xl border px-3 py-2 text-xs font-semibold transition',
+                        confirmMethod === method
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                          : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
+                      )}
+                    >
+                      {method === 'CASH'
+                        ? t("platform.paymentCash", "Cash (At Office)")
+                        : t("platform.paymentBankTransfer", "Bank Transfer")}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                  {t("platform.paymentReferenceLabel", "Transaction / Receipt Reference")}
+                  {confirmMethod === 'BANK_TRANSFER' && <span className="text-red-500"> *</span>}
+                </label>
+                <input
+                  type="text"
+                  maxLength={100}
+                  required={confirmMethod === 'BANK_TRANSFER'}
+                  value={confirmReference}
+                  onChange={(e) => setConfirmReference(e.target.value)}
+                  placeholder={t("platform.paymentReferencePlaceholder", "Enter bank transaction code or receipt number")}
+                  className="w-full rounded-xl border border-stone-300 p-2.5 text-sm focus:border-[#c3a26c] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                  {t("platform.paymentNoteLabel", "Confirmation Note (Optional)")}
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={500}
+                  value={confirmNote}
+                  onChange={(e) => setConfirmNote(e.target.value)}
+                  className="w-full rounded-xl border border-stone-300 p-2.5 text-sm focus:border-[#c3a26c] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setConfirmInvoiceId(null)}
+                  disabled={isConfirmingPayment}
+                  className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
+                >
+                  {t("common.cancel", "Cancel")}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isConfirmingPayment}
+                  className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
+                >
+                  {isConfirmingPayment ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                  {t("platform.markPaid", "Mark Paid")}
                 </button>
               </div>
             </form>

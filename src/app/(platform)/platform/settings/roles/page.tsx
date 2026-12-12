@@ -26,10 +26,19 @@ import { userService } from '@/services/userService';
 import type { RoleResponseDto, PermissionResponseDto, UserResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { AdminOnlyGuard } from '../../_components/AdminOnlyGuard';
 
 type TabType = 'user-roles' | 'roles' | 'permissions';
 
 export default function RolesPermissionsPage() {
+  return (
+    <AdminOnlyGuard>
+      <RolesPermissionsContent />
+    </AdminOnlyGuard>
+  );
+}
+
+function RolesPermissionsContent() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabType>('user-roles');
   const [users, setUsers] = useState<UserResponseDto[]>([]);

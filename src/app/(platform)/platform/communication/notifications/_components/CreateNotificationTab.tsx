@@ -2,7 +2,7 @@
 'use client';
 
 import { forwardRef, useImperativeHandle, useState } from 'react';
-import { Send, Calendar, Clock, Mail, Bell, Check } from 'lucide-react';
+import { Send, Mail, Bell, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PriorityBadge } from './PriorityBadge';
 import { AudienceSelect } from './AudienceSelect';
@@ -24,9 +24,6 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
   const [priority, setPriority] = useState<NotificationPriority>('normal');
   const [delivery, setDelivery] = useState<NotificationDelivery>('both');
   const [audience, setAudience] = useState<AudienceFilter>({ type: 'all' });
-  const [scheduleType, setScheduleType] = useState<'now' | 'later'>('now');
-  const [scheduledDate, setScheduledDate] = useState('');
-  const [scheduledTime, setScheduledTime] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -84,7 +81,6 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
         setPriority('normal');
         setDelivery('both');
         setAudience({ type: 'all' });
-        setScheduleType('now');
         setSelectedTemplate(null);
       }, 2000);
     } catch (err: any) {
@@ -202,56 +198,6 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
         {/* Audience */}
         <AudienceSelect value={audience} onChange={setAudience} />
 
-        {/* Schedule */}
-        <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-3">
-          <label className="text-sm font-medium text-stone-700 block">Schedule</label>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
-              <input
-                type="radio"
-                name="schedule"
-                checked={scheduleType === 'now'}
-                onChange={() => setScheduleType('now')}
-                className="text-[#c3a26c] focus:ring-[#c3a26c]"
-              />
-              Send immediately
-            </label>
-            <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
-              <input
-                type="radio"
-                name="schedule"
-                checked={scheduleType === 'later'}
-                onChange={() => setScheduleType('later')}
-                className="text-[#c3a26c] focus:ring-[#c3a26c]"
-              />
-              Schedule for later
-            </label>
-          </div>
-
-          {scheduleType === 'later' && (
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-                <input
-                  type="date"
-                  value={scheduledDate}
-                  onChange={(e) => setScheduledDate(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 pl-9 pr-3 py-2 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
-                />
-              </div>
-              <div className="relative">
-                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-                <input
-                  type="time"
-                  value={scheduledTime}
-                  onChange={(e) => setScheduledTime(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 pl-9 pr-3 py-2 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* Submit */}
         <div className="flex items-center gap-3">
           <button
@@ -274,7 +220,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
             ) : (
               <>
                 <Send className="h-4 w-4" />
-                {scheduleType === 'now' ? 'Send Notification Now' : 'Schedule Notification'}
+                Send Notification Now
               </>
             )}
           </button>

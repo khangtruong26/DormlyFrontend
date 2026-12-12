@@ -11,8 +11,15 @@ import { buildingService } from '@/services/buildingService';
 import { roomAssignmentService } from '@/services/roomAssignmentService';
 import type { BuildingNodeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
+import { useAuth } from '@/app/(auth)/context/auth-context';
+import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
 
 export function FloorsTab() {
+  const { user } = useAuth();
+  const roles = user?.roles?.length
+    ? normalizeRoleNames(user.roles)
+    : getSessionRoleFlags().roles;
+  const isAdmin = roles.includes('ADMIN');
   const [floors, setFloors] = useState<Floor[]>([]);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -126,15 +133,19 @@ export function FloorsTab() {
   const handleDeleteConfirm = async () => {
     if (deletingId) {
       try {
-        await buildingService.deleteNode(deletingId).catch(() => {});
+        await buildingService.deleteNode(deletingId);
         toast.success('Floor deleted successfully.');
-      } catch (err) {
-        console.warn(err);
-        toast.error('Failed to delete floor.');
+        setFloors((prev) => prev.filter((f) => f.id !== deletingId));
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to delete floor.';
+        toast.error(msg);
+      } finally {
+        setDeletingId(null);
+        setIsConfirmOpen(false);
       }
-      setFloors((prev) => prev.filter((f) => f.id !== deletingId));
-      setDeletingId(null);
-      setIsConfirmOpen(false);
     }
   };
 
@@ -232,13 +243,15 @@ export function FloorsTab() {
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
               Sync API
             </button>
-            <button
-              onClick={handleAdd}
-              className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Add Floor
-            </button>
+            {isAdmin && (
+              <button
+                onClick={handleAdd}
+                className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
+              >
+                <Plus className="h-4 w-4" />
+                Add Floor
+              </button>
+            )}
           </div>
         </div>
 
@@ -299,20 +312,22 @@ export function FloorsTab() {
 
                       <div className="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-white/30">
                         <span>{floor.roomCount} Rooms</span>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => handleEdit(floor)}
-                            className="p-1 rounded text-stone-500 hover:text-stone-800 hover:bg-white/60 transition"
-                          >
-                            <Edit className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteClick(floor.id)}
-                            className="p-1 rounded text-stone-500 hover:text-red-600 hover:bg-white/60 transition"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                        {isAdmin && (
+                          <div className="flex gap-1">
+                            <button
+                              onClick={() => handleEdit(floor)}
+                              className="p-1 rounded text-stone-500 hover:text-stone-800 hover:bg-white/60 transition"
+                            >
+                              <Edit className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteClick(floor.id)}
+                              className="p-1 rounded text-stone-500 hover:text-red-600 hover:bg-white/60 transition"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

@@ -8,10 +8,19 @@ import { ActivityLogsTab } from './_components/ActivityLogsTab';
 import { SystemEventsTab } from './_components/SystemEventsTab';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { AdminOnlyGuard } from '../../_components/AdminOnlyGuard';
 
 type TabType = 'activities' | 'system';
 
 export default function ActivityLogsPage() {
+  return (
+    <AdminOnlyGuard>
+      <ActivityLogsContent />
+    </AdminOnlyGuard>
+  );
+}
+
+function ActivityLogsContent() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabType>('activities');
 

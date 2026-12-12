@@ -5,9 +5,9 @@ import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Users, Building2, Layers, DoorOpen, User, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AudienceFilter, Block } from './types';
-import { blocks } from './mockData';
+import { buildingService } from '@/services/buildingService';
 import { residentService } from '@/services/residentService';
-import type { ResidentResponseDto } from '@/types/models';
+import type { BuildingNodeResponseDto, ResidentResponseDto } from '@/types/models';
 
 interface AudienceSelectProps {
   value: AudienceFilter;
@@ -84,6 +84,7 @@ function CustomSelect({ value, onChange, options, placeholder }: {
 }
 
 export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
+  const [blocks, setBlocks] = useState<Block[]>([]);
   const [selectedBlock, setSelectedBlock] = useState<string>('');
   const [selectedFloor, setSelectedFloor] = useState<number>(1);
   const [selectedRoom, setSelectedRoom] = useState<string>('');
@@ -94,22 +95,52 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
     residentService.list()
       .then((residents) => setUserList(residents || []))
       .catch(() => {});
+
+    buildingService.listNodes()
+      .then((nodes: BuildingNodeResponseDto[]) => {
+        const list = Array.isArray(nodes) ? nodes : [];
+        const blockNodes = list.filter((n) => !n.parentId);
+        const mappedBlocks: Block[] = blockNodes.map((b) => {
+          const childFloors = list.filter((f) => f.parentId === b.id);
+          const floorNums = childFloors
+            .map((f, idx) => {
+              const match = f.name?.match(/\d+/);
+              return match ? Number(match[0]) : idx + 1;
+            })
+            .filter((n) => !Number.isNaN(n))
+            .sort((a, bNum) => a - bNum);
+          return {
+            id: b.id,
+            name: b.name,
+            floors: floorNums.length > 0 ? floorNums : [1],
+          };
+        });
+        setBlocks(mappedBlocks);
+      })
+      .catch(() => {});
   }, []);
   
   const currentType = audienceTypes.find(t => t.value === value.type);
   const CurrentIcon = currentType?.icon;
   
   const getDisplayText = () => {
+    const blockLabel =
+      blocks.find((b) => b.id === selectedBlock)?.name ||
+      value.value ||
+      'Block';
     switch (value.type) {
       case 'all': return 'All Residents';
-      case 'block': return `Block ${value.value?.toUpperCase()}`;
+      case 'block': return blockLabel;
       case 'floor': {
-        const [block, floor] = (value.value || '').split('-');
-        return `Block ${block?.toUpperCase()} • Floor ${floor}`;
+        const parts = (value.value || '').split('-');
+        const floor = parts[parts.length - 1];
+        return `${blockLabel} • Floor ${floor}`;
       }
       case 'room': {
-        const [block, floor, room] = (value.value || '').split('-');
-        return `Block ${block?.toUpperCase()} • Floor ${floor} • Room ${room}`;
+        const parts = (value.value || '').split('-');
+        const room = parts[parts.length - 1];
+        const floor = parts[parts.length - 2];
+        return `${blockLabel} • Floor ${floor} • Room ${room}`;
       }
       case 'user': {
         return value.value ? `Resident Email: ${value.value}` : 'Select specific resident';
@@ -119,20 +150,22 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
   };
   
   const handleTypeChange = (type: string) => {
+    const firstBlock = blocks[0];
+    const firstFloor = firstBlock?.floors[0] ?? 1;
     if (type === 'all') {
       onChange({ type: 'all' });
     } else if (type === 'block') {
-      onChange({ type: 'block', value: blocks[0]?.id });
-      setSelectedBlock(blocks[0]?.id);
+      onChange({ type: 'block', value: firstBlock?.id || '' });
+      setSelectedBlock(firstBlock?.id || '');
     } else if (type === 'floor') {
-      onChange({ type: 'floor', value: `${blocks[0]?.id}-1` });
-      setSelectedBlock(blocks[0]?.id);
-      setSelectedFloor(1);
+      onChange({ type: 'floor', value: firstBlock ? `${firstBlock.id}-${firstFloor}` : '' });
+      setSelectedBlock(firstBlock?.id || '');
+      setSelectedFloor(firstFloor);
     } else if (type === 'room') {
-      onChange({ type: 'room', value: `${blocks[0]?.id}-1-101` });
-      setSelectedBlock(blocks[0]?.id);
-      setSelectedFloor(1);
-      setSelectedRoom('101');
+      onChange({ type: 'room', value: firstBlock ? `${firstBlock.id}-${firstFloor}-01` : '' });
+      setSelectedBlock(firstBlock?.id || '');
+      setSelectedFloor(firstFloor);
+      setSelectedRoom('01');
     } else if (type === 'user') {
       const defaultEmail = userList[0]?.email || '';
       onChange({ type: 'user', value: defaultEmail });

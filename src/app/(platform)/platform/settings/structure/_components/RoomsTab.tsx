@@ -14,6 +14,8 @@ import { residentService } from '@/services/residentService';
 import { studentProfileService } from '@/services/studentProfileService';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/app/(auth)/context/auth-context';
+import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
 
 interface DropdownOption {
   value: string;
@@ -92,6 +94,11 @@ function CustomDropdown({
 
 export function RoomsTab() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const roles = user?.roles?.length
+    ? normalizeRoleNames(user.roles)
+    : getSessionRoleFlags().roles;
+  const isAdmin = roles.includes('ADMIN');
   const [rooms, setRooms] = useState<Room[]>([]);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
@@ -325,78 +332,84 @@ export function RoomsTab() {
   const handleDeleteConfirm = async () => {
     if (deletingId) {
       try {
-        await buildingService.deleteNode(deletingId).catch(() => {});
+        await buildingService.deleteNode(deletingId);
         toast.success('Room deleted successfully.');
-      } catch (err) {
-        console.warn(err);
-        toast.error('Failed to delete room.');
+        setRooms((prev) => prev.filter((r) => r.id !== deletingId));
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to delete room.';
+        toast.error(msg);
+      } finally {
+        setDeletingId(null);
+        setIsConfirmOpen(false);
       }
-      setRooms((prev) => prev.filter((r) => r.id !== deletingId));
-      setDeletingId(null);
-      setIsConfirmOpen(false);
     }
   };
 
   const handleSave = async (data: Partial<Room>) => {
     if (editingRoom) {
       try {
-        await buildingService
-          .updateNode(editingRoom.id, {
-            nodeTypeId: data.roomTypeId || editingRoom.roomTypeId || 'type-room',
-            name: data.roomNumber || editingRoom.roomNumber,
-            parentId: data.floorId || editingRoom.floorId,
-            maxCapacity: data.capacity || editingRoom.capacity,
-            genderPolicy: (data.genderRestriction?.toUpperCase() as any) || 'ALL',
-            status: data.status === 'maintenance' ? 'MAINTENANCE' : 'AVAILABLE',
-          })
-          .catch(() => {});
-      } catch (err) {
-        console.warn(err);
+        await buildingService.updateNode(editingRoom.id, {
+          nodeTypeId: data.roomTypeId || editingRoom.roomTypeId || 'type-room',
+          name: data.roomNumber || editingRoom.roomNumber,
+          parentId: data.floorId || editingRoom.floorId,
+          maxCapacity: data.capacity || editingRoom.capacity,
+          genderPolicy: (data.genderRestriction?.toUpperCase() as any) || 'ALL',
+          status: data.status === 'maintenance' ? 'MAINTENANCE' : 'AVAILABLE',
+        });
+        toast.success('Room updated successfully.');
+        setRooms((prev) =>
+          prev.map((r) =>
+            r.id === editingRoom.id ? { ...r, ...data, updatedAt: new Date().toISOString() } : r
+          )
+        );
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to update room.';
+        toast.error(msg);
       }
-
-      setRooms((prev) =>
-        prev.map((r) =>
-          r.id === editingRoom.id ? { ...r, ...data, updatedAt: new Date().toISOString() } : r
-        )
-      );
     } else {
-      let createdId = `room-${Date.now()}`;
       try {
         const types = await buildingService.listNodeTypes();
         const rType = types.find((t) => t.name === 'Room' || t.level === 3) || types[0];
-        const res = await buildingService
-          .createNode({
-            nodeTypeId: rType?.id || data.roomTypeId || 'type-room',
-            name: data.roomNumber || 'A101',
-            parentId: data.floorId,
-            maxCapacity: data.capacity || 4,
-            genderPolicy: (data.genderRestriction?.toUpperCase() as any) || 'ALL',
-            status: data.status === 'maintenance' ? 'MAINTENANCE' : 'AVAILABLE',
-          })
-          .catch(() => null);
-        if (res?.id) createdId = res.id;
-      } catch (err) {
-        console.warn(err);
+        const res = await buildingService.createNode({
+          nodeTypeId: rType?.id || data.roomTypeId || 'type-room',
+          name: data.roomNumber || 'A101',
+          parentId: data.floorId,
+          maxCapacity: data.capacity || 4,
+          genderPolicy: (data.genderRestriction?.toUpperCase() as any) || 'ALL',
+          status: data.status === 'maintenance' ? 'MAINTENANCE' : 'AVAILABLE',
+        });
+        toast.success('Room created successfully.');
+        const newRoom: Room = {
+          id: res?.id || `room-${Date.now()}`,
+          roomNumber: data.roomNumber || 'A101',
+          blockId: data.blockId || blocks[0]?.id || 'b-1',
+          blockName: data.blockName || blocks[0]?.name || 'Tòa A',
+          floorId: data.floorId || floors[0]?.id || 'f-1',
+          floorLevel: data.floorLevel || 1,
+          roomTypeId: data.roomTypeId || 'type-room',
+          roomTypeName: data.roomTypeName || 'Phòng 4 người',
+          capacity: data.capacity || 4,
+          currentOccupants: 0,
+          occupants: [],
+          status: data.status || 'available',
+          genderRestriction: data.genderRestriction || 'all',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        setRooms((prev) => [...prev, newRoom]);
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to create room.';
+        toast.error(msg);
       }
-
-      const newRoom: Room = {
-        id: createdId,
-        roomNumber: data.roomNumber || 'A101',
-        blockId: data.blockId || blocks[0]?.id || 'b-1',
-        blockName: data.blockName || blocks[0]?.name || 'Tòa A',
-        floorId: data.floorId || floors[0]?.id || 'f-1',
-        floorLevel: data.floorLevel || 1,
-        roomTypeId: data.roomTypeId || 'type-room',
-        roomTypeName: data.roomTypeName || 'Phòng 4 người',
-        capacity: data.capacity || 4,
-        currentOccupants: 0,
-        occupants: [],
-        status: data.status || 'available',
-        genderRestriction: data.genderRestriction || 'all',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      setRooms((prev) => [...prev, newRoom]);
     }
     setIsModalOpen(false);
   };
@@ -459,13 +472,15 @@ export function RoomsTab() {
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
               Sync API
             </button>
-            <button
-              onClick={handleAdd}
-              className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Add Room
-            </button>
+            {isAdmin && (
+              <button
+                onClick={handleAdd}
+                className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
+              >
+                <Plus className="h-4 w-4" />
+                Add Room
+              </button>
+            )}
           </div>
         </div>
 
@@ -607,22 +622,24 @@ export function RoomsTab() {
                     <Eye className="h-3 w-3" />
                     {t('platform.residents', 'View Residents')} ({room.occupants?.length || 0})
                   </span>
-                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      onClick={() => handleEdit(room)}
-                      title={t('common.edit', 'Edit Room')}
-                      className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/80 transition"
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteClick(room.id)}
-                      title={t('common.delete', 'Delete Room')}
-                      className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/80 transition"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  {isAdmin && (
+                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => handleEdit(room)}
+                        title={t('common.edit', 'Edit Room')}
+                        className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/80 transition"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteClick(room.id)}
+                        title={t('common.delete', 'Delete Room')}
+                        className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/80 transition"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -634,7 +651,7 @@ export function RoomsTab() {
         isOpen={isOccupantsOpen}
         room={inspectingRoom}
         onClose={() => setIsOccupantsOpen(false)}
-        onEdit={handleEdit}
+        onEdit={isAdmin ? handleEdit : undefined}
       />
 
       <RoomFormModal

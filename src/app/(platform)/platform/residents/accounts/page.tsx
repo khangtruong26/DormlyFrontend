@@ -25,6 +25,7 @@ import { studentProfileService } from '@/services/studentProfileService';
 import type { UserResponseDto, UserDocumentResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { AdminOnlyGuard } from '../../_components/AdminOnlyGuard';
 
 interface StudentApplication {
   id: string;
@@ -43,6 +44,14 @@ interface StudentApplication {
 type TabType = 'pending' | 'approved' | 'rejected';
 
 export default function AccountsPage() {
+  return (
+    <AdminOnlyGuard>
+      <AccountsContent />
+    </AdminOnlyGuard>
+  );
+}
+
+function AccountsContent() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabType>('pending');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -94,10 +103,7 @@ export default function AccountsPage() {
                 status: (d.status === 'APPROVED' ? 'verified' : d.status === 'REJECTED' ? 'rejected' : 'pending') as any,
                 url: d.fileName ? userDocumentService.getDocumentUrl(d.fileName) : undefined,
               }))
-            : [
-                { name: 'Citizen ID / CCCD', status: 'pending' as const },
-                { name: 'Student Admission Card', status: 'pending' as const },
-              ];
+            : [];
 
           let formattedDate = '2025-08-10';
           const rawDate: any = u.createdAt;

@@ -5,6 +5,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { authService } from "@/services/authService";
+import { requestCodeService } from "@/services/requestCodeService";
 import {
   Mail,
   Lock,
@@ -56,7 +59,11 @@ type ResetPasswordFormValues = z.infer<
 type Step = "email" | "otp" | "reset";
 
 function getErrorMessage(error: unknown) {
-  if (error instanceof Error) return error.message;
+  const axiosMessage = (
+    error as { response?: { data?: { message?: string } } }
+  )?.response?.data?.message;
+  if (axiosMessage) return axiosMessage;
+  if (error instanceof Error && error.message) return error.message;
 
   return "Something went wrong. Please try again.";
 }
@@ -65,6 +72,7 @@ export function ForgotPasswordForm() {
   const [step, setStep] = useState<Step>("email");
 
   const [email, setEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
 
   const [bannerError, setBannerError] = useState<
     string | null
@@ -111,44 +119,6 @@ export function ForgotPasswordForm() {
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  // Mock APIs
-  const sendOtp = async (email: string) => {
-    await new Promise((resolve) =>
-      setTimeout(resolve, 900)
-    );
-
-    if (
-      !email.endsWith("@gmail.com") &&
-      !email.endsWith("@dormly.edu")
-    ) {
-      throw new Error(
-        "Use an approved campus email to continue."
-      );
-    }
-
-    return true;
-  };
-
-  const verifyOtp = async (otp: string) => {
-    await new Promise((resolve) =>
-      setTimeout(resolve, 900)
-    );
-
-    if (otp !== "123456") {
-      throw new Error("Invalid verification code.");
-    }
-
-    return true;
-  };
-
-  const resetPassword = async () => {
-    await new Promise((resolve) =>
-      setTimeout(resolve, 900)
-    );
-
-    return true;
-  };
-
   // Countdown
   const startCountdown = (seconds: number) => {
     setCountdown(seconds);
@@ -175,19 +145,21 @@ export function ForgotPasswordForm() {
     setIsSubmitting(true);
 
     try {
-      await sendOtp(values.email);
+      await requestCodeService.sendForgotPasswordCode(values.email);
 
       setEmail(values.email);
 
-      setBannerSuccess(
-        `Verification code sent to ${values.email}`
-      );
+      const successMsg = `Verification code sent to ${values.email}`;
+      setBannerSuccess(successMsg);
+      toast.success(successMsg);
 
       setStep("otp");
 
       startCountdown(60);
     } catch (error: unknown) {
-      setBannerError(getErrorMessage(error));
+      const msg = getErrorMessage(error);
+      setBannerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -199,41 +171,38 @@ export function ForgotPasswordForm() {
   ) => {
     setBannerError(null);
     setBannerSuccess(null);
-    setIsSubmitting(true);
-
-    try {
-      await verifyOtp(values.otp);
-
-      setBannerSuccess(
-        "Verification successful. Set your new password."
-      );
-
-      setStep("reset");
-    } catch (error: unknown) {
-      setBannerError(getErrorMessage(error));
-    } finally {
-      setIsSubmitting(false);
-    }
+    setOtpCode(values.otp.trim());
+    setBannerSuccess("Code captured. Enter your new password to complete reset.");
+    setStep("reset");
   };
 
   // Step 3
-  const onResetPassword = async () => {
+  const onResetPassword = async (
+    values: ResetPasswordFormValues
+  ) => {
     setBannerError(null);
     setBannerSuccess(null);
     setIsSubmitting(true);
 
     try {
-      await resetPassword();
+      await authService.forgotPassword({
+        email,
+        code: otpCode,
+        newPassword: values.newPassword,
+        confirmPassword: values.confirmPassword,
+      });
 
-      setBannerSuccess(
-        "Password reset successful. Redirecting..."
-      );
+      const successMsg = "Password reset successful. Redirecting...";
+      setBannerSuccess(successMsg);
+      toast.success(successMsg);
 
       setTimeout(() => {
         window.location.href = "/login";
       }, 1800);
     } catch (error: unknown) {
-      setBannerError(getErrorMessage(error));
+      const msg = getErrorMessage(error);
+      setBannerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -246,15 +215,17 @@ export function ForgotPasswordForm() {
     setBannerError(null);
 
     try {
-      await sendOtp(email);
+      await requestCodeService.sendForgotPasswordCode(email);
 
-      setBannerSuccess(
-        `New verification code sent to ${email}`
-      );
+      const successMsg = `New verification code sent to ${email}`;
+      setBannerSuccess(successMsg);
+      toast.success(successMsg);
 
       startCountdown(60);
     } catch (error: unknown) {
-      setBannerError(getErrorMessage(error));
+      const msg = getErrorMessage(error);
+      setBannerError(msg);
+      toast.error(msg);
     }
   };
 

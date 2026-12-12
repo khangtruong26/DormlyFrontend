@@ -10,6 +10,8 @@ import { ConfirmModal } from './ConfirmModal';
 import { buildingService } from '@/services/buildingService';
 import type { NodeTypeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
+import { useAuth } from '@/app/(auth)/context/auth-context';
+import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
 
 function mapNodeTypeToRoomType(nt: NodeTypeResponseDto): RoomType {
   return {
@@ -27,6 +29,11 @@ function mapNodeTypeToRoomType(nt: NodeTypeResponseDto): RoomType {
 }
 
 export function RoomTypesTab() {
+  const { user } = useAuth();
+  const roles = user?.roles?.length
+    ? normalizeRoleNames(user.roles)
+    : getSessionRoleFlags().roles;
+  const isAdmin = roles.includes('ADMIN');
   const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -73,69 +80,74 @@ export function RoomTypesTab() {
   const handleDeleteConfirm = async () => {
     if (deletingId) {
       try {
-        await buildingService.deleteNodeType(deletingId).catch(() => {});
-      } catch (err) {
-        console.warn(err);
+        await buildingService.deleteNodeType(deletingId);
+        toast.success('Room type deleted successfully.');
+        setRoomTypes((prev) => prev.filter((t) => t.id !== deletingId));
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to delete room type.';
+        toast.error(msg);
+      } finally {
+        setDeletingId(null);
+        setIsConfirmOpen(false);
       }
-      setRoomTypes((prev) => prev.filter((t) => t.id !== deletingId));
-      setDeletingId(null);
-      setIsConfirmOpen(false);
     }
   };
 
   const handleSave = async (data: Partial<RoomType>) => {
     if (editingType) {
       try {
-        await buildingService
-          .updateNodeType(editingType.id, {
-            name: data.name || editingType.name,
-            level: 2,
-            description: data.description,
-          })
-          .catch(() => {});
+        await buildingService.updateNodeType(editingType.id, {
+          name: data.name || editingType.name,
+          level: 2,
+          description: data.description,
+        });
         toast.success('Room type updated successfully.');
-      } catch (err) {
-        console.warn(err);
-        toast.error('Failed to update room type.');
+        // Merge API fields with user-entered local values (don't lose price/capacity/amenities)
+        setRoomTypes((prev) =>
+          prev.map((t) =>
+            t.id === editingType.id
+              ? { ...t, ...data, updatedAt: new Date().toISOString() }
+              : t
+          )
+        );
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to update room type.';
+        toast.error(msg);
       }
-      // Merge API fields with user-entered local values (don't lose price/capacity/amenities)
-      setRoomTypes((prev) =>
-        prev.map((t) =>
-          t.id === editingType.id
-            ? { ...t, ...data, updatedAt: new Date().toISOString() }
-            : t
-        )
-      );
     } else {
-      let createdId = `type-${Date.now()}`;
       try {
-        const res = await buildingService
-          .createNodeType({
-            name: data.name || 'Standard Room',
-            level: 2,
-            description: data.description,
-          })
-          .catch(() => null);
-        if (res?.id) createdId = res.id;
+        const res = await buildingService.createNodeType({
+          name: data.name || 'Standard Room',
+          level: 2,
+          description: data.description,
+        });
         toast.success('Room type created successfully.');
-      } catch (err) {
-        console.warn(err);
-        toast.error('Failed to create room type.');
+        const newType: RoomType = {
+          id: res?.id || `type-${Date.now()}`,
+          name: data.name || 'Standard Room',
+          capacity: data.capacity || 4,
+          genderRestriction: data.genderRestriction || 'all',
+          monthlyFee: data.monthlyFee || 1500000,
+          description: data.description || '',
+          isActive: true,
+          amenities: data.amenities || ['wifi', 'ac', 'desk'],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        setRoomTypes((prev) => [...prev, newType]);
+      } catch (err: unknown) {
+        const msg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
+          'Failed to create room type.';
+        toast.error(msg);
       }
-
-      const newType: RoomType = {
-        id: createdId,
-        name: data.name || 'Standard Room',
-        capacity: data.capacity || 4,
-        genderRestriction: data.genderRestriction || 'all',
-        monthlyFee: data.monthlyFee || 1500000,
-        description: data.description || '',
-        isActive: true,
-        amenities: data.amenities || ['wifi', 'ac', 'desk'],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      setRoomTypes((prev) => [...prev, newType]);
     }
     setIsModalOpen(false);
   };
@@ -231,13 +243,15 @@ export function RoomTypesTab() {
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
               Sync API
             </button>
-            <button
-              onClick={handleAdd}
-              className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Add Room Type
-            </button>
+            {isAdmin && (
+              <button
+                onClick={handleAdd}
+                className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
+              >
+                <Plus className="h-4 w-4" />
+                Add Room Type
+              </button>
+            )}
           </div>
         </div>
 
@@ -310,20 +324,22 @@ export function RoomTypesTab() {
                 )}
 
                 {/* Actions */}
-                <div className="flex justify-end gap-2 pt-2 border-t border-white/40">
-                  <button
-                    onClick={() => handleEdit(type)}
-                    className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/60 transition"
-                  >
-                    <Edit className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(type.id)}
-                    className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/60 transition"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                {isAdmin && (
+                  <div className="flex justify-end gap-2 pt-2 border-t border-white/40">
+                    <button
+                      onClick={() => handleEdit(type)}
+                      className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/60 transition"
+                    >
+                      <Edit className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(type.id)}
+                      className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/60 transition"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

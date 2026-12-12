@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { OverviewTab } from './_components/OverviewTab';
 import { ResidentsTab } from './_components/ResidentsTab';
 import { OperationsTab } from './_components/OperationsTab';
-import { PerformanceTab } from './_components/PerformanceTab';
 import { IncidentKpisTab } from './_components/IncidentKpisTab';
 import { DateRangeFilter } from './_components/DateRangeFilter';
 import { DateRange } from './_components/types';
@@ -110,12 +109,6 @@ function InsightsPageContent() {
             >
               Incident KPIs
             </TabsTrigger>
-            <TabsTrigger
-              value="performance"
-              className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
-            >
-              {t("platform.commandCenter", "Performance")}
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="mt-0">
@@ -151,10 +144,6 @@ function InsightsPageContent() {
 
           <TabsContent value="incidents" className="mt-0">
             <IncidentKpisTab canViewRecords={!isManagerOnly} />
-          </TabsContent>
-
-          <TabsContent value="performance" className="mt-0">
-            <PerformanceTab />
           </TabsContent>
         </Tabs>
       </div>

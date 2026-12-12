@@ -89,7 +89,6 @@ const rawMenuItems: MenuItem[] = [
       { keyPath: "platform.residenceStructure", defaultLabel: "Residence Structure", href: "/platform/settings/structure" },
       { keyPath: "platform.rolesPermissions", defaultLabel: "Roles & Permissions", href: "/platform/settings/roles" },
       { keyPath: "platform.activityLogs", defaultLabel: "Activity Logs", href: "/platform/settings/activity-logs" },
-      { keyPath: "platform.aiAssistant", defaultLabel: "AI Assistant", href: "/platform/settings/ai-assistant" },
     ]
   },
 ];
@@ -108,6 +107,7 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
   const normalizedRoles = (user?.roles || []).map((r) =>
     r.replace(/^ROLE_/i, "").toUpperCase()
   );
+  const isAdmin = normalizedRoles.includes("ADMIN");
   const isManagerOnly =
     normalizedRoles.includes("MANAGER") &&
     !normalizedRoles.includes("ADMIN") &&
@@ -116,6 +116,12 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
   const MANAGER_ALLOWED_HREFS = new Set([
     "/platform/analytics/insights",
     "/platform/operations/tickets",
+  ]);
+
+  const ADMIN_ONLY_HREFS = new Set([
+    "/platform/residents/accounts",
+    "/platform/settings/roles",
+    "/platform/settings/activity-logs",
   ]);
 
   const menuItems = isManagerOnly
@@ -131,6 +137,18 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
             return allowedSubs.length > 0 ? { ...item, submenu: allowedSubs } : null;
           }
           return null;
+        })
+        .filter((item): item is MenuItem => item !== null)
+    : !isAdmin
+    ? rawMenuItems
+        .map((item) => {
+          if (item.submenu) {
+            const allowedSubs = item.submenu.filter(
+              (sub) => !ADMIN_ONLY_HREFS.has(sub.href)
+            );
+            return allowedSubs.length > 0 ? { ...item, submenu: allowedSubs } : null;
+          }
+          return item;
         })
         .filter((item): item is MenuItem => item !== null)
     : rawMenuItems;

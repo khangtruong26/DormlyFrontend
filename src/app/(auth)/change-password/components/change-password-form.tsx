@@ -7,6 +7,9 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, CheckCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { userService } from "@/services/userService";
+import { getSessionRoleFlags } from "@/lib/roleUtils";
 
 const changePasswordSchema = z
   .object({
@@ -26,7 +29,11 @@ const changePasswordSchema = z
 type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 
 function getErrorMessage(error: unknown) {
-  if (error instanceof Error) return error.message;
+  const axiosMessage = (
+    error as { response?: { data?: { message?: string } } }
+  )?.response?.data?.message;
+  if (axiosMessage) return axiosMessage;
+  if (error instanceof Error && error.message) return error.message;
   return "Password change failed. Please try again.";
 }
 
@@ -53,32 +60,39 @@ export function ChangePasswordForm() {
     },
   });
 
-  const mockChangePassword = async (currentPassword: string, newPassword: string) => {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    
-    if (currentPassword !== "password123") {
-      throw new Error("Current password is incorrect.");
-    }
-    
-    return true;
-  };
-
   const onSubmit = async (values: ChangePasswordFormValues) => {
     setBannerError(null);
     setIsSubmitting(true);
 
     try {
-      await mockChangePassword(values.currentPassword, values.newPassword);
+      const { isManagerOnly, userId } = getSessionRoleFlags();
+      const payload = {
+        oldPassword: values.currentPassword,
+        newPassword: values.newPassword,
+        confirmPassword: values.confirmPassword,
+      };
+
+      if (isManagerOnly) {
+        await userService.updateMyPassword(payload);
+      } else {
+        if (!userId) {
+          throw new Error("Session expired. Please sign in again.");
+        }
+        await userService.updatePassword(userId, payload);
+      }
+
+      toast.success("Your password has been updated successfully.");
       setIsSuccess(true);
-      
+
       setTimeout(() => {
         router.push("/login");
       }, 2000);
     } catch (error: unknown) {
       const message = getErrorMessage(error);
       const lowerMessage = message.toLowerCase();
+      toast.error(message);
 
-      if (lowerMessage.includes("current password")) {
+      if (lowerMessage.includes("current password") || lowerMessage.includes("old password")) {
         setError("currentPassword", { type: "server", message });
       } else if (lowerMessage.includes("match")) {
         setError("confirmPassword", { type: "server", message });
