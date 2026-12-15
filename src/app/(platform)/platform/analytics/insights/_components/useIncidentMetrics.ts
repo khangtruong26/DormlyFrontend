@@ -26,7 +26,7 @@ function defaultDateBounds(): { from: string; to: string } {
 }
 
 export function useIncidentMetrics(canViewRecords: boolean) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [params, setParams] = useState<IncidentMetricsParams>(() =>
     defaultDateBounds()
   );
@@ -61,7 +61,8 @@ export function useIncidentMetrics(canViewRecords: boolean) {
     } catch (err) {
       const msg = mapIncidentErrorMessage(
         err,
-        t("platformAnalytics.failedToLoadIncidentKpis", "Failed to load incident KPIs.")
+        t("platformAnalytics.failedToLoadIncidentKpis", "Failed to load incident KPIs."),
+        language
       );
       setError(msg);
       toast.error(msg);
@@ -69,7 +70,7 @@ export function useIncidentMetrics(canViewRecords: boolean) {
     } finally {
       setLoading(false);
     }
-  }, [params, t]);
+  }, [params, t, language]);
 
   const fetchRecords = useCallback(
     async (resolvedAsOf?: string) => {

@@ -35,7 +35,7 @@ export function StudentIncidentDetailModal({
   incidentId,
   onClose,
 }: StudentIncidentDetailModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [detail, setDetail] = useState<StudentIncidentDetailResponseDto | null>(
     null
   );
@@ -59,7 +59,11 @@ export function StudentIncidentDetailModal({
       .catch((err) => {
         if (!cancelled) {
           setError(
-            mapIncidentErrorMessage(err, t("studentIncidents.loadError", "Unable to load incident details."))
+            mapIncidentErrorMessage(
+              err,
+              t("studentIncidents.loadError", "Unable to load incident details."),
+              language
+            )
           );
         }
       })

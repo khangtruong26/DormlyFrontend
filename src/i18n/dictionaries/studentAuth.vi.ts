@@ -788,6 +788,21 @@ export const studentAuthVi = {
       submitRework: "Gửi yêu cầu làm lại",
       submitReopen: "Gửi yêu cầu mở lại",
     },
+    loadRecentError: "Không tải được yêu cầu gần đây",
+    toasts: {
+      loadListError: "Không tải được danh sách yêu cầu.",
+      createSuccess: "Đã tạo phiếu hỗ trợ {code} thành công.",
+      createError: "Tạo phiếu hỗ trợ thất bại.",
+      loadDetailError: "Không tải được chi tiết phiếu hỗ trợ.",
+      commentSuccess: "Đã gửi bình luận.",
+      commentError: "Gửi bình luận thất bại.",
+      confirmSuccess: "Đã xác nhận hoàn thành và đóng phiếu hỗ trợ.",
+      confirmError: "Không thể xác nhận hoàn thành phiếu.",
+      reworkSuccess: "Đã gửi yêu cầu làm lại. Nhân viên kỹ thuật sẽ tiếp nhận xử lý.",
+      reworkError: "Không thể gửi yêu cầu làm lại.",
+      reopenSuccess: "Đã gửi yêu cầu mở lại phiếu. Đang chờ Ban quản lý xét duyệt.",
+      reopenError: "Không thể gửi yêu cầu mở lại phiếu.",
+    },
   },
   studentProfile: {
     tabs: {

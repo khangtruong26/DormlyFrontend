@@ -93,7 +93,7 @@ function CustomDropdown({
 }
 
 export function RoomsTab() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const roles = user?.roles?.length
     ? normalizeRoleNames(user.roles)
@@ -189,7 +189,7 @@ export function RoomsTab() {
                 return {
                   assignmentId: a.id,
                   userId: a.userId,
-                  name: u?.fullName || 'Sinh viên',
+                  name: u?.fullName || (language === 'vi' ? 'Sinh viên' : 'Student'),
                   email: u?.email || '',
                   phone: u?.phoneNumber || '',
                   studentCode: p?.studentCode || '',
@@ -219,7 +219,7 @@ export function RoomsTab() {
                 floorId: fNode.id,
                 floorLevel,
                 roomTypeId: rNode.nodeTypeId || mappedTypes[0]?.id || 'type-room',
-                roomTypeName: 'Phòng 4 người',
+                roomTypeName: language === 'vi' ? 'Phòng 4 người' : '4-Person Room',
                 capacity: cap,
                 currentOccupants: occ,
                 occupants,
@@ -244,7 +244,7 @@ export function RoomsTab() {
               blockId: bNode.id,
               blockName: bNode.name,
               level: floorLevel,
-              description: fNode.description || `Tầng 0${floorLevel}`,
+              description: fNode.description || (language === 'vi' ? `Tầng 0${floorLevel}` : `Floor 0${floorLevel}`),
               roomCount: fRooms.length,
               occupancyRate: floorOccRate,
               createdAt: fNode.createdAt || new Date().toISOString(),
@@ -389,11 +389,11 @@ export function RoomsTab() {
           id: res?.id || `room-${Date.now()}`,
           roomNumber: data.roomNumber || 'A101',
           blockId: data.blockId || blocks[0]?.id || 'b-1',
-          blockName: data.blockName || blocks[0]?.name || 'Tòa A',
+          blockName: data.blockName || blocks[0]?.name || (language === 'vi' ? 'Tòa A' : 'Block A'),
           floorId: data.floorId || floors[0]?.id || 'f-1',
           floorLevel: data.floorLevel || 1,
           roomTypeId: data.roomTypeId || 'type-room',
-          roomTypeName: data.roomTypeName || 'Phòng 4 người',
+          roomTypeName: data.roomTypeName || (language === 'vi' ? 'Phòng 4 người' : '4-Person Room'),
           capacity: data.capacity || 4,
           currentOccupants: 0,
           occupants: [],

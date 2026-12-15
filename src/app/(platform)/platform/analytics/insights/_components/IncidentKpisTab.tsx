@@ -44,7 +44,7 @@ function toHoChiMinhDateInput(iso?: string, isExclusiveEnd = false): string {
 }
 
 export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const formatDuration = (seconds?: number | null): string => {
     if (seconds === null || seconds === undefined || Number.isNaN(seconds)) {
@@ -334,7 +334,7 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
                 </span>
               </div>
               <p className="text-3xl font-semibold font-mono text-stone-900">
-                {formatPercentRate(metrics.updatePromises.rate)}
+                {formatPercentRate(metrics.updatePromises.rate, language)}
               </p>
               <div className="flex gap-4 text-xs text-stone-600">
                 <span>

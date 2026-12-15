@@ -789,6 +789,21 @@ export const studentAuthEn = {
       submitRework: "Submit Rework Request",
       submitReopen: "Submit Reopen Request",
     },
+    loadRecentError: "Unable to load recent requests",
+    toasts: {
+      loadListError: "Unable to load request list.",
+      createSuccess: "Support ticket {code} created successfully.",
+      createError: "Failed to create support ticket.",
+      loadDetailError: "Unable to load ticket details.",
+      commentSuccess: "Comment posted.",
+      commentError: "Failed to post comment.",
+      confirmSuccess: "Completion confirmed and support ticket closed.",
+      confirmError: "Unable to confirm ticket completion.",
+      reworkSuccess: "Rework request submitted. Technical staff will follow up.",
+      reworkError: "Unable to submit rework request.",
+      reopenSuccess: "Reopen request submitted. Awaiting management review.",
+      reopenError: "Unable to submit reopen request.",
+    },
   },
   studentProfile: {
     tabs: {

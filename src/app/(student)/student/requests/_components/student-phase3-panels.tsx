@@ -170,7 +170,7 @@ function StudentReasonDialogContent({
   onClose,
   onSubmit,
 }: Omit<StudentReasonDialogProps, "mode"> & { mode: "rework" | "reopen" }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [reason, setReason] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -207,7 +207,7 @@ function StudentReasonDialogContent({
     const incoming = Array.from(e.target.files || []);
     if (incoming.length === 0) return;
 
-    const validationError = validateTicketFiles(incoming, files.length);
+    const validationError = validateTicketFiles(incoming, files.length, language);
     if (validationError) {
       setFormError(validationError);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -231,7 +231,7 @@ function StudentReasonDialogContent({
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const noteError = validateTicketNote(reason);
+    const noteError = validateTicketNote(reason, language);
     if (noteError) {
       setFormError(noteError);
       return;

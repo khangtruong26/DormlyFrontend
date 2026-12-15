@@ -16,7 +16,7 @@ const EMPTY_BOARD: TicketBoardResponse = {
 };
 
 export function useTicketBoard(enabled: boolean) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [board, setBoard] = useState<TicketBoardResponse>(EMPTY_BOARD);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,13 +28,17 @@ export function useTicketBoard(enabled: boolean) {
       const data = await ticketService.getBoard();
       setBoard(data);
     } catch (err) {
-      const message = mapTicketErrorMessage(err, t('opsTickets.boardLoadError', 'Không tải được bảng Kanban.'));
+      const message = mapTicketErrorMessage(
+        err,
+        t('opsTickets.boardLoadError', 'Không tải được bảng Kanban.'),
+        language
+      );
       setError(message);
       toast.error(message);
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, language]);
 
   useEffect(() => {
     if (!enabled) return;

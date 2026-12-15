@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ticketService } from "../services/ticketService";
 import {
+  getTicketConflictReloadMessage,
   isTicketConflictError,
   mapTicketErrorMessage,
-  TICKET_CONFLICT_RELOAD_MESSAGE,
 } from "@/lib/ticketErrors";
+import { useLanguage } from "@/i18n/LanguageContext";
 import type { TicketDetail, CreateCommentPayload } from "../types/ticket";
 
 interface UseTicketDetailOptions {
@@ -18,6 +19,7 @@ export function useTicketDetail(
   ticketId: string | null,
   options?: UseTicketDetailOptions
 ) {
+  const { t, language } = useLanguage();
   const [ticket, setTicket] = useState<TicketDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -37,14 +39,18 @@ export function useTicketDetail(
       setTicket(result);
       return result;
     } catch (err) {
-      const message = mapTicketErrorMessage(err, "Không tải được chi tiết phiếu hỗ trợ.");
+      const message = mapTicketErrorMessage(
+        err,
+        t("studentRequests.toasts.loadDetailError", "Unable to load ticket details."),
+        language
+      );
       setError(message);
       toast.error(message);
       return null;
     } finally {
       setLoading(false);
     }
-  }, [ticketId]);
+  }, [ticketId, t, language]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -56,16 +62,17 @@ export function useTicketDetail(
   const handleCommandError = useCallback(
     async (err: unknown, fallback: string) => {
       if (isTicketConflictError(err)) {
-        toast.warning(TICKET_CONFLICT_RELOAD_MESSAGE);
+        const conflictMsg = getTicketConflictReloadMessage(language);
+        toast.warning(conflictMsg);
         await fetchDetail();
         onTicketMutated?.();
-        throw new Error(TICKET_CONFLICT_RELOAD_MESSAGE);
+        throw new Error(conflictMsg);
       }
-      const message = mapTicketErrorMessage(err, fallback);
+      const message = mapTicketErrorMessage(err, fallback, language);
       toast.error(message);
       throw new Error(message);
     },
-    [fetchDetail, onTicketMutated]
+    [fetchDetail, onTicketMutated, language]
   );
 
   const addComment = useCallback(
@@ -73,16 +80,20 @@ export function useTicketDetail(
       if (!ticketId) return;
       try {
         const result = await ticketService.addComment(ticketId, payload, files);
-        toast.success("Đã gửi bình luận.");
+        toast.success(t("studentRequests.toasts.commentSuccess", "Comment posted."));
         await fetchDetail();
         return result;
       } catch (err) {
-        const message = mapTicketErrorMessage(err, "Gửi bình luận thất bại.");
+        const message = mapTicketErrorMessage(
+          err,
+          t("studentRequests.toasts.commentError", "Failed to post comment."),
+          language
+        );
         toast.error(message);
         throw new Error(message);
       }
     },
-    [ticketId, fetchDetail]
+    [ticketId, fetchDetail, t, language]
   );
 
   const confirmTicket = useCallback(async () => {
@@ -93,15 +104,23 @@ export function useTicketDetail(
         expectedVersion: ticket.version,
       });
       setTicket(updated);
-      toast.success("Đã xác nhận hoàn thành và đóng phiếu hỗ trợ.");
+      toast.success(
+        t(
+          "studentRequests.toasts.confirmSuccess",
+          "Completion confirmed and support ticket closed."
+        )
+      );
       onTicketMutated?.();
       return updated;
     } catch (err) {
-      return handleCommandError(err, "Không thể xác nhận hoàn thành phiếu.");
+      return handleCommandError(
+        err,
+        t("studentRequests.toasts.confirmError", "Unable to confirm ticket completion.")
+      );
     } finally {
       setActionLoading(false);
     }
-  }, [ticketId, ticket, onTicketMutated, handleCommandError]);
+  }, [ticketId, ticket, onTicketMutated, handleCommandError, t]);
 
   const requestRework = useCallback(
     async (reason: string, files: File[] = []) => {
@@ -117,16 +136,24 @@ export function useTicketDetail(
           files
         );
         setTicket(updated);
-        toast.success("Đã gửi yêu cầu làm lại. Nhân viên kỹ thuật sẽ tiếp nhận xử lý.");
+        toast.success(
+          t(
+            "studentRequests.toasts.reworkSuccess",
+            "Rework request submitted. Technical staff will follow up."
+          )
+        );
         onTicketMutated?.();
         return updated;
       } catch (err) {
-        return handleCommandError(err, "Không thể gửi yêu cầu làm lại.");
+        return handleCommandError(
+          err,
+          t("studentRequests.toasts.reworkError", "Unable to submit rework request.")
+        );
       } finally {
         setActionLoading(false);
       }
     },
-    [ticketId, ticket, onTicketMutated, handleCommandError]
+    [ticketId, ticket, onTicketMutated, handleCommandError, t]
   );
 
   const submitReopenRequest = useCallback(
@@ -143,16 +170,24 @@ export function useTicketDetail(
           files
         );
         setTicket(updated);
-        toast.success("Đã gửi yêu cầu mở lại phiếu. Đang chờ Ban quản lý xét duyệt.");
+        toast.success(
+          t(
+            "studentRequests.toasts.reopenSuccess",
+            "Reopen request submitted. Awaiting management review."
+          )
+        );
         onTicketMutated?.();
         return updated;
       } catch (err) {
-        return handleCommandError(err, "Không thể gửi yêu cầu mở lại phiếu.");
+        return handleCommandError(
+          err,
+          t("studentRequests.toasts.reopenError", "Unable to submit reopen request.")
+        );
       } finally {
         setActionLoading(false);
       }
     },
-    [ticketId, ticket, onTicketMutated, handleCommandError]
+    [ticketId, ticket, onTicketMutated, handleCommandError, t]
   );
 
   return {

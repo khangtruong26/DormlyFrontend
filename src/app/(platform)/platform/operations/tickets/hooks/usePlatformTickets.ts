@@ -6,9 +6,9 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { ticketService } from '@/services/ticketService';
 import { incidentService } from '@/services/incidentService';
 import {
+  getTicketConflictReloadMessage,
   isTicketConflictError,
   mapTicketErrorMessage,
-  TICKET_CONFLICT_RELOAD_MESSAGE,
 } from '@/lib/ticketErrors';
 import type { TicketPriority as BackendPriority, UserResponseDto } from '@/types/models';
 import type { Ticket, TicketPriority } from '../_components/types';
@@ -49,7 +49,8 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
         toast.error(
           mapTicketErrorMessage(
             pageResult.reason,
-            t('opsTickets.loadListError', 'Không tải được danh sách phiếu hỗ trợ.')
+            t('opsTickets.loadListError', 'Không tải được danh sách phiếu hỗ trợ.'),
+            language
           )
         );
       }
@@ -68,7 +69,7 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
     } finally {
       setIsLoading(false);
     }
-  }, [enabled, t]);
+  }, [enabled, t, language]);
 
   useEffect(() => {
     if (!enabled) {
@@ -95,7 +96,8 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
       toast.error(
         mapTicketErrorMessage(
           err,
-          t('opsTickets.loadDetailError', 'Không tải được chi tiết phiếu hỗ trợ.')
+          t('opsTickets.loadDetailError', 'Không tải được chi tiết phiếu hỗ trợ.'),
+          language
         )
       );
       return null;
@@ -120,15 +122,15 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
   const handleCommandError = useCallback(
     async (ticketId: string, err: unknown, fallback: string) => {
       if (isTicketConflictError(err)) {
-        toast.warning(TICKET_CONFLICT_RELOAD_MESSAGE);
+        toast.warning(getTicketConflictReloadMessage(language));
         await fetchTicketDetail(ticketId);
         await loadTickets();
         onMutated?.();
         return;
       }
-      toast.error(mapTicketErrorMessage(err, fallback));
+      toast.error(mapTicketErrorMessage(err, fallback, language));
     },
-    [fetchTicketDetail, loadTickets, onMutated]
+    [fetchTicketDetail, loadTickets, onMutated, language]
   );
 
   const claimTicket = useCallback(
@@ -339,10 +341,16 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
         );
         await fetchTicketDetail(ticketId);
       } catch (err) {
-        toast.error(mapTicketErrorMessage(err, t('opsTickets.addCommentError', 'Gửi bình luận thất bại.')));
+        toast.error(
+          mapTicketErrorMessage(
+            err,
+            t('opsTickets.addCommentError', 'Gửi bình luận thất bại.'),
+            language
+          )
+        );
       }
     },
-    [fetchTicketDetail, t]
+    [fetchTicketDetail, t, language]
   );
 
   return {

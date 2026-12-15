@@ -1,7 +1,19 @@
 import axios from "axios";
+import type { LanguageCode } from "@/i18n/types";
 
 export const TICKET_CONFLICT_RELOAD_MESSAGE =
   "Nội dung phiếu đã thay đổi bởi người dùng khác. Đang tải lại dữ liệu mới nhất...";
+
+export const TICKET_CONFLICT_RELOAD_MESSAGE_EN =
+  "Ticket data was modified by another user. Reloading the latest version...";
+
+export function getTicketConflictReloadMessage(
+  language: LanguageCode = "vi"
+): string {
+  return language === "en"
+    ? TICKET_CONFLICT_RELOAD_MESSAGE_EN
+    : TICKET_CONFLICT_RELOAD_MESSAGE;
+}
 
 export const TICKET_ERROR_CODE_MAP: Record<string, string> = {
   "TKT-001": "Không tìm thấy phiếu hỗ trợ hoặc bạn không có quyền xem.",
@@ -23,6 +35,28 @@ export const TICKET_ERROR_CODE_MAP: Record<string, string> = {
   "TKT-017": "Đã có yêu cầu mở lại đang chờ xử lý cho lần đóng này.",
   "TKT-018": "Mã giao dịch bị trùng lặp với thông tin khác nhau.",
   "TKT-019": "Tệp đính kèm này đã được khóa làm minh chứng xử lý, không thể xóa.",
+};
+
+export const TICKET_ERROR_CODE_MAP_EN: Record<string, string> = {
+  "TKT-001": "Support ticket not found or you do not have permission to view it.",
+  "TKT-002": "Invalid ticket status transition.",
+  "TKT-003": "Please enter a resolution note (at least 10 characters).",
+  "TKT-004": "Assignee must be a technical staff member or administrator.",
+  "TKT-005": "You can attach a maximum of 5 files at a time.",
+  "TKT-006": "Unsupported file format. Only images (PNG, JPG, WEBP) and PDF are accepted.",
+  "TKT-007": "Each file must not exceed 10MB.",
+  "TKT-008": "Ticket is closed or rejected and cannot accept further comments.",
+  "TKT-009": "You do not have permission to access this file or ticket.",
+  "TKT-010": "Reason must be between 10 and 4000 characters.",
+  "TKT-011": "Missing version information (expectedVersion).",
+  "TKT-012": "System error: missing Idempotency-Key header.",
+  "TKT-013": "You do not have permission to perform this action on this ticket.",
+  "TKT-014": "Ticket data was updated by another operation. Please reload the page.",
+  "TKT-015": "Ticket status or assignment has changed. Please refresh the page.",
+  "TKT-016": "The 7-day window to request reopening this ticket has expired.",
+  "TKT-017": "A reopen request is already pending for this closure.",
+  "TKT-018": "Idempotency key was reused with different parameters.",
+  "TKT-019": "This attachment is locked as resolution evidence and cannot be deleted.",
 };
 
 interface MessageMatcher {
@@ -150,26 +184,39 @@ export function isTicketConflictError(error: unknown): boolean {
  */
 export function mapTicketErrorMessage(
   error: unknown,
-  fallback = "Đã có lỗi xảy ra. Vui lòng thử lại."
+  fallback?: string,
+  language: LanguageCode = "vi"
 ): string {
   const parsed = parseTicketError(error);
+  const errorMap =
+    language === "en" ? TICKET_ERROR_CODE_MAP_EN : TICKET_ERROR_CODE_MAP;
+  const resolvedFallback =
+    fallback ??
+    (language === "en"
+      ? "An error occurred. Please try again."
+      : "Đã có lỗi xảy ra. Vui lòng thử lại.");
 
-  if (parsed.errorCode && TICKET_ERROR_CODE_MAP[parsed.errorCode]) {
-    return TICKET_ERROR_CODE_MAP[parsed.errorCode];
+  if (parsed.errorCode && errorMap[parsed.errorCode]) {
+    return errorMap[parsed.errorCode];
   }
 
   switch (parsed.httpStatus) {
     case 404:
-      return TICKET_ERROR_CODE_MAP["TKT-001"];
+      return errorMap["TKT-001"];
     case 403:
-      return TICKET_ERROR_CODE_MAP["TKT-013"];
+      return errorMap["TKT-013"];
     case 413:
-      return TICKET_ERROR_CODE_MAP["TKT-007"];
+      return errorMap["TKT-007"];
     case 409:
-      return TICKET_CONFLICT_RELOAD_MESSAGE;
+      return getTicketConflictReloadMessage(language);
     case 400:
-      return parsed.rawMessage || "Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra lại.";
+      return (
+        parsed.rawMessage ||
+        (language === "en"
+          ? "Submitted data is invalid. Please check and try again."
+          : "Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra lại.")
+      );
     default:
-      return parsed.rawMessage || fallback;
+      return parsed.rawMessage || resolvedFallback;
   }
 }

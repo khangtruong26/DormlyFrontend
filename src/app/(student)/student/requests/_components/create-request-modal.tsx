@@ -42,7 +42,7 @@ export function CreateRequestModal({
   onClose,
   onCreate,
 }: CreateRequestModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [step, setStep] = useState<"type" | "form">("type");
   const [category, setCategory] = useState<TicketCategory | null>(null);
   const [title, setTitle] = useState("");
@@ -205,7 +205,13 @@ export function CreateRequestModal({
       handleClose();
     } catch (e: unknown) {
       console.error("Failed to submit request:", e);
-      toast.error(mapTicketErrorMessage(e, t("studentRequests.createModal.submitFailed", "Failed to submit request. Please try again!")));
+      toast.error(
+        mapTicketErrorMessage(
+          e,
+          t("studentRequests.createModal.submitFailed", "Failed to submit request. Please try again!"),
+          language
+        )
+      );
     } finally {
       setIsSubmitting(false);
     }

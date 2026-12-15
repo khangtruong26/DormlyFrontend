@@ -16,7 +16,7 @@ import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export function FloorsTab() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const roles = user?.roles?.length
     ? normalizeRoleNames(user.roles)
@@ -88,7 +88,7 @@ export function FloorsTab() {
               blockId: bNode.id,
               blockName: bNode.name,
               level: parseInt(fNode.name.replace(/\D/g, '')) || idx + 1,
-              description: fNode.description || `Tầng 0${idx + 1} - ${bNode.name}`,
+              description: fNode.description || (language === 'vi' ? `Tầng 0${idx + 1} - ${bNode.name}` : `Floor 0${idx + 1} - ${bNode.name}`),
               roomCount: fRooms.length || 10,
               occupancyRate: occRate,
               createdAt: fNode.createdAt || new Date().toISOString(),

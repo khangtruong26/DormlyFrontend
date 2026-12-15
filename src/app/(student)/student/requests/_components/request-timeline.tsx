@@ -10,7 +10,7 @@ interface RequestTimelineProps {
 }
 
 export function RequestTimeline({ ticket }: RequestTimelineProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const settled = ["RESOLVED", "CLOSED", "REJECTED"].includes(ticket.status);
 
   const steps = [
@@ -50,7 +50,7 @@ export function RequestTimeline({ ticket }: RequestTimelineProps) {
           title: t("studentRequests.timeline.closed", "Ticket closed"),
           date: ticket.closedAt,
           active: true,
-          note: ticket.closeReason ? formatCloseReason(ticket.closeReason) : null,
+          note: ticket.closeReason ? formatCloseReason(ticket.closeReason, language) : null,
         }
       : null,
     ticket.reopenRequest

@@ -21,7 +21,7 @@ export function useTicketMetrics(
   enabled: boolean,
   options?: UseTicketMetricsOptions | TicketMetricsParams
 ) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const normalizedOpts: UseTicketMetricsOptions =
     options && ('canViewRecords' in options || 'initialParams' in options)
       ? (options as UseTicketMetricsOptions)
@@ -53,7 +53,11 @@ export function useTicketMetrics(
         setMetrics(result);
         return result;
       } catch (err) {
-        const message = mapTicketErrorMessage(err, t('opsTickets.metricsLoadError', 'Không tải được chỉ số SLA.'));
+        const message = mapTicketErrorMessage(
+          err,
+          t('opsTickets.metricsLoadError', 'Không tải được chỉ số SLA.'),
+          language
+        );
         setError(message);
         toast.error(message);
         return null;
@@ -61,7 +65,7 @@ export function useTicketMetrics(
         setLoading(false);
       }
     },
-    [params, t]
+    [params, t, language]
   );
 
   const fetchRecords = useCallback(

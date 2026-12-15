@@ -5,6 +5,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { ticketService } from "../services/ticketService";
 import type { TicketSummary } from "../types/ticket";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 function extractErrorMessage(err: unknown, fallback: string) {
   return axios.isAxiosError(err)
@@ -13,6 +14,7 @@ function extractErrorMessage(err: unknown, fallback: string) {
 }
 
 export function useRecentTickets(limit = 3) {
+  const { t } = useLanguage();
   const [tickets, setTickets] = useState<TicketSummary[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,11 +24,16 @@ export function useRecentTickets(limit = 3) {
       const result = await ticketService.getRecentTickets(limit);
       setTickets(result);
     } catch (err) {
-      toast.error(extractErrorMessage(err, "Không tải được yêu cầu gần đây"));
+      toast.error(
+        extractErrorMessage(
+          err,
+          t("studentRequests.loadRecentError", "Unable to load recent requests")
+        )
+      );
     } finally {
       setLoading(false);
     }
-  }, [limit]);
+  }, [limit, t]);
 
   useEffect(() => {
     fetchRecent();

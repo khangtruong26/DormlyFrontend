@@ -6,15 +6,6 @@ import { History, LogIn, Key, Settings, Shield, ChevronRight, AlertCircle, Check
 import { ActivityItem } from './types';
 import { cn } from '@/lib/utils';
 import { auditLogService } from '@/services/auditLogService';
-
-const fallbackActivities: ActivityItem[] = [
-  { id: '1', action: 'Đăng nhập thành công', description: 'Đăng nhập vào hệ thống từ thiết bị quản trị viên', timestamp: new Date().toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-  { id: '2', action: 'Cập nhật phân phòng', description: 'Gán phòng sinh viên thành công trên hệ thống', timestamp: new Date(Date.now() - 3600000 * 3).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-  { id: '3', action: 'Xử lý yêu cầu hỗ trợ', description: 'Cập nhật trạng thái phiếu hỗ trợ bảo trì sang hoàn thành', timestamp: new Date(Date.now() - 3600000 * 8).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-  { id: '4', action: 'Đổi mật khẩu', description: 'Thay đổi mật khẩu tài khoản quản trị viên', timestamp: new Date(Date.now() - 3600000 * 24).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-  { id: '5', action: 'Cập nhật thông tin tòa nhà', description: 'Chỉnh sửa chính sách và tiện ích phòng tại Tòa A', timestamp: new Date(Date.now() - 3600000 * 48).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-];
-
 import { useLanguage } from '@/i18n/LanguageContext';
 
 const getActionIcon = (action: string) => {

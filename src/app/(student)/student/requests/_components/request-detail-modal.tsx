@@ -102,7 +102,7 @@ export function RequestDetailModal({
   onRequestRework,
   onSubmitReopen,
 }: RequestDetailModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [newComment, setNewComment] = useState("");
   const [commentAttachments, setCommentAttachments] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -121,7 +121,7 @@ export function RequestDetailModal({
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     setFileError(null);
-    const err = validateTicketFiles(files, commentAttachments.length);
+    const err = validateTicketFiles(files, commentAttachments.length, language);
     if (err) {
       setFileError(err);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -331,7 +331,7 @@ export function RequestDetailModal({
                           <p className="text-xs text-stone-600">
                             {t("studentRequests.detailModal.closeReason", "Close reason:")}{" "}
                             <span className="font-medium text-stone-800">
-                              {formatCloseReason(ticket.closeReason)}
+                              {formatCloseReason(ticket.closeReason, language)}
                             </span>
                           </p>
                         )}
