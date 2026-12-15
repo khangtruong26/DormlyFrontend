@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Users, ChevronDown, UserCheck, UserPlus } from "lucide-react";
 import { roommateOptions } from "./constants";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface RoommatePreferenceProps {
   value: string;
@@ -12,8 +13,21 @@ interface RoommatePreferenceProps {
 }
 
 export function RoommatePreference({ value, onChange, error }: RoommatePreferenceProps) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const selectedOption = roommateOptions.find(opt => opt.value === value);
+
+  const localizedOptions = roommateOptions.map((opt) => ({
+    ...opt,
+    label:
+      opt.value === "system"
+        ? t("authPages.register.roommateOptions.systemLabel", opt.label)
+        : t("authPages.register.roommateOptions.friendLabel", opt.label),
+    description:
+      opt.value === "system"
+        ? t("authPages.register.roommateOptions.systemDesc", opt.description)
+        : t("authPages.register.roommateOptions.friendDesc", opt.description),
+  }));
+  const selectedOption = localizedOptions.find(opt => opt.value === value);
 
   const getIcon = (iconName: string) => {
     switch (iconName) {
@@ -26,7 +40,7 @@ export function RoommatePreference({ value, onChange, error }: RoommatePreferenc
   return (
     <div className="space-y-1">
       <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-        <Users className="size-3.5" /> Roommate preference
+        <Users className="size-3.5" /> {t("authPages.register.labels.roommateLabel", "Roommate preference")}
       </label>
       
       <div className="relative">
@@ -46,7 +60,7 @@ export function RoommatePreference({ value, onChange, error }: RoommatePreferenc
                 {selectedOption.label}
               </>
             ) : (
-              "Select your roommate preference"
+              t("authPages.register.labels.roommatePlaceholder", "Select your roommate preference")
             )}
           </span>
           <ChevronDown className={`size-4 text-stone-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
@@ -56,7 +70,7 @@ export function RoommatePreference({ value, onChange, error }: RoommatePreferenc
           <>
             <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
             <div className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-auto rounded-2xl border border-stone-200 bg-white shadow-lg">
-              {roommateOptions.map((option) => (
+              {localizedOptions.map((option) => (
                 <button
                   key={option.value}
                   type="button"

@@ -1,7 +1,7 @@
 // app/(auth)/change-password/_components/change-password-form.tsx
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,41 +10,53 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { userService } from "@/services/userService";
 import { getSessionRoleFlags } from "@/lib/roleUtils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
-const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(6, "Current password must be at least 6 characters."),
-    newPassword: z.string().min(6, "New password must be at least 6 characters."),
-    confirmPassword: z.string().min(6, "Please confirm your new password."),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  })
-  .refine((data) => data.currentPassword !== data.newPassword, {
-    message: "New password must be different from current password.",
-    path: ["newPassword"],
-  });
-
-type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
-
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown, fallback: string) {
   const axiosMessage = (
     error as { response?: { data?: { message?: string } } }
   )?.response?.data?.message;
   if (axiosMessage) return axiosMessage;
   if (error instanceof Error && error.message) return error.message;
-  return "Password change failed. Please try again.";
+  return fallback;
 }
 
 export function ChangePasswordForm() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const changePasswordSchema = useMemo(
+    () =>
+      z
+        .object({
+          currentPassword: z
+            .string()
+            .min(6, t("authPages.change.currentPasswordMin", "Current password must be at least 6 characters.")),
+          newPassword: z
+            .string()
+            .min(6, t("authPages.change.newPasswordMin", "New password must be at least 6 characters.")),
+          confirmPassword: z
+            .string()
+            .min(6, t("authPages.change.confirmPasswordMin", "Please confirm your new password.")),
+        })
+        .refine((data) => data.newPassword === data.confirmPassword, {
+          message: t("authPages.change.passwordsMismatch", "Passwords do not match."),
+          path: ["confirmPassword"],
+        })
+        .refine((data) => data.currentPassword !== data.newPassword, {
+          message: t("authPages.change.mustBeDifferent", "New password must be different from current password."),
+          path: ["newPassword"],
+        }),
+    [t]
+  );
+
+  type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 
   const {
     register,
@@ -76,19 +88,19 @@ export function ChangePasswordForm() {
         await userService.updateMyPassword(payload);
       } else {
         if (!userId) {
-          throw new Error("Session expired. Please sign in again.");
+          throw new Error(t("authPages.change.sessionExpired", "Session expired. Please sign in again."));
         }
         await userService.updatePassword(userId, payload);
       }
 
-      toast.success("Your password has been updated successfully.");
+      toast.success(t("authPages.change.successToast", "Your password has been updated successfully."));
       setIsSuccess(true);
 
       setTimeout(() => {
         router.push("/login");
       }, 2000);
     } catch (error: unknown) {
-      const message = getErrorMessage(error);
+      const message = getErrorMessage(error, t("authPages.change.failed", "Password change failed. Please try again."));
       const lowerMessage = message.toLowerCase();
       toast.error(message);
 
@@ -112,12 +124,14 @@ export function ChangePasswordForm() {
             <CheckCircle className="h-6 w-6 text-emerald-600" />
           </div>
         </div>
-        <h3 className="text-lg font-semibold text-stone-900">Password changed!</h3>
+        <h3 className="text-lg font-semibold text-stone-900">
+          {t("authPages.change.successTitle", "Password changed!")}
+        </h3>
         <p className="text-sm text-stone-600">
-          Your password has been updated successfully.
+          {t("authPages.change.successDesc", "Your password has been updated successfully.")}
         </p>
         <p className="text-xs text-stone-500">
-          Redirecting to login page...
+          {t("authPages.change.redirecting", "Redirecting to login page...")}
         </p>
       </div>
     );
@@ -135,7 +149,7 @@ export function ChangePasswordForm() {
       {/* Current Password */}
       <div className="space-y-1.5">
         <label htmlFor="currentPassword" className="block text-sm font-semibold text-stone-900">
-          Current Password
+          {t("authPages.change.currentPassword", "Current Password")}
         </label>
         <div className="relative">
           <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-400" strokeWidth={1.5} />
@@ -143,7 +157,7 @@ export function ChangePasswordForm() {
             id="currentPassword"
             {...register("currentPassword")}
             type={showCurrentPassword ? "text" : "password"}
-            placeholder="Enter your current password"
+            placeholder={t("authPages.change.currentPasswordPlaceholder", "Enter your current password")}
             autoComplete="current-password"
             aria-invalid={Boolean(errors.currentPassword)}
             className={`h-12 w-full rounded-xl border bg-white pl-11 pr-11 text-sm font-medium text-stone-950 shadow-sm outline-none transition placeholder:font-normal placeholder:text-stone-400 focus:bg-white focus:shadow-md ${
@@ -168,7 +182,7 @@ export function ChangePasswordForm() {
       {/* New Password */}
       <div className="space-y-1.5">
         <label htmlFor="newPassword" className="block text-sm font-semibold text-stone-900">
-          New Password
+          {t("authPages.change.newPassword", "New Password")}
         </label>
         <div className="relative">
           <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-400" strokeWidth={1.5} />
@@ -176,7 +190,7 @@ export function ChangePasswordForm() {
             id="newPassword"
             {...register("newPassword")}
             type={showNewPassword ? "text" : "password"}
-            placeholder="Enter new password"
+            placeholder={t("authPages.change.newPasswordPlaceholder", "Enter new password")}
             autoComplete="new-password"
             aria-invalid={Boolean(errors.newPassword)}
             className={`h-12 w-full rounded-xl border bg-white pl-11 pr-11 text-sm font-medium text-stone-950 shadow-sm outline-none transition placeholder:font-normal placeholder:text-stone-400 focus:bg-white focus:shadow-md ${
@@ -201,7 +215,7 @@ export function ChangePasswordForm() {
       {/* Confirm Password */}
       <div className="space-y-1.5">
         <label htmlFor="confirmPassword" className="block text-sm font-semibold text-stone-900">
-          Confirm New Password
+          {t("authPages.change.confirmPassword", "Confirm New Password")}
         </label>
         <div className="relative">
           <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-400" strokeWidth={1.5} />
@@ -209,7 +223,7 @@ export function ChangePasswordForm() {
             id="confirmPassword"
             {...register("confirmPassword")}
             type={showConfirmPassword ? "text" : "password"}
-            placeholder="Confirm your new password"
+            placeholder={t("authPages.change.confirmPasswordPlaceholder", "Confirm your new password")}
             autoComplete="new-password"
             aria-invalid={Boolean(errors.confirmPassword)}
             className={`h-12 w-full rounded-xl border bg-white pl-11 pr-11 text-sm font-medium text-stone-950 shadow-sm outline-none transition placeholder:font-normal placeholder:text-stone-400 focus:bg-white focus:shadow-md ${
@@ -234,7 +248,7 @@ export function ChangePasswordForm() {
       {/* Password Requirements - Thu nhỏ */}
       <div className="rounded-lg bg-stone-50 p-3">
         <ul className="space-y-0.5 text-xs text-stone-500">
-          <li>• At least 6 characters long</li>
+          <li>• {t("authPages.change.requirementMin", "At least 6 characters long")}</li>
         </ul>
       </div>
 
@@ -246,11 +260,11 @@ export function ChangePasswordForm() {
         {isSubmitting ? (
           <>
             <Loader2 className="size-3.5 animate-spin" strokeWidth={1.5} />
-            Updating password...
+            {t("authPages.change.updating", "Updating password...")}
           </>
         ) : (
           <>
-            Change Password
+            {t("authPages.change.updateButton", "Update Password")}
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
           </>
         )}

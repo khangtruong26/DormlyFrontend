@@ -8,8 +8,14 @@ import { EventCard } from "../_components/event-card";
 import type { Event } from "../_components/types";
 import { announcementService } from "@/services/announcementService";
 import type { AnnouncementResponseDto } from "@/types/models";
+import { useLanguage } from "@/i18n/LanguageContext";
 
-function mapAnnouncementToEvent(ann: AnnouncementResponseDto, idx: number): Event {
+function mapAnnouncementToEvent(
+  ann: AnnouncementResponseDto,
+  idx: number,
+  locale: string,
+  defaults: { location: string; time: string; organizer: string }
+): Event {
   const images = [
     "https://images.unsplash.com/photo-1511578314322-379afb476865?w=600&auto=format&fit=crop&q=80",
     "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&auto=format&fit=crop&q=80",
@@ -21,10 +27,10 @@ function mapAnnouncementToEvent(ann: AnnouncementResponseDto, idx: number): Even
     title: ann.title,
     description: ann.content,
     coverImage: images[idx % images.length],
-    location: "Dormitory Common Hall",
-    date: new Date(ann.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-    time: "7:00 PM - 9:00 PM",
-    organizer: ann.author || "Residence Office",
+    location: defaults.location,
+    date: new Date(ann.createdAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" }),
+    time: defaults.time,
+    organizer: ann.author || defaults.organizer,
     participants: 24,
     maxParticipants: 50,
     status: "upcoming",
@@ -36,6 +42,7 @@ function mapAnnouncementToEvent(ann: AnnouncementResponseDto, idx: number): Even
 }
 
 export default function EventsPage() {
+  const { t, language } = useLanguage();
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [view, setView] = useState<"upcoming" | "joined" | "past">("upcoming");
@@ -46,7 +53,13 @@ export default function EventsPage() {
     try {
       const data = await announcementService.getAll();
       if (data && data.length > 0) {
-        const mapped = data.map(mapAnnouncementToEvent);
+        const locale = language === "vi" ? "vi-VN" : "en-US";
+        const defaults = {
+          location: t("studentCommunity.events.defaultLocation", "Dormitory Common Hall"),
+          time: t("studentCommunity.events.defaultTime", "7:00 PM - 9:00 PM"),
+          organizer: t("studentCommunity.events.defaultOrganizer", "Residence Office"),
+        };
+        const mapped = data.map((ann, idx) => mapAnnouncementToEvent(ann, idx, locale, defaults));
         setEvents(mapped);
       }
     } catch (err) {
@@ -54,7 +67,7 @@ export default function EventsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [language, t]);
 
   useEffect(() => {
     loadEvents();
@@ -89,16 +102,16 @@ export default function EventsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone-500">
-            Community
+            {t("studentCommunity.events.eyebrow", "Community")}
           </p>
           <div className="flex items-center gap-3">
             <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28241f] sm:text-5xl">
-              Events & Activities
+              {t("studentCommunity.events.title", "Events & Activities")}
             </h1>
             {isLoading && <Loader2 className="h-5 w-5 animate-spin text-stone-500 mt-2" />}
           </div>
           <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">
-            Discover and participate in dormitory events, workshops, and gatherings
+            {t("studentCommunity.events.subtitle", "Discover and participate in dormitory events, workshops, and gatherings")}
           </p>
         </div>
         <CommunityTabs />
@@ -114,7 +127,7 @@ export default function EventsPage() {
               : "text-stone-500 hover:text-stone-700"
           }`}
         >
-          Upcoming ({events.filter((e) => e.status === "upcoming").length})
+          {t("studentCommunity.events.upcomingTab", "Upcoming")} ({events.filter((e) => e.status === "upcoming").length})
         </button>
         <button
           onClick={() => setView("joined")}
@@ -124,7 +137,7 @@ export default function EventsPage() {
               : "text-stone-500 hover:text-stone-700"
           }`}
         >
-          Joined ({joinedEvents.length})
+          {t("studentCommunity.events.joinedTab", "Joined")} ({joinedEvents.length})
         </button>
       </div>
 
@@ -138,7 +151,7 @@ export default function EventsPage() {
       {filteredEvents.length === 0 && !isLoading && (
         <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500">
           <Calendar className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-          <p className="text-sm">No events found in this category.</p>
+          <p className="text-sm">{t("studentCommunity.events.empty", "No events found in this category.")}</p>
         </div>
       )}
     </div>

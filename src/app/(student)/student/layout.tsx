@@ -1,6 +1,7 @@
 "use client";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { StudentShellNav } from "./_components/student-shell-nav";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 // Role từ backend: "User"
 const STUDENT_ROLES = ["User"];
@@ -11,11 +12,12 @@ export default function StudentLayout({
   children: React.ReactNode;
 }) {
   const { checked, loading } = useRoleGuard(STUDENT_ROLES, "/platform/dashboard");
+  const { t } = useLanguage();
 
   if (loading || !checked) {
     return (
       <div className="flex h-screen items-center justify-center bg-[#f2ede4]">
-        <div className="text-lg">Loading...</div>
+        <div className="text-lg">{t("common.loading", "Loading...")}</div>
       </div>
     );
   }

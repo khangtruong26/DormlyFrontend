@@ -4,6 +4,7 @@
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface Event {
   id: string;
@@ -34,22 +35,24 @@ const events: Event[] = [
 ];
 
 export function UpcomingEvents() {
+  const { t } = useLanguage();
+
   return (
     <div className="rounded-[1.75rem] border border-white/50 bg-white/70 p-5 shadow-lg backdrop-blur-md sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-stone-800">
-            Upcoming Events
+            {t("studentHome.upcomingEventsEyebrow", "Upcoming Events")}
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-stone-900">
-            Don't miss out
+            {t("studentHome.upcomingEventsTitle", "Don't miss out")}
           </h2>
         </div>
         <Link
           href="/student/community/events"
           className="inline-flex items-center gap-2 rounded-full border border-stone-400 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm transition hover:bg-stone-100 active:scale-[0.98]"
         >
-          View all
+          {t("studentHome.viewAll", "View all")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -79,7 +82,7 @@ export function UpcomingEvents() {
                 {event.title}
               </h3>
               <p className="mt-1 text-xs text-stone-500">
-                Join and connect with your community
+                {t("studentHome.joinAndConnect", "Join and connect with your community")}
               </p>
             </div>
 

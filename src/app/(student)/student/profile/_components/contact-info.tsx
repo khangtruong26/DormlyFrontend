@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Mail, Phone, Edit2, Save, X, CheckCircle } from "lucide-react";
 import type { Student } from "./types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ContactInfoProps {
   student: Student;
@@ -12,6 +13,7 @@ interface ContactInfoProps {
 }
 
 export function ContactInfo({ student, onUpdateEmail, onUpdatePhone }: ContactInfoProps) {
+  const { t } = useLanguage();
   const [isEditingEmail, setIsEditingEmail] = useState(false);
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [newEmail, setNewEmail] = useState(student.universityEmail);
@@ -31,7 +33,9 @@ export function ContactInfo({ student, onUpdateEmail, onUpdatePhone }: ContactIn
 
   return (
     <div className="rounded-xl border-2 border-stone-300/80 bg-white p-5 shadow-sm">
-      <h3 className="text-lg font-bold text-stone-900 mb-4">Contact Information</h3>
+      <h3 className="text-lg font-bold text-stone-900 mb-4">
+        {t("studentProfile.contact.title", "Contact Information")}
+      </h3>
 
       <div className="space-y-3">
         {/* Email Section */}
@@ -43,11 +47,13 @@ export function ContactInfo({ student, onUpdateEmail, onUpdatePhone }: ContactIn
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold text-stone-900">Email Address</p>
+                  <p className="font-semibold text-stone-900">
+                    {t("studentProfile.contact.emailAddress", "Email Address")}
+                  </p>
                   {emailVerified && (
                     <span className="flex items-center gap-0.5 text-xs text-emerald-600">
                       <CheckCircle className="h-3 w-3" />
-                      Verified
+                      {t("studentProfile.contact.verified", "Verified")}
                     </span>
                   )}
                 </div>
@@ -59,7 +65,7 @@ export function ContactInfo({ student, onUpdateEmail, onUpdatePhone }: ContactIn
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
                     className="mt-2 w-full rounded-xl border-2 border-stone-200 px-3 py-1.5 text-sm focus:border-[#9d7443] focus:outline-none"
-                    placeholder="Enter new email"
+                    placeholder={t("studentProfile.contact.enterNewEmail", "Enter new email")}
                   />
                 )}
               </div>
@@ -102,11 +108,13 @@ export function ContactInfo({ student, onUpdateEmail, onUpdatePhone }: ContactIn
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold text-stone-900">Phone Number</p>
+                  <p className="font-semibold text-stone-900">
+                    {t("studentProfile.contact.phoneNumber", "Phone Number")}
+                  </p>
                   {phoneVerified && (
                     <span className="flex items-center gap-0.5 text-xs text-emerald-600">
                       <CheckCircle className="h-3 w-3" />
-                      Verified
+                      {t("studentProfile.contact.verified", "Verified")}
                     </span>
                   )}
                 </div>

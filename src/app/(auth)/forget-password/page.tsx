@@ -3,8 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ForgotPasswordForm } from "./_components/forgot-password-form";
+import { LanguageSwitcher } from "@/_components/LanguageSwitcher";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function ForgotPasswordPage() {
+  const { t } = useLanguage();
   return (
     <main className="relative min-h-[100dvh] overflow-hidden bg-stone-950 text-stone-950">
       <img
@@ -14,7 +17,7 @@ export default function ForgotPasswordPage() {
         aria-hidden
       />
 
-      <div className="absolute left-6 top-6">
+      <div className="absolute left-6 top-6 z-20">
         <Image
           src="/logo_black.png"
           alt="Dormly"
@@ -23,6 +26,10 @@ export default function ForgotPasswordPage() {
           className="h-12 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.32)]"
           priority
         />
+      </div>
+
+      <div className="absolute right-6 top-6 z-20">
+        <LanguageSwitcher variant="header" />
       </div>
 
       <section className="relative z-10 flex min-h-[100dvh] items-center justify-center p-6 lg:ml-auto lg:w-[42%]">
@@ -39,11 +46,11 @@ export default function ForgotPasswordPage() {
             </div>
 
             <h2 className="mt-2 text-center text-3xl font-semibold tracking-tight text-gray-900 lg:text-left">
-              Forgot password
+              {t("authPages.forgot.title", "Forgot password")}
             </h2>
 
             <p className="mt-1 text-center text-sm text-gray-500 lg:text-left">
-              Reset your account password securely
+              {t("authPages.forgot.subtitle", "Reset your account password securely")}
             </p>
           </header>
 
@@ -53,19 +60,19 @@ export default function ForgotPasswordPage() {
             <div className="h-px flex-1 bg-gray-200" />
 
             <span className="text-sm uppercase tracking-wide text-gray-400">
-              or
+              {t("common.or", "or")}
             </span>
 
             <div className="h-px flex-1 bg-gray-200" />
           </div>
 
           <p className="text-center text-sm text-gray-600">
-            Remember your password?{" "}
+            {t("authPages.forgot.rememberPassword", "Remember your password?")}{" "}
             <Link
               href="/login"
               className="font-semibold text-blue-600 underline-offset-4 transition hover:text-blue-700 hover:underline"
             >
-              Sign in
+              {t("authPages.forgot.signIn", "Sign in")}
             </Link>
           </p>
         </div>

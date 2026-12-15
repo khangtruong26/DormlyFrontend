@@ -1,7 +1,7 @@
 // app/(auth)/register/_components/register-form.tsx
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -30,7 +30,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import { registerSchema, type RegisterFormValues } from "./register-schema";
+import { createRegisterSchema, type RegisterFormValues } from "./register-schema";
 import {
   sleepTimeOptions,
   wakeTimeOptions,
@@ -59,7 +59,38 @@ import { useLanguage } from "@/i18n/LanguageContext";
 export function RegisterForm() {
   const router = useRouter();
   const { t } = useLanguage();
+  const registerSchema = useMemo(() => createRegisterSchema(t), [t]);
   const [showPassword, setShowPassword] = useState(false);
+
+  const localizedMajors = useMemo(
+    () =>
+      majorOptions.map((opt) => ({
+        value: opt.value,
+        label: t(`authPages.register.majors.${opt.value}`, opt.label),
+      })),
+    [t]
+  );
+
+  const localizedSleepOptions = useMemo(
+    () =>
+      sleepTimeOptions.map((opt) => ({
+        ...opt,
+        label: t(`authPages.register.sleepTimes.${opt.value}`, opt.label),
+      })),
+    [t]
+  );
+
+  const localizedWakeOptions = useMemo(
+    () =>
+      wakeTimeOptions.map((opt) => ({
+        ...opt,
+        label: t(`authPages.register.wakeTimes.${opt.value}`, opt.label),
+      })),
+    [t]
+  );
+
+  const getLevelLabel = (val: string) =>
+    t(`authPages.register.levels.level${val}`, `Level ${val}`);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { execute: registerUser, loading: registerLoading } = useRegister();
   const [otpSent, setOtpSent] = useState(false);
@@ -158,14 +189,14 @@ export function RegisterForm() {
     let isValid = true;
 
     if (!citizenIdFile) {
-      setCitizenIdError("Citizen ID is required");
+      setCitizenIdError(t("authPages.register.errors.cccdRequired", "Citizen ID is required"));
       isValid = false;
     } else {
       setCitizenIdError("");
     }
 
     if (!studentCardFile) {
-      setStudentCardError("Student Card is required");
+      setStudentCardError(t("authPages.register.errors.studentCardRequired", "Student Card is required"));
       isValid = false;
     } else {
       setStudentCardError("");
@@ -177,21 +208,22 @@ export function RegisterForm() {
   const handleSendOtp = async () => {
     const email = getValues("email");
     if (!email || !email.includes("@")) {
+      const msg = t("authPages.register.errors.enterValidEmailFirst", "Please enter a valid email first.");
       setError("email", {
         type: "manual",
-        message: "Please enter a valid email first.",
+        message: msg,
       });
-      toast.error("Please enter a valid email first.");
+      toast.error(msg);
       return;
     }
 
     try {
       await sendOtp(email);
       setOtpSent(true);
-      toast.success("OTP code sent to your email!");
+      toast.success(t("authPages.register.errors.otpSentToast", "OTP code sent to your email!"));
     } catch (err) {
       console.error("OTP send failed:", err);
-      toast.error("Failed to send OTP. Please try again.");
+      toast.error(t("authPages.register.errors.otpSendFailed", "Failed to send OTP. Please try again."));
     }
   };
 
@@ -215,12 +247,12 @@ export function RegisterForm() {
 
   const onSubmit = async (values: RegisterFormValues) => {
     if (!otpSent) {
-      toast.error("Please verify your email with OTP code first.");
+      toast.error(t("authPages.register.errors.verifyOtpFirst", "Please verify your email with OTP code first."));
       return;
     }
 
     if (!validateFiles()) {
-      toast.error("Please upload all required documents.");
+      toast.error(t("authPages.register.errors.uploadDocsFirst", "Please upload all required documents."));
       return;
     }
 
@@ -270,7 +302,10 @@ export function RegisterForm() {
       await registerUser(requestBody, citizenIdFile!, studentCardFile!);
 
       toast.success(
-        "Registration successful! Your application will be reviewed by admin.",
+        t(
+          "authPages.register.errors.registrationSuccess",
+          "Registration successful! Your application will be reviewed by admin."
+        ),
         {
           duration: 5000,
         },
@@ -417,7 +452,7 @@ export function RegisterForm() {
 
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Student ID
+              {t("authPages.register.labels.studentId", "Student ID")}
             </label>
             <div className="relative">
               <IdCard
@@ -427,7 +462,7 @@ export function RegisterForm() {
               <input
                 {...register("studentCode")}
                 type="text"
-                placeholder="ST20260001"
+                placeholder={t("authPages.register.labels.studentIdPlaceholder", "ST20260001")}
                 className={inputClass(Boolean(errors.studentCode))}
               />
             </div>
@@ -442,13 +477,13 @@ export function RegisterForm() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Major
+              {t("authPages.register.labels.major", "Major")}
             </label>
             <CustomSelect
               value={watch("major")}
               onChange={(val) => setValue("major", val)}
-              options={majorOptions}
-              placeholder="Select your major"
+              options={localizedMajors}
+              placeholder={t("authPages.register.labels.majorPlaceholder", "Select your major")}
               error={Boolean(errors.major)}
               icon={<GraduationCap className="size-3.5" />}
             />
@@ -459,7 +494,7 @@ export function RegisterForm() {
 
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Date of birth
+              {t("authPages.register.labels.dob", "Date of birth")}
             </label>
             <div className="relative">
               <Calendar
@@ -483,7 +518,7 @@ export function RegisterForm() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Identity Number (CCCD)
+              {t("authPages.register.labels.cccd", "Identity Number (CCCD)")}
             </label>
             <div className="relative">
               <IdCard
@@ -507,7 +542,7 @@ export function RegisterForm() {
 
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Phone number
+              {t("authPages.register.labels.phone", "Phone number")}
             </label>
             <div className="relative">
               <Phone
@@ -533,14 +568,14 @@ export function RegisterForm() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Start year
+              {t("authPages.register.labels.startYear", "Start year")}
             </label>
             <YearSelect
               value={watchStartYear}
               onChange={(val) => setValue("startYear", val)}
               years={years}
               error={Boolean(errors.startYear)}
-              placeholder="Select year"
+              placeholder={t("authPages.register.labels.selectYear", "Select year")}
             />
             {errors.startYear && (
               <p className="text-xs text-red-700">{errors.startYear.message}</p>
@@ -549,14 +584,14 @@ export function RegisterForm() {
 
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              End year
+              {t("authPages.register.labels.endYear", "End year")}
             </label>
             <YearSelect
               value={watchEndYear}
               onChange={(val) => setValue("endYear", val)}
               years={years}
               error={Boolean(errors.endYear)}
-              placeholder="Select year"
+              placeholder={t("authPages.register.labels.selectYear", "Select year")}
             />
             {errors.endYear && (
               <p className="text-xs text-red-700">{errors.endYear.message}</p>
@@ -567,23 +602,23 @@ export function RegisterForm() {
         {/* ========== LIFESTYLE PREFERENCES ========== */}
         <div className="border-b border-stone-200 pb-3 mt-4 mb-2">
           <h3 className="text-sm font-bold text-stone-800">
-            Lifestyle Preferences
+            {t("authPages.register.labels.lifestyleTitle", "Lifestyle Preferences")}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
-            This helps us find compatible roommates for you
+            {t("authPages.register.labels.lifestyleSub", "This helps us find compatible roommates for you")}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-              <Moon className="size-3.5" /> Sleep time
+              <Moon className="size-3.5" /> {t("authPages.register.labels.sleepTime", "Sleep time")}
             </label>
             <TimeSelect
               value={watchSleepTime}
               onChange={(val) => setValue("sleepTime", val)}
-              options={sleepTimeOptions}
-              placeholder="Select sleep time"
+              options={localizedSleepOptions}
+              placeholder={t("authPages.register.labels.sleepTimePlaceholder", "Select sleep time")}
               error={Boolean(errors.sleepTime)}
               icon={<Moon className="size-3.5" />}
             />
@@ -594,13 +629,13 @@ export function RegisterForm() {
 
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-              <Sun className="size-3.5" /> Wake-up time
+              <Sun className="size-3.5" /> {t("authPages.register.labels.wakeUpTime", "Wake-up time")}
             </label>
             <TimeSelect
               value={watchWakeUpTime}
               onChange={(val) => setValue("wakeUpTime", val)}
-              options={wakeTimeOptions}
-              placeholder="Select wake-up time"
+              options={localizedWakeOptions}
+              placeholder={t("authPages.register.labels.wakeUpTimePlaceholder", "Select wake-up time")}
               error={Boolean(errors.wakeUpTime)}
               icon={<Sun className="size-3.5" />}
             />
@@ -614,16 +649,16 @@ export function RegisterForm() {
 
         <div className="space-y-1">
           <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-            <Volume2 className="size-3.5" /> Quiet environment preference
+            <Volume2 className="size-3.5" /> {t("authPages.register.labels.quietPref", "Quiet environment preference")}
           </label>
           <CustomSelect
             value={watchQuiet}
             onChange={(val) => setValue("quietPreference", val)}
             options={levelOptions.map((opt) => ({
               value: opt.value,
-              label: `${opt.label} - ${quietPreferenceLabels[opt.value]}`,
+              label: `${getLevelLabel(opt.value)} - ${t(`authPages.register.quietLabels.${opt.value}`, quietPreferenceLabels[opt.value])}`,
             }))}
-            placeholder="Select your preference"
+            placeholder={t("authPages.register.labels.selectPreference", "Select your preference")}
             error={Boolean(errors.quietPreference)}
             icon={<Volume2 className="size-3.5" />}
           />
@@ -636,16 +671,16 @@ export function RegisterForm() {
 
         <div className="space-y-1">
           <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-            <Users className="size-3.5" /> Social interaction preference
+            <Users className="size-3.5" /> {t("authPages.register.labels.socialPref", "Social interaction preference")}
           </label>
           <CustomSelect
             value={watchSocial}
             onChange={(val) => setValue("socialPreference", val)}
             options={levelOptions.map((opt) => ({
               value: opt.value,
-              label: `${opt.label} - ${socialPreferenceLabels[opt.value]}`,
+              label: `${getLevelLabel(opt.value)} - ${t(`authPages.register.socialLabels.${opt.value}`, socialPreferenceLabels[opt.value])}`,
             }))}
-            placeholder="Select your preference"
+            placeholder={t("authPages.register.labels.selectPreference", "Select your preference")}
             error={Boolean(errors.socialPreference)}
             icon={<Users className="size-3.5" />}
           />
@@ -658,16 +693,16 @@ export function RegisterForm() {
 
         <div className="space-y-1">
           <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-            <BookOpen className="size-3.5" /> Study habit
+            <BookOpen className="size-3.5" /> {t("authPages.register.labels.studyHabit", "Study habit")}
           </label>
           <CustomSelect
             value={watchStudy}
             onChange={(val) => setValue("studyHabit", val)}
             options={levelOptions.map((opt) => ({
               value: opt.value,
-              label: `${opt.label} - ${studyHabitLabels[opt.value]}`,
+              label: `${getLevelLabel(opt.value)} - ${t(`authPages.register.studyLabels.${opt.value}`, studyHabitLabels[opt.value])}`,
             }))}
-            placeholder="Select your preference"
+            placeholder={t("authPages.register.labels.selectPreference", "Select your preference")}
             error={Boolean(errors.studyHabit)}
             icon={<BookOpen className="size-3.5" />}
           />
@@ -678,16 +713,16 @@ export function RegisterForm() {
 
         <div className="space-y-1">
           <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-            <Clock className="size-3.5" /> Routine strictness
+            <Clock className="size-3.5" /> {t("authPages.register.labels.routineStrictness", "Routine strictness")}
           </label>
           <CustomSelect
             value={watchRoutine}
             onChange={(val) => setValue("routineStrictness", val)}
             options={levelOptions.map((opt) => ({
               value: opt.value,
-              label: `${opt.label} - ${routineStrictnessLabels[opt.value]}`,
+              label: `${getLevelLabel(opt.value)} - ${t(`authPages.register.routineLabels.${opt.value}`, routineStrictnessLabels[opt.value])}`,
             }))}
-            placeholder="Select your preference"
+            placeholder={t("authPages.register.labels.selectPreference", "Select your preference")}
             error={Boolean(errors.routineStrictness)}
             icon={<Clock className="size-3.5" />}
           />
@@ -700,16 +735,16 @@ export function RegisterForm() {
 
         <div className="space-y-1">
           <label className="text-sm font-semibold text-stone-900 flex items-center gap-1">
-            <RefreshCw className="size-3.5" /> Adaptability
+            <RefreshCw className="size-3.5" /> {t("authPages.register.labels.adaptability", "Adaptability")}
           </label>
           <CustomSelect
             value={watchAdapt}
             onChange={(val) => setValue("adaptability", val)}
             options={levelOptions.map((opt) => ({
               value: opt.value,
-              label: `${opt.label} - ${adaptabilityLabels[opt.value]}`,
+              label: `${getLevelLabel(opt.value)} - ${t(`authPages.register.adaptLabels.${opt.value}`, adaptabilityLabels[opt.value])}`,
             }))}
-            placeholder="Select your preference"
+            placeholder={t("authPages.register.labels.selectPreference", "Select your preference")}
             error={Boolean(errors.adaptability)}
             icon={<RefreshCw className="size-3.5" />}
           />
@@ -723,10 +758,10 @@ export function RegisterForm() {
         {/* ========== ROOMMATE PREFERENCE ========== */}
         <div className="border-b border-stone-200 pb-3 mt-4 mb-2">
           <h3 className="text-sm font-bold text-stone-800">
-            Roommate Preference
+            {t("authPages.register.labels.roommateSection", "Roommate Preference")}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
-            Choose how you want to be assigned a roommate
+            {t("authPages.register.labels.roommateSectionSub", "Choose how you want to be assigned a roommate")}
           </p>
         </div>
 
@@ -740,21 +775,21 @@ export function RegisterForm() {
           <div className="space-y-3 rounded-2xl border border-[#9d7443]/30 bg-amber-50/50 p-4">
             <p className="text-sm font-semibold text-stone-800 flex items-center gap-2">
               <UserPlus className="size-4 text-[#9d7443]" />
-              Friend Information
+              {t("authPages.register.labels.friendInfoTitle", "Friend Information")}
             </p>
             <p className="text-xs text-stone-500">
-              Please provide your friend's current residence details
+              {t("authPages.register.labels.friendInfoSub", "Please provide your friend's current residence details")}
             </p>
 
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-semibold text-stone-900">
-                  Friend's full name
+                  {t("authPages.register.labels.friendFullName", "Friend's full name")}
                 </label>
                 <input
                   {...register("friendName")}
                   type="text"
-                  placeholder="Enter friend's full name"
+                  placeholder={t("authPages.register.labels.friendNamePlaceholder", "Enter friend's full name")}
                   className={`h-12 w-full rounded-2xl border bg-white px-4 text-sm font-medium text-stone-950 shadow-[0_18px_56px_-34px_rgba(28,25,23,0.92)] outline-none transition placeholder:text-stone-400 ${
                     errors.friendName
                       ? "border-red-400 focus:border-red-500"
@@ -770,12 +805,12 @@ export function RegisterForm() {
 
               <div>
                 <label className="text-sm font-semibold text-stone-900">
-                  Friend's Student ID
+                  {t("authPages.register.labels.friendStudentId", "Friend's Student ID")}
                 </label>
                 <input
                   {...register("friendStudentId")}
                   type="text"
-                  placeholder="Enter friend's student ID"
+                  placeholder={t("authPages.register.labels.friendIdPlaceholder", "Enter friend's student ID")}
                   className={`h-12 w-full rounded-2xl border bg-white px-4 text-sm font-medium text-stone-950 shadow-[0_18px_56px_-34px_rgba(28,25,23,0.92)] outline-none transition placeholder:text-stone-400 ${
                     errors.friendStudentId
                       ? "border-red-400 focus:border-red-500"
@@ -792,12 +827,12 @@ export function RegisterForm() {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-sm font-semibold text-stone-900">
-                    Block
+                    {t("authPages.register.labels.friendBlock", "Block")}
                   </label>
                   <input
                     {...register("friendBlock")}
                     type="text"
-                    placeholder="e.g., A"
+                    placeholder={t("authPages.register.labels.friendBlockPlaceholder", "e.g., A")}
                     className={`h-12 w-full rounded-2xl border bg-white px-4 text-sm font-medium text-stone-950 shadow-[0_18px_56px_-34px_rgba(28,25,23,0.92)] outline-none transition placeholder:text-stone-400 ${
                       errors.friendBlock
                         ? "border-red-400 focus:border-red-500"
@@ -813,12 +848,12 @@ export function RegisterForm() {
 
                 <div>
                   <label className="text-sm font-semibold text-stone-900">
-                    Floor
+                    {t("authPages.register.labels.friendFloor", "Floor")}
                   </label>
                   <input
                     {...register("friendFloor")}
                     type="text"
-                    placeholder="e.g., 3"
+                    placeholder={t("authPages.register.labels.friendFloorPlaceholder", "e.g., 3")}
                     className={`h-12 w-full rounded-2xl border bg-white px-4 text-sm font-medium text-stone-950 shadow-[0_18px_56px_-34px_rgba(28,25,23,0.92)] outline-none transition placeholder:text-stone-400 ${
                       errors.friendFloor
                         ? "border-red-400 focus:border-red-500"
@@ -834,12 +869,12 @@ export function RegisterForm() {
 
                 <div>
                   <label className="text-sm font-semibold text-stone-900">
-                    Room
+                    {t("authPages.register.labels.friendRoom", "Room")}
                   </label>
                   <input
                     {...register("friendRoom")}
                     type="text"
-                    placeholder="e.g., 304"
+                    placeholder={t("authPages.register.labels.friendRoomPlaceholder", "e.g., 304")}
                     className={`h-12 w-full rounded-2xl border bg-white px-4 text-sm font-medium text-stone-950 shadow-[0_18px_56px_-34px_rgba(28,25,23,0.92)] outline-none transition placeholder:text-stone-400 ${
                       errors.friendRoom
                         ? "border-red-400 focus:border-red-500"
@@ -860,15 +895,15 @@ export function RegisterForm() {
         {/* ========== DOCUMENTS UPLOAD ========== */}
         <div className="border-b border-stone-200 pb-3 mt-4 mb-2">
           <h3 className="text-sm font-bold text-stone-800">
-            Required Documents
+            {t("authPages.register.labels.requiredDocs", "Required Documents")}
           </h3>
           <p className="text-xs text-stone-500 mt-0.5">
-            Please upload clear images of your documents
+            {t("authPages.register.labels.requiredDocsSub", "Please upload clear images of your documents")}
           </p>
         </div>
 
         <FileUploadField
-          label="Citizen ID"
+          label={t("authPages.register.labels.citizenId", "Citizen ID")}
           required
           accept="image/jpeg,image/png,image/jpg,application/pdf"
           onFileSelect={setCitizenIdFile}
@@ -876,7 +911,7 @@ export function RegisterForm() {
         />
 
         <FileUploadField
-          label="Student Card"
+          label={t("authPages.register.labels.studentCard", "Student Card")}
           required
           accept="image/jpeg,image/png,image/jpg,application/pdf"
           onFileSelect={setStudentCardFile}
@@ -885,13 +920,15 @@ export function RegisterForm() {
 
         {/* ========== PASSWORD ========== */}
         <div className="border-b border-stone-200 pb-3 mt-4 mb-2">
-          <h3 className="text-sm font-bold text-stone-800">Security</h3>
+          <h3 className="text-sm font-bold text-stone-800">
+            {t("authPages.register.labels.security", "Security")}
+          </h3>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Password
+              {t("authPages.register.labels.password", "Password")}
             </label>
             <div className="relative">
               <Lock
@@ -901,7 +938,7 @@ export function RegisterForm() {
               <input
                 {...register("password")}
                 type={showPassword ? "text" : "password"}
-                placeholder="Password"
+                placeholder={t("authPages.register.labels.password", "Password")}
                 className={`${inputClass(Boolean(errors.password))} pr-11`}
               />
               <button
@@ -923,7 +960,7 @@ export function RegisterForm() {
 
           <div className="space-y-1">
             <label className="text-sm font-semibold text-stone-900">
-              Confirm password
+              {t("authPages.register.labels.confirmPassword", "Confirm password")}
             </label>
             <div className="relative">
               <Lock
@@ -933,7 +970,7 @@ export function RegisterForm() {
               <input
                 {...register("confirmPassword")}
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm"
+                placeholder={t("authPages.register.labels.confirmPlaceholder", "Confirm")}
                 className={`${inputClass(Boolean(errors.confirmPassword))} pr-11`}
               />
               <button
@@ -965,13 +1002,13 @@ export function RegisterForm() {
         {registerLoading ? (
           <>
             <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
-            Submitting...
+            {t("authPages.register.labels.submittingBtn", "Submitting...")}
           </>
         ) : !otpSent ? (
-          "Verify email with OTP first"
+          t("authPages.register.labels.verifyOtpBtn", "Verify email with OTP first")
         ) : (
           <>
-            Submit Registration
+            {t("authPages.register.labels.submitBtn", "Submit Registration")}
             <ArrowRight
               className="size-4 transition-transform group-hover:translate-x-1"
               strokeWidth={1.5}

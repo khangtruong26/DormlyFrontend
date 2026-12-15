@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const rawTabs = [
-  { keyPath: "common.profile", defaultLabel: "Account", href: "/student/profile/account", icon: User },
-  { keyPath: "platform.settings", defaultLabel: "Settings", href: "/student/profile/settings", icon: Settings },
+  { keyPath: "studentProfile.tabs.account", defaultLabel: "Account", href: "/student/profile/account", icon: User },
+  { keyPath: "studentProfile.tabs.settings", defaultLabel: "Settings", href: "/student/profile/settings", icon: Settings },
 ];
 
 export function ProfileTabs() {

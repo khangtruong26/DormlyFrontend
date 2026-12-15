@@ -27,19 +27,19 @@ export function RequestFilters({
   const { t } = useLanguage();
 
   const tabs: { id: TabType; key: string; defaultLabel: string }[] = [
-    { id: "open", key: "student.tabOpen", defaultLabel: "Open" },
-    { id: "in_progress", key: "common.inProgress", defaultLabel: "In Progress" },
-    { id: "completed", key: "common.completed", defaultLabel: "Completed" },
+    { id: "open", key: "studentRequests.tabs.open", defaultLabel: "Open" },
+    { id: "in_progress", key: "studentRequests.tabs.in_progress", defaultLabel: "In Progress" },
+    { id: "completed", key: "studentRequests.tabs.completed", defaultLabel: "Completed" },
   ];
 
   const categories: { id: string; key: string; defaultLabel: string; icon: LucideIcon | null }[] = [
-    { id: "all", key: "common.all", defaultLabel: "All", icon: null },
-    { id: "MAINTENANCE", key: "student.catMaintenance", defaultLabel: "Maintenance", icon: Wrench },
-    { id: "FACILITY", key: "student.catFacility", defaultLabel: "Facility", icon: Building2 },
-    { id: "ROOMMATE", key: "student.catRoommate", defaultLabel: "Roommate", icon: Users },
-    { id: "SECURITY", key: "student.catSecurity", defaultLabel: "Security", icon: ShieldAlert },
-    { id: "BILLING", key: "student.catBilling", defaultLabel: "Billing", icon: Receipt },
-    { id: "OTHER", key: "student.catOther", defaultLabel: "Other", icon: HelpCircle },
+    { id: "all", key: "studentRequests.all", defaultLabel: "All", icon: null },
+    { id: "MAINTENANCE", key: "studentRequests.categories.MAINTENANCE", defaultLabel: "Maintenance", icon: Wrench },
+    { id: "FACILITY", key: "studentRequests.categories.FACILITY", defaultLabel: "Facility", icon: Building2 },
+    { id: "ROOMMATE", key: "studentRequests.categories.ROOMMATE", defaultLabel: "Roommate", icon: Users },
+    { id: "SECURITY", key: "studentRequests.categories.SECURITY", defaultLabel: "Security", icon: ShieldAlert },
+    { id: "BILLING", key: "studentRequests.categories.BILLING", defaultLabel: "Billing", icon: Receipt },
+    { id: "OTHER", key: "studentRequests.categories.OTHER", defaultLabel: "Other", icon: HelpCircle },
   ];
 
   return (
@@ -64,7 +64,7 @@ export function RequestFilters({
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
         <input
           type="text"
-          placeholder={t("student.searchRequests", "Search requests...")}
+          placeholder={t("studentRequests.searchPlaceholder", "Search requests...")}
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           className="h-10 w-full rounded-full border border-stone-200 bg-white pl-9 pr-4 text-sm placeholder:text-stone-400 focus:border-[#9d7443] focus:outline-none"
@@ -73,7 +73,7 @@ export function RequestFilters({
 
       <div>
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-stone-500">
-          {t("student.category", "Category")}
+          {t("studentRequests.categoryLabel", "Category")}
         </p>
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => {

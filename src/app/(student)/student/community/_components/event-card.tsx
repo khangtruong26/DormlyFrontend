@@ -5,6 +5,7 @@ import { Calendar, MapPin, Clock, Users, UserRound } from "lucide-react";
 import { useState } from "react";
 import { JoinEventModal } from "./join-event-modal";
 import type { Event } from "./types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface EventCardProps {
   event: Event;
@@ -19,11 +20,18 @@ const statusConfig = {
 };
 
 export function EventCard({ event, onJoin, onClick }: EventCardProps) {
+  const { t } = useLanguage();
   const [joined, setJoined] = useState(event.joined || false);
   const [participants, setParticipants] = useState(event.participants);
   const [showModal, setShowModal] = useState(false);
 
   const status = statusConfig[event.status];
+  const statusLabel =
+    event.status === "upcoming"
+      ? t("studentCommunity.events.statusUpcoming", status.label)
+      : event.status === "ongoing"
+      ? t("studentCommunity.events.statusOngoing", status.label)
+      : t("studentCommunity.events.statusPast", status.label);
 
   const handleJoinClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -57,7 +65,7 @@ export function EventCard({ event, onJoin, onClick }: EventCardProps) {
           />
           <div className="absolute bottom-2 right-2">
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.color}`}>
-              {status.label}
+              {statusLabel}
             </span>
           </div>
         </div>
@@ -90,7 +98,7 @@ export function EventCard({ event, onJoin, onClick }: EventCardProps) {
           <div className="mt-4 flex items-center justify-between">
             <div className="flex items-center gap-1 text-xs text-stone-500">
               <Users className="h-3.5 w-3.5" />
-              {participants} participants
+              {participants} {t("studentCommunity.events.participants", "participants")}
               {event.maxParticipants && (
                 <span className="text-stone-400"> / {event.maxParticipants}</span>
               )}
@@ -104,7 +112,9 @@ export function EventCard({ event, onJoin, onClick }: EventCardProps) {
                     : "bg-[#2f2a24] text-white hover:bg-[#40382f]"
                 }`}
               >
-                {joined ? "Joined ✓" : "Join Event"}
+                {joined
+                  ? t("studentCommunity.events.joinedBtn", "Joined ✓")
+                  : t("studentCommunity.events.joinBtn", "Join Event")}
               </button>
             )}
           </div>

@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const rawTabs = [
-  { keyPath: "student.myRoom", defaultLabel: "Room", href: "/student/residence/room", icon: Home },
-  { keyPath: "student.contractInfo", defaultLabel: "Documents", href: "/student/residence/documents", icon: FileText },
-  { keyPath: "student.paymentHistory", defaultLabel: "Invoices", href: "/student/residence/invoices", icon: Receipt },
+  { keyPath: "studentResidence.tabs.room", defaultLabel: "Room", href: "/student/residence/room", icon: Home },
+  { keyPath: "studentResidence.tabs.documents", defaultLabel: "Documents", href: "/student/residence/documents", icon: FileText },
+  { keyPath: "studentResidence.tabs.invoices", defaultLabel: "Invoices", href: "/student/residence/invoices", icon: Receipt },
 ];
 
 export function ResidenceTabs() {

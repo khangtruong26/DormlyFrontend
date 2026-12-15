@@ -3,18 +3,20 @@
 import { CheckCircle2, Circle, RotateCcw, XCircle } from "lucide-react";
 import { formatCloseReason, formatTicketDateTime } from "@/lib/ticketUtils";
 import type { TicketDetail } from "../types/ticket";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface RequestTimelineProps {
   ticket: TicketDetail;
 }
 
 export function RequestTimeline({ ticket }: RequestTimelineProps) {
+  const { t } = useLanguage();
   const settled = ["RESOLVED", "CLOSED", "REJECTED"].includes(ticket.status);
 
   const steps = [
     {
       key: "created",
-      title: "Đã gửi yêu cầu",
+      title: t("studentRequests.timeline.submitted", "Request submitted"),
       date: ticket.createdAt as string | null,
       active: true,
     },
@@ -22,8 +24,8 @@ export function RequestTimeline({ ticket }: RequestTimelineProps) {
       key: "progress",
       title:
         ticket.cycleNo && ticket.cycleNo > 1
-          ? `Đang xử lý (Chu kỳ #${ticket.cycleNo})`
-          : "Đang xử lý",
+          ? t("studentRequests.timeline.inProgressCycle", "In progress (Cycle #{no})").replace("{no}", String(ticket.cycleNo))
+          : t("studentRequests.timeline.inProgress", "In progress"),
       date: ticket.firstResponseAt ?? null,
       active: ["IN_PROGRESS", "RESOLVED", "CLOSED", "REJECTED"].includes(
         ticket.status
@@ -32,7 +34,10 @@ export function RequestTimeline({ ticket }: RequestTimelineProps) {
     settled
       ? {
           key: "resolved",
-          title: ticket.status === "REJECTED" ? "Đã từ chối" : "Đã xử lý",
+          title:
+            ticket.status === "REJECTED"
+              ? t("studentRequests.timeline.rejected", "Rejected")
+              : t("studentRequests.timeline.resolved", "Resolved"),
           date: ticket.latestResolvedAt ?? ticket.resolvedAt,
           active: true,
           note: ticket.resolutionNote,
@@ -42,7 +47,7 @@ export function RequestTimeline({ ticket }: RequestTimelineProps) {
     ticket.status === "CLOSED"
       ? {
           key: "closed",
-          title: "Đã đóng phiếu",
+          title: t("studentRequests.timeline.closed", "Ticket closed"),
           date: ticket.closedAt,
           active: true,
           note: ticket.closeReason ? formatCloseReason(ticket.closeReason) : null,
@@ -53,10 +58,10 @@ export function RequestTimeline({ ticket }: RequestTimelineProps) {
           key: "reopen",
           title:
             ticket.reopenRequest.status === "PENDING"
-              ? "Yêu cầu mở lại — chờ xét duyệt"
+              ? t("studentRequests.timeline.reopenPending", "Reopen requested — pending review")
               : ticket.reopenRequest.status === "APPROVED"
-              ? "Yêu cầu mở lại đã được phê duyệt"
-              : "Yêu cầu mở lại bị từ chối",
+              ? t("studentRequests.timeline.reopenApproved", "Reopen request approved")
+              : t("studentRequests.timeline.reopenRejected", "Reopen request rejected"),
           date:
             ticket.reopenRequest.reviewedAt ?? ticket.reopenRequest.requestedAt,
           active: true,

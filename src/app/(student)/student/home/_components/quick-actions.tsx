@@ -10,8 +10,8 @@ export function QuickActions() {
   const { t } = useLanguage();
 
   const quickActions = [
-    { keyPath: "student.reportIssue", defaultLabel: "Report an issue", href: "/student/requests", icon: Wrench },
-    { keyPath: "student.chatManager", defaultLabel: "Ask Dormly AI", href: "/student/chat/ai", icon: Bot },
+    { keyPath: "studentHome.reportIssue", defaultLabel: "Report an issue", href: "/student/requests", icon: Wrench },
+    { keyPath: "studentHome.askAi", defaultLabel: "Ask Dormly AI", href: "/student/chat/ai", icon: Bot },
   ];
 
   return (

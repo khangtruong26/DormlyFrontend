@@ -24,9 +24,9 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
   const genderDropdownRef = useRef<HTMLDivElement>(null);
 
   const genderOptions = [
-    { value: "male", label: t("auth.genderMale", "Male") },
-    { value: "female", label: t("auth.genderFemale", "Female") },
-    { value: "other", label: t("common.all", "Other") },
+    { value: "male", label: t("studentProfile.personal.male", "Male") },
+    { value: "female", label: t("studentProfile.personal.female", "Female") },
+    { value: "other", label: t("studentProfile.personal.other", "Other") },
   ];
 
   useEffect(() => {
@@ -71,9 +71,9 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
 
   const getGenderLabel = (gender: string) => {
     switch (gender) {
-      case 'male': return t("auth.genderMale", "Male");
-      case 'female': return t("auth.genderFemale", "Female");
-      default: return t("common.all", "Other");
+      case 'male': return t("studentProfile.personal.male", "Male");
+      case 'female': return t("studentProfile.personal.female", "Female");
+      default: return t("studentProfile.personal.other", "Other");
     }
   };
 
@@ -84,7 +84,7 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
   return (
     <div className="rounded-xl border-2 border-stone-300/80 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between mb-5">
-        <h3 className="text-lg font-bold text-stone-900">{t("auth.basicInfo", "Personal Information")}</h3>
+        <h3 className="text-lg font-bold text-stone-900">{t("studentProfile.personal.title", "Personal Information")}</h3>
         {!isEditing ? (
           <button
             type="button"
@@ -117,27 +117,27 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
         // View Mode
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.fullNameLabel", "Full Name")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.personal.fullName", "Full Name")}</p>
             <p className="text-base font-medium text-stone-900">{student.fullName || "---"}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.studentIdLabel", "Student ID")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.personal.studentId", "Student ID")}</p>
             <p className="text-base font-medium text-stone-900">{student.studentId || "---"}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.emailLabel", "University Email")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.personal.universityEmail", "University Email")}</p>
             <p className="text-base text-stone-800">{student.universityEmail || "---"}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.phoneLabel", "Phone Number")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.personal.phoneNumber", "Phone Number")}</p>
             <p className="text-base text-stone-800">{student.phoneNumber || "---"}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.genderLabel", "Gender")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.personal.gender", "Gender")}</p>
             <p className="text-base text-stone-800">{getGenderLabel(student.gender)}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.dateOfBirthLabel", "Date of Birth")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.personal.dob", "Date of Birth")}</p>
             <p className="text-base text-stone-800">{formatDate(student.dateOfBirth)}</p>
           </div>
         </div>
@@ -145,7 +145,7 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
         // Edit Mode
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.fullNameLabel", "Full Name")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.personal.fullName", "Full Name")}</label>
             <input
               type="text"
               value={formData.fullName}
@@ -154,7 +154,7 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.phoneLabel", "Phone Number")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.personal.phoneNumber", "Phone Number")}</label>
             <input
               type="tel"
               value={formData.phoneNumber}
@@ -163,7 +163,7 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.genderLabel", "Gender")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.personal.gender", "Gender")}</label>
             <div className="relative" ref={genderDropdownRef}>
               <button
                 type="button"
@@ -199,7 +199,7 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.dateOfBirthLabel", "Date of Birth")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.personal.dob", "Date of Birth")}</label>
             <input
               type="date"
               value={formData.dateOfBirth}
@@ -208,7 +208,9 @@ export function PersonalInfo({ student, onUpdate }: PersonalInfoProps) {
             />
           </div>
           <div className="sm:col-span-2">
-            <p className="text-xs text-stone-400">{t("common.operationalUpdates", "Note: Student ID and Email cannot be changed. Contact admin for assistance.")}</p>
+            <p className="text-xs text-stone-400">
+              {t("studentProfile.academic.syncNote", "Note: Student ID and Email cannot be changed. Contact admin for assistance.")}
+            </p>
           </div>
         </div>
       )}

@@ -15,11 +15,7 @@ type NavbarProps = {
 export function Navbar({ variant = "default" }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const isCinematic = variant === "cinematic";
-  const { t, setLanguage } = useLanguage();
-
-  useEffect(() => {
-    setLanguage("en");
-  }, [setLanguage]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -33,9 +29,9 @@ export function Navbar({ variant = "default" }: NavbarProps) {
   }, []);
 
   const cinematicLinks = [
-    { label: t("landing.keyFeatures", "Features"), id: "features" },
-    { label: t("landing.explorePlatform", "Command Center"), id: "dashboard-ai" },
-    { label: t("landing.studentExperience", "Student Portal"), id: "final-cta" },
+    { label: t("landingPages.nav.features", "Features"), id: "features" },
+    { label: t("landingPages.nav.commandCenter", "Command Center"), id: "dashboard-ai" },
+    { label: t("landingPages.nav.studentPortal", "Student Portal"), id: "final-cta" },
   ];
 
   return (
@@ -84,6 +80,7 @@ export function Navbar({ variant = "default" }: NavbarProps) {
         )}
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher variant="header" />
 
           <Button
             asChild
@@ -91,14 +88,14 @@ export function Navbar({ variant = "default" }: NavbarProps) {
             size="sm"
             className="rounded-full border border-stone-300 bg-white/50 px-4 text-stone-700 transition hover:bg-white/80 hover:text-stone-950 sm:inline-flex"
           >
-            <Link href="/login">{t("auth.loginButton", "Sign in")}</Link>
+            <Link href="/login">{t("landingPages.nav.signIn", "Sign in")}</Link>
           </Button>
           <Button
             asChild
             size="sm"
             className="rounded-full bg-stone-950 px-4 text-white hover:bg-stone-800 active:scale-[0.98]"
           >
-            <Link href="/register">{t("auth.registerButton", "Request access")}</Link>
+            <Link href="/register">{t("landingPages.nav.requestAccess", "Request access")}</Link>
           </Button>
         </div>
       </nav>

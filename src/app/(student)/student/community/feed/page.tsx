@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CommunityTabs } from "../_components/community-tabs";
 import { FeedCard } from "../_components/feed-card";
 import type { FeedPost } from "../_components/types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const mockFeed: FeedPost[] = [
   {
@@ -76,6 +77,7 @@ const mockFeed: FeedPost[] = [
 ];
 
 export default function FeedPage() {
+  const { t } = useLanguage();
   const [feed, setFeed] = useState(mockFeed);
   const [filter, setFilter] = useState<"all" | "news" | "school" | "community">("all");
 
@@ -95,13 +97,13 @@ export default function FeedPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone-500">
-            Community
+            {t("studentCommunity.feed.eyebrow", "Community")}
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28231f] sm:text-5xl">
-            Feed
+            {t("studentCommunity.feed.title", "Feed")}
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">
-            Stay updated with dormitory news, school announcements, and community activities
+            {t("studentCommunity.feed.subtitle", "Stay updated with dormitory news, school announcements, and community activities")}
           </p>
         </div>
         <CommunityTabs />
@@ -117,7 +119,7 @@ export default function FeedPage() {
               : "bg-stone-100 text-stone-600 hover:bg-stone-200"
           }`}
         >
-          All
+          {t("studentCommunity.feed.all", "All")}
           <span className="ml-1.5 text-xs opacity-70">({counts.all})</span>
         </button>
         <button
@@ -128,7 +130,7 @@ export default function FeedPage() {
               : "bg-stone-100 text-stone-600 hover:bg-stone-200"
           }`}
         >
-          Dormitory News
+          {t("studentCommunity.feed.news", "News")}
           <span className="ml-1.5 text-xs opacity-70">({counts.news})</span>
         </button>
         <button
@@ -139,7 +141,7 @@ export default function FeedPage() {
               : "bg-stone-100 text-stone-600 hover:bg-stone-200"
           }`}
         >
-          School News
+          {t("studentCommunity.feed.school", "School")}
           <span className="ml-1.5 text-xs opacity-70">({counts.school})</span>
         </button>
         <button
@@ -150,7 +152,7 @@ export default function FeedPage() {
               : "bg-stone-100 text-stone-600 hover:bg-stone-200"
           }`}
         >
-          Community
+          {t("studentCommunity.feed.community", "Community")}
           <span className="ml-1.5 text-xs opacity-70">({counts.community})</span>
         </button>
       </div>

@@ -1,7 +1,7 @@
 // app/(auth)/login/_components/login-form.tsx
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,16 +17,9 @@ import {
 import { useAuth } from "@/app/(auth)/context/auth-context";
 import { useLanguage } from "@/i18n/LanguageContext";
 
-const loginSchema = z.object({
-  email: z.string().email("Email không hợp lệ / Invalid email"),
-  password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự / Password must be at least 6 characters"),
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
-
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown, fallback: string) {
   if (error instanceof Error) return error.message;
-  return "Đăng nhập thất bại. Vui lòng thử lại.";
+  return fallback;
 }
 
 export function LoginForm() {
@@ -36,6 +29,19 @@ export function LoginForm() {
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const loginSchema = useMemo(
+    () =>
+      z.object({
+        email: z.string().email(t("authPages.login.invalidEmail", "Invalid email address.")),
+        password: z
+          .string()
+          .min(6, t("authPages.login.passwordMin", "Password must be at least 6 characters.")),
+      }),
+    [t]
+  );
+
+  type LoginFormValues = z.infer<typeof loginSchema>;
 
   const {
     register,
@@ -57,7 +63,7 @@ export function LoginForm() {
     try {
       await login(values.email, values.password);
     } catch (error: unknown) {
-      const message = getErrorMessage(error);
+      const message = getErrorMessage(error, t("authPages.login.loginFailed", "Sign in failed. Please try again."));
       const lowerMessage = message.toLowerCase();
 
       if (lowerMessage.includes("email") || lowerMessage.includes("account")) {
@@ -81,7 +87,7 @@ export function LoginForm() {
     try {
       await loginWithGoogle();
     } catch (error: unknown) {
-      setBannerError(getErrorMessage(error));
+      setBannerError(getErrorMessage(error, t("authPages.login.loginFailed", "Sign in failed. Please try again.")));
     } finally {
       setIsGoogleLoading(false);
     }
@@ -159,7 +165,11 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={
+                showPassword
+                  ? t("authPages.login.hidePassword", "Hide password")
+                  : t("authPages.login.showPassword", "Show password")
+              }
               className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-stone-500 transition hover:bg-stone-100 hover:text-stone-950"
             >
               {showPassword ? (
@@ -201,7 +211,7 @@ export function LoginForm() {
           <div className="w-full border-t border-stone-200" />
         </div>
         <div className="relative bg-white px-3 text-xs font-semibold uppercase tracking-wider text-stone-400">
-          Or continue with
+          {t("authPages.login.orContinueWith", "Or continue with")}
         </div>
       </div>
 
@@ -215,7 +225,7 @@ export function LoginForm() {
         {isGoogleLoading ? (
           <>
             <Loader2 className="size-4 animate-spin text-stone-600" />
-            Connecting Google...
+            {t("authPages.login.connectingGoogle", "Connecting Google...")}
           </>
         ) : (
           <>
@@ -237,7 +247,7 @@ export function LoginForm() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            Sign In with Google
+            {t("authPages.login.signInWithGoogle", "Sign In with Google")}
           </>
         )}
       </button>

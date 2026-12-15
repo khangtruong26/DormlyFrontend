@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 type FooterProps = {
   variant?: "light" | "dark";
@@ -8,6 +11,7 @@ type FooterProps = {
 
 export function Footer({ variant = "light" }: FooterProps) {
   const isDark = variant === "dark";
+  const { t } = useLanguage();
 
   return (
     <footer
@@ -28,18 +32,18 @@ export function Footer({ variant = "light" }: FooterProps) {
             className="h-5 w-auto opacity-80"
           />
           <p className="text-xs">
-            Premium residence operations for modern campuses.
+            {t("landingPages.footer.tagline", "Premium residence operations for modern campuses.")}
           </p>
         </div>
         <div className="flex gap-6 text-xs">
           <Link href="/login" className={cn("transition-colors", isDark ? "hover:text-white" : "hover:text-stone-900")}>
-            Sign in
+            {t("landingPages.footer.signIn", "Sign in")}
           </Link>
           <Link href="/register" className={cn("transition-colors", isDark ? "hover:text-white" : "hover:text-stone-900")}>
-            Request access
+            {t("landingPages.footer.requestAccess", "Request access")}
           </Link>
           <Link href="#" className={cn("transition-colors", isDark ? "hover:text-white" : "hover:text-stone-900")}>
-            Privacy
+            {t("landingPages.footer.privacy", "Privacy")}
           </Link>
         </div>
       </div>

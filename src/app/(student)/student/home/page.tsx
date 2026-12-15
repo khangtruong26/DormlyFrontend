@@ -12,8 +12,10 @@ import { StudentIncidentsBanner } from "../_components/StudentIncidentsBanner";
 import type { WeatherData } from "./_components/types";
 import { roomAssignmentService } from "@/services/roomAssignmentService";
 import { buildingService } from "@/services/buildingService";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function StudentHomePage() {
+  const { t } = useLanguage();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,9 +27,9 @@ export default function StudentHomePage() {
     roommates: { name: string; avatar?: string | null }[];
     isAssigned: boolean;
   }>({
-    roomNumber: "Chưa xếp phòng",
+    roomNumber: "",
     floorLevel: "N/A",
-    blockName: "Chưa gán",
+    blockName: "",
     roommates: [],
     isAssigned: false,
   });
@@ -106,7 +108,7 @@ export default function StudentHomePage() {
             floorLevel = floorNode?.name?.replace(/\D/g, '') || "1";
             if (floorNode?.parentId) {
               const blockNode = nodeMap.get(floorNode.parentId);
-              blockName = blockNode?.name || "Tòa nhà";
+              blockName = blockNode?.name || t("studentHome.defaultBlock", "Block");
             }
           }
 
@@ -117,7 +119,7 @@ export default function StudentHomePage() {
               : [];
 
           const mates = rawRoommates.map((rm) => ({
-            name: rm.fullName || "Bạn cùng phòng",
+            name: rm.fullName || t("studentHome.roommateFallback", "Roommate"),
             avatar: rm.avatar ?? null,
           }));
 
@@ -132,9 +134,9 @@ export default function StudentHomePage() {
       } catch (err) {
         console.warn("Student room assignment is empty or failed to load:", err);
         setResidenceInfo({
-          roomNumber: "Chưa xếp phòng",
+          roomNumber: t("studentHome.unassignedRoom", "Unassigned"),
           floorLevel: "N/A",
-          blockName: "Chưa gán",
+          blockName: t("studentHome.unassignedBlock", "Unassigned"),
           roommates: [],
           isAssigned: false,
         });

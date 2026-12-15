@@ -14,11 +14,11 @@ export function AiSuggestions({ onSelect }: AiSuggestionsProps) {
   const faqs = getLocalizedFaqs(language);
 
   const categories = {
-    transfer: { label: t('student.catTransfer', 'Room Transfer'), items: [] as typeof faqs },
-    maintenance: { label: t('student.catMaintenance', 'Maintenance & Issues'), items: [] as typeof faqs },
-    documents: { label: t('student.contractInfo', 'Documents'), items: [] as typeof faqs },
-    policy: { label: t('student.residenceRules', 'Policies'), items: [] as typeof faqs },
-    event: { label: t('student.communityBoard', 'Events'), items: [] as typeof faqs },
+    transfer: { label: t('studentChat.ai.catTransfer', 'Room Transfer'), items: [] as typeof faqs },
+    maintenance: { label: t('studentChat.ai.catMaintenance', 'Maintenance & Issues'), items: [] as typeof faqs },
+    documents: { label: t('studentChat.ai.catDocuments', 'Documents'), items: [] as typeof faqs },
+    policy: { label: t('studentChat.ai.catPolicy', 'Policies'), items: [] as typeof faqs },
+    event: { label: t('studentChat.ai.catEvent', 'Events'), items: [] as typeof faqs },
   };
   
   faqs.forEach(item => {
@@ -32,7 +32,7 @@ export function AiSuggestions({ onSelect }: AiSuggestionsProps) {
       <div className="flex items-center gap-2">
         <Sparkles className="h-5 w-5 text-[#9d7443]" />
         <h2 className="text-lg font-semibold text-stone-900">
-          {t("student.quickQuestions", "How can I help today?")}
+          {t("studentChat.ai.quickQuestions", "How can I help today?")}
         </h2>
       </div>
 

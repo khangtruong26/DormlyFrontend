@@ -25,39 +25,39 @@ export function RequestUpdates() {
   const { tickets, loading } = useRecentTickets(3);
 
   const statusConfig: Record<TicketStatus, { label: string; color: string; icon: any }> = {
-    OPEN: { label: t("common.pending", "Open"), color: "bg-amber-500 text-white", icon: Clock },
-    IN_PROGRESS: { label: t("common.inProgress", "In Progress"), color: "bg-sky-500 text-white", icon: AlertCircle },
-    RESOLVED: { label: t("common.completed", "Resolved"), color: "bg-emerald-500 text-white", icon: CheckCircle },
-    REJECTED: { label: t("common.urgent", "Rejected"), color: "bg-red-500 text-white", icon: XCircle },
-    CLOSED: { label: t("common.completed", "Closed"), color: "bg-stone-500 text-white", icon: CheckCircle },
+    OPEN: { label: t("studentHome.ticketStatus.OPEN", "Open"), color: "bg-amber-500 text-white", icon: Clock },
+    IN_PROGRESS: { label: t("studentHome.ticketStatus.IN_PROGRESS", "In Progress"), color: "bg-sky-500 text-white", icon: AlertCircle },
+    RESOLVED: { label: t("studentHome.ticketStatus.RESOLVED", "Resolved"), color: "bg-emerald-500 text-white", icon: CheckCircle },
+    REJECTED: { label: t("studentHome.ticketStatus.REJECTED", "Rejected"), color: "bg-red-500 text-white", icon: XCircle },
+    CLOSED: { label: t("studentHome.ticketStatus.CLOSED", "Closed"), color: "bg-stone-500 text-white", icon: CheckCircle },
   };
 
   const categoryConfig: Record<TicketCategory, { icon: any; label: string; bg: string }> = {
-    MAINTENANCE: { icon: Wrench, label: t("student.maintenanceRequests", "Maintenance"), bg: "bg-sky-100 text-sky-700" },
-    FACILITY: { icon: Building2, label: t("student.buildingName", "Facility"), bg: "bg-teal-100 text-teal-700" },
-    ROOMMATE: { icon: Users, label: t("student.roommates", "Roommate"), bg: "bg-amber-100 text-amber-700" },
-    SECURITY: { icon: ShieldAlert, label: t("student.emergencyContact", "Security"), bg: "bg-red-100 text-red-700" },
-    BILLING: { icon: Receipt, label: t("student.paymentHistory", "Billing"), bg: "bg-violet-100 text-violet-700" },
-    OTHER: { icon: HelpCircle, label: t("common.all", "Other"), bg: "bg-stone-100 text-stone-700" },
+    MAINTENANCE: { icon: Wrench, label: t("studentHome.ticketCategory.MAINTENANCE", "Maintenance"), bg: "bg-sky-100 text-sky-700" },
+    FACILITY: { icon: Building2, label: t("studentHome.ticketCategory.FACILITY", "Facility"), bg: "bg-teal-100 text-teal-700" },
+    ROOMMATE: { icon: Users, label: t("studentHome.ticketCategory.ROOMMATE", "Roommate"), bg: "bg-amber-100 text-amber-700" },
+    SECURITY: { icon: ShieldAlert, label: t("studentHome.ticketCategory.SECURITY", "Security"), bg: "bg-red-100 text-red-700" },
+    BILLING: { icon: Receipt, label: t("studentHome.ticketCategory.BILLING", "Billing"), bg: "bg-violet-100 text-violet-700" },
+    OTHER: { icon: HelpCircle, label: t("studentHome.ticketCategory.OTHER", "Other"), bg: "bg-stone-100 text-stone-700" },
   };
 
   const priorityConfig: Record<string, { label: string; color: string }> = {
-    LOW: { label: t("common.all", "Low"), color: "text-stone-500" },
-    MEDIUM: { label: t("common.all", "Medium"), color: "text-sky-600" },
-    HIGH: { label: t("common.urgent", "High"), color: "text-amber-600" },
-    URGENT: { label: t("common.urgent", "Urgent"), color: "text-red-600" },
+    LOW: { label: t("studentHome.ticketPriority.LOW", "Low"), color: "text-stone-500" },
+    MEDIUM: { label: t("studentHome.ticketPriority.MEDIUM", "Medium"), color: "text-sky-600" },
+    HIGH: { label: t("studentHome.ticketPriority.HIGH", "High"), color: "text-amber-600" },
+    URGENT: { label: t("studentHome.ticketPriority.URGENT", "Urgent"), color: "text-red-600" },
   };
 
   function formatRelativeTime(dateStr: string) {
     const diffMs = Date.now() - new Date(dateStr).getTime();
     const minutes = Math.floor(diffMs / 60000);
-    if (minutes < 1) return language === 'vi' ? 'vừa xong' : 'just now';
-    if (minutes < 60) return language === 'vi' ? `${minutes} phút trước` : `${minutes}m ago`;
+    if (minutes < 1) return t("studentHome.justNow", "just now");
+    if (minutes < 60) return `${minutes}${language === "vi" ? " " : ""}${t("studentHome.minutesAgo", "m ago")}`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return language === 'vi' ? `${hours} giờ trước` : `${hours}h ago`;
+    if (hours < 24) return `${hours}${language === "vi" ? " " : ""}${t("studentHome.hoursAgo", "h ago")}`;
     const days = Math.floor(hours / 24);
-    if (days < 7) return language === 'vi' ? `${days} ngày trước` : `${days}d ago`;
-    return new Date(dateStr).toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US');
+    if (days < 7) return `${days}${language === "vi" ? " " : ""}${t("studentHome.daysAgo", "d ago")}`;
+    return new Date(dateStr).toLocaleDateString(language === "vi" ? "vi-VN" : "en-US");
   }
 
   const activeCount = tickets.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length;
@@ -67,9 +67,13 @@ export function RequestUpdates() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-stone-800">{t("student.maintenanceRequests", "My Requests")}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-stone-800">
+            {t("studentHome.myRequestsEyebrow", "My Requests")}
+          </p>
           <div className="flex items-center gap-2 mt-2">
-            <h2 className="text-2xl font-bold tracking-tight text-stone-900">{t("platform.recentActivity", "Recent Updates")}</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-stone-900">
+              {t("studentHome.recentUpdates", "Recent Updates")}
+            </h2>
             {activeCount > 0 && (
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-white">
                 {activeCount}
@@ -77,14 +81,14 @@ export function RequestUpdates() {
             )}
           </div>
           <p className="text-sm text-stone-500 mt-1">
-            {t("landing.heroSubtitle", "Track your maintenance, facility, and support tickets")}
+            {t("studentHome.requestsSubtitle", "Track your maintenance, facility, and support tickets")}
           </p>
         </div>
         <Link
           href="/student/requests"
           className="inline-flex items-center gap-2 rounded-full border border-stone-400 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm transition hover:bg-stone-100 active:scale-[0.98]"
         >
-          {t("common.viewAll", "View all")}
+          {t("studentHome.viewAll", "View all")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -99,8 +103,8 @@ export function RequestUpdates() {
       {/* Empty state */}
       {!loading && tickets.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 py-10 text-center">
-          <p className="text-sm font-medium text-stone-600">{t("common.systemNormal", "No requests yet")}</p>
-          <p className="mt-1 text-xs text-stone-400">{t("auth.registerSubtitle", "Create a request to get help from staff")}</p>
+          <p className="text-sm font-medium text-stone-600">{t("studentHome.noRequests", "No requests yet")}</p>
+          <p className="mt-1 text-xs text-stone-400">{t("studentHome.noRequestsHint", "Create a request to get help from staff")}</p>
         </div>
       )}
 

@@ -1,14 +1,24 @@
 "use client";
 
 import { LANDING_IMAGES } from "../ui/landing-images";
-
-const PAIN_POINTS = [
-  "Students wait for account approval, room updates, and ticket status across separate channels.",
-  "Managers track rooms, repairs, documents, complaints, and notices through scattered tools.",
-  "Admins need system-wide visibility, rules, reports, logs, and AI configuration without chasing files.",
-];
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export function IntroSection() {
+  const { t } = useLanguage();
+  const painPoints = [
+    t(
+      "landingPages.pain.point1",
+      "Students wait for account approval, room updates, and ticket status across separate channels."
+    ),
+    t(
+      "landingPages.pain.point2",
+      "Managers track rooms, repairs, documents, complaints, and notices through scattered tools."
+    ),
+    t(
+      "landingPages.pain.point3",
+      "Admins need system-wide visibility, rules, reports, logs, and AI configuration without chasing files."
+    ),
+  ];
   return (
     <section
       data-scene="pain"
@@ -20,15 +30,16 @@ export function IntroSection() {
       <div className="relative z-10 mx-auto grid min-h-[104dvh] max-w-[1500px] items-center gap-10 px-5 py-24 sm:px-8 lg:grid-cols-[0.74fr_1fr] lg:px-12">
         <div className="scene-copy max-w-lg">
           <p className="scene-eyebrow text-[11px] font-semibold uppercase tracking-[0.42em] text-stone-500">
-            Pain Point
+            {t("landingPages.pain.eyebrow", "Pain Point")}
           </p>
           <h2 className="scene-title mt-7 text-[clamp(2.5rem,4.8vw,5.8rem)] font-light leading-[0.96] tracking-tight">
-            The residence feels calm. The operation behind it does not.
+            {t("landingPages.pain.title", "The residence feels calm. The operation behind it does not.")}
           </h2>
           <p className="scene-body mt-7 text-base leading-relaxed text-stone-600 lg:text-lg">
-            Dormitory teams carry four realities at once: student life,
-            manager workflows, admin control, and automated system events. When
-            those layers live apart, every small update becomes manual work.
+            {t(
+              "landingPages.pain.description",
+              "Dormitory teams carry four realities at once: student life, manager workflows, admin control, and automated system events. When those layers live apart, every small update becomes manual work."
+            )}
           </p>
         </div>
 
@@ -40,10 +51,12 @@ export function IntroSection() {
             <img src={LANDING_IMAGES.study.src} alt={LANDING_IMAGES.study.alt} className="h-full w-full object-cover" />
           </div>
           <div className="scene-note absolute bottom-[17%] right-[6%] max-w-sm rounded-[1.4rem] border border-stone-950/10 bg-white/76 p-5 shadow-[0_22px_70px_-44px_rgba(45,34,23,0.6)] backdrop-blur-xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-stone-500">Operational friction</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-stone-500">
+              {t("landingPages.pain.cardLabel", "Operational friction")}
+            </p>
             <div className="mt-4 space-y-3">
-              {PAIN_POINTS.map((item) => (
-                <p key={item} className="pain-item border-t border-stone-950/10 pt-3 text-sm leading-relaxed text-stone-600">
+              {painPoints.map((item, idx) => (
+                <p key={idx} className="pain-item border-t border-stone-950/10 pt-3 text-sm leading-relaxed text-stone-600">
                   {item}
                 </p>
               ))}

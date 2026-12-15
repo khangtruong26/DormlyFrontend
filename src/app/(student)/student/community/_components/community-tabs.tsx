@@ -5,20 +5,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Newspaper, Calendar, Vote, Images } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 
-const tabs = [
-  { label: "Feed", href: "/student/community/feed", icon: Newspaper },
-  { label: "Events", href: "/student/community/events", icon: Calendar },
-  { label: "Polls", href: "/student/community/polls", icon: Vote },
-  { label: "Gallery", href: "/student/community/gallery", icon: Images },
+const rawTabs = [
+  { keyPath: "studentCommunity.tabs.feed", defaultLabel: "Feed", href: "/student/community/feed", icon: Newspaper },
+  { keyPath: "studentCommunity.tabs.events", defaultLabel: "Events", href: "/student/community/events", icon: Calendar },
+  { keyPath: "studentCommunity.tabs.polls", defaultLabel: "Polls", href: "/student/community/polls", icon: Vote },
+  { keyPath: "studentCommunity.tabs.gallery", defaultLabel: "Gallery", href: "/student/community/gallery", icon: Images },
 ];
 
 export function CommunityTabs() {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   return (
     <nav className="flex gap-1 rounded-full border border-white/60 bg-white/34 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-xl">
-      {tabs.map((tab) => {
+      {rawTabs.map((tab) => {
         const Icon = tab.icon;
         const active = pathname === tab.href;
 
@@ -34,7 +36,7 @@ export function CommunityTabs() {
             )}
           >
             <Icon className={cn("h-4 w-4", active ? "text-[#d6bd8a]" : "text-stone-500")} />
-            <span className="hidden sm:inline">{tab.label}</span>
+            <span className="hidden sm:inline">{t(tab.keyPath, tab.defaultLabel)}</span>
           </Link>
         );
       })}

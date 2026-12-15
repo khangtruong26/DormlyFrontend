@@ -26,33 +26,33 @@ export function AcademicInfo({ student }: AcademicInfoProps) {
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-5 w-5 text-[#9d7443]" />
-          <h3 className="text-lg font-bold text-stone-900">{t("auth.majorLabel", "Academic Information")}</h3>
+          <h3 className="text-lg font-bold text-stone-900">{t("studentProfile.academic.title", "Academic Information")}</h3>
         </div>
         <div className="flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1">
           <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />
-          <span className="text-xs font-medium text-emerald-700">{t("common.completed", "Verified by Admin")}</span>
+          <span className="text-xs font-medium text-emerald-700">{t("studentProfile.academic.verifiedByAdmin", "Verified by Admin")}</span>
         </div>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.majorLabel", "Faculty")}</p>
+          <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.academic.faculty", "Faculty")}</p>
           <p className="text-base font-medium text-stone-900">{student.faculty || "Information Technology"}</p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.majorLabel", "Major / Program")}</p>
+          <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.academic.major", "Major / Program")}</p>
           <p className="text-base font-medium text-stone-900">{student.major || "Computer Science"}</p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.startYearLabel", "Academic Year")}</p>
+          <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.academic.academicYear", "Academic Year")}</p>
           <p className="text-base font-medium text-stone-900">{getAcademicYearLabel(student.academicYear)}</p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-stone-500 mb-1">{t("common.status", "Student Status")}</p>
+          <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.academic.studentStatus", "Student Status")}</p>
           <div className="mt-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-sm font-medium text-white shadow-sm">
               <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
-              {t("common.active", "Active")}
+              {t("studentProfile.academic.active", "Active")}
             </span>
           </div>
         </div>
@@ -60,7 +60,7 @@ export function AcademicInfo({ student }: AcademicInfoProps) {
 
       <div className="mt-5 rounded-xl bg-stone-50 p-4">
         <p className="text-xs text-stone-500">
-          {t("common.operationalUpdates", "Academic information is synchronized with university systems. Contact Academic Office for updates.")}
+          {t("studentProfile.academic.syncNote", "Academic information is synchronized with university systems. Contact Academic Office for updates.")}
         </p>
       </div>
     </div>

@@ -46,16 +46,16 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone-500">
-            {t("common.profile", "My Profile")}
+            {t("studentProfile.settings.eyebrow", "My Profile")}
           </p>
           <div className="flex items-center gap-3">
             <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28241f] sm:text-5xl">
-              {t("platform.settings", "Settings")}
+              {t("studentProfile.settings.title", "Settings")}
             </h1>
             {isLoading && <Loader2 className="h-5 w-5 animate-spin text-stone-500 mt-2" />}
           </div>
           <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">
-            {t("auth.registerSubtitle", "Manage your account security, password, and contact preferences")}
+            {t("studentProfile.settings.subtitle", "Manage your account security, password, and contact preferences")}
           </p>
         </div>
         <ProfileTabs />

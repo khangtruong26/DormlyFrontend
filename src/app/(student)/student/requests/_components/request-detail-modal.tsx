@@ -33,6 +33,7 @@ import {
   validateTicketFiles,
 } from "@/lib/ticketUtils";
 import type { TicketDetail } from "../types/ticket";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface RequestDetailModalProps {
   ticket: TicketDetail | null;
@@ -101,6 +102,7 @@ export function RequestDetailModal({
   onRequestRework,
   onSubmitReopen,
 }: RequestDetailModalProps) {
+  const { t } = useLanguage();
   const [newComment, setNewComment] = useState("");
   const [commentAttachments, setCommentAttachments] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -206,7 +208,7 @@ export function RequestDetailModal({
                         "bg-stone-500 text-white"
                       }`}
                     >
-                      {categoryConfig[ticket.category]?.label ?? ticket.category}
+                      {t(`studentRequests.categories.${ticket.category}`, categoryConfig[ticket.category]?.label ?? ticket.category)}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -214,12 +216,12 @@ export function RequestDetailModal({
                         "bg-stone-500 text-white"
                       }`}
                     >
-                      {statusConfig[ticket.status]?.label ?? ticket.status}
+                      {t(`studentRequests.statuses.${ticket.status}`, statusConfig[ticket.status]?.label ?? ticket.status)}
                     </span>
                     {ticket.cycleNo && ticket.cycleNo > 1 && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
                         <RefreshCw className="h-3 w-3" />
-                        Chu kỳ xử lý #{ticket.cycleNo}
+                        {t("studentRequests.detailModal.cycleValue", "Cycle #{no}").replace("{no}", String(ticket.cycleNo))}
                       </span>
                     )}
                     <span className="font-mono text-xs text-stone-400">
@@ -237,7 +239,7 @@ export function RequestDetailModal({
                 </div>
               ) : (
                 <div className="text-sm text-stone-500">
-                  Đang tải chi tiết phiếu...
+                  {t("studentRequests.detailModal.loading", "Loading ticket details...")}
                 </div>
               )}
               <button
@@ -276,23 +278,23 @@ export function RequestDetailModal({
                             INCIDENT_STATUS_BADGE[ticket.linkedIncident.status]
                           }`}
                         >
-                          {INCIDENT_STATUS_LABEL[ticket.linkedIncident.status]}
+                          {t(`studentIncidents.statuses.${ticket.linkedIncident.status}`, INCIDENT_STATUS_LABEL[ticket.linkedIncident.status])}
                         </span>
                       </div>
                       <span className="text-xs font-semibold text-[#9d7443] underline-offset-2 hover:underline">
-                        Xem chi tiết sự cố →
+                        {t("studentRequests.detailModal.viewIncident", "View incident details →")}
                       </span>
                     </div>
                     <p className="text-sm font-semibold text-stone-900">
-                      Sự cố liên kết: {ticket.linkedIncident.title}
+                      {t("studentRequests.detailModal.linkedIncident", "Linked incident:")} {ticket.linkedIncident.title}
                     </p>
                     <p className="text-xs text-stone-600">
-                      Cập nhật kế tiếp:{" "}
+                      {t("studentRequests.detailModal.nextUpdate", "Next update:")}{" "}
                       {formatTicketDateTime(
                         ticket.linkedIncident.nextUpdateDueAt
                       )}
                       {ticket.linkedIncident.estimatedRestoreAt
-                        ? ` · Dự kiến khôi phục: ${formatTicketDateTime(
+                        ? ` · ${t("studentRequests.detailModal.estimatedRestore", "Estimated restore:")} ${formatTicketDateTime(
                             ticket.linkedIncident.estimatedRestoreAt
                           )}`
                         : ""}
@@ -322,12 +324,12 @@ export function RequestDetailModal({
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="h-4 w-4 text-stone-600" />
                           <h3 className="text-sm font-semibold text-stone-900">
-                            Phiếu hỗ trợ đã đóng
+                            {t("studentRequests.detailModal.closedTitle", "Support ticket closed")}
                           </h3>
                         </div>
                         {ticket.closeReason && (
                           <p className="text-xs text-stone-600">
-                            Lý do đóng:{" "}
+                            {t("studentRequests.detailModal.closeReason", "Close reason:")}{" "}
                             <span className="font-medium text-stone-800">
                               {formatCloseReason(ticket.closeReason)}
                             </span>
@@ -339,7 +341,7 @@ export function RequestDetailModal({
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                             <Clock className="h-3.5 w-3.5" />
-                            Đang chờ Ban quản lý xét duyệt mở lại
+                            {t("studentRequests.detailModal.pendingReopenBadge", "Awaiting management reopen approval")}
                           </span>
                           <button
                             type="button"
@@ -347,7 +349,7 @@ export function RequestDetailModal({
                             className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-200/70 px-3.5 py-2 text-xs font-semibold text-stone-400 cursor-not-allowed"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            Gửi yêu cầu mở lại phiếu
+                            {t("studentRequests.detailModal.reopenButton", "Request Ticket Reopen")}
                           </button>
                         </div>
                       ) : canRequestReopen ? (
@@ -358,7 +360,7 @@ export function RequestDetailModal({
                           className="inline-flex items-center gap-2 rounded-xl bg-[#2f2a24] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#40382f] active:scale-[0.98] disabled:opacity-50"
                         >
                           <RotateCcw className="h-4 w-4" />
-                          Gửi yêu cầu mở lại phiếu
+                          {t("studentRequests.detailModal.reopenButton", "Request Ticket Reopen")}
                         </button>
                       ) : null}
                     </div>
@@ -367,11 +369,11 @@ export function RequestDetailModal({
                       canRequestReopen &&
                       ticket.reopenEligibleUntil && (
                         <p className="text-xs text-stone-600">
-                          Bạn có thể yêu cầu mở lại phiếu này đến trước{" "}
+                          {t("studentRequests.detailModal.reopenEligiblePrefix", "You can request to reopen this ticket before")}{" "}
                           <strong className="font-semibold text-stone-800">
                             {formatTicketDateTime(ticket.reopenEligibleUntil)}
                           </strong>{" "}
-                          nếu sự cố tái phát.
+                          {t("studentRequests.detailModal.reopenEligibleSuffix", "if the issue recurs.")}
                         </p>
                       )}
                   </div>
@@ -384,7 +386,7 @@ export function RequestDetailModal({
                       <div className="flex items-center gap-2">
                         <ShieldAlert className="h-4 w-4 text-[#9d7443]" />
                         <h3 className="text-sm font-semibold text-stone-900">
-                          Thông tin yêu cầu mở lại phiếu
+                          {t("studentRequests.detailModal.reopenInfoTitle", "Reopen Request Details")}
                         </h3>
                       </div>
                       <span
@@ -393,16 +395,21 @@ export function RequestDetailModal({
                             .className
                         }`}
                       >
-                        {reopenStatusConfig[ticket.reopenRequest.status].label}
+                        {t(
+                          `studentRequests.reopenStatus.${ticket.reopenRequest.status}`,
+                          reopenStatusConfig[ticket.reopenRequest.status].label,
+                        )}
                       </span>
                     </div>
 
                     <p className="text-sm text-stone-700 leading-relaxed">
-                      <span className="font-medium text-stone-900">Lý do gửi: </span>
+                      <span className="font-medium text-stone-900">
+                        {t("studentRequests.detailModal.reopenReasonLabel", "Reason:")}{" "}
+                      </span>
                       {ticket.reopenRequest.reason}
                     </p>
                     <p className="text-xs text-stone-500">
-                      Gửi lúc:{" "}
+                      {t("studentRequests.detailModal.submittedAt", "Submitted at:")}{" "}
                       {formatTicketDateTime(ticket.reopenRequest.requestedAt)}
                     </p>
 
@@ -411,17 +418,17 @@ export function RequestDetailModal({
                         {reviewNoteText && (
                           <p className="text-sm text-stone-700">
                             <span className="font-medium text-stone-900">
-                              Phản hồi từ Ban quản lý:{" "}
+                              {t("studentRequests.detailModal.managementReply", "Management response:")}{" "}
                             </span>
                             {reviewNoteText}
                           </p>
                         )}
                         <p className="text-xs text-stone-500">
                           {ticket.reopenRequest.reviewerName
-                            ? `Người duyệt: ${ticket.reopenRequest.reviewerName} • `
+                            ? `${t("studentRequests.detailModal.reviewer", "Reviewed by:")} ${ticket.reopenRequest.reviewerName} • `
                             : ""}
                           {ticket.reopenRequest.reviewedAt
-                            ? `Thời gian: ${formatTicketDateTime(
+                            ? `${t("studentRequests.detailModal.reviewedAt", "Reviewed at:")} ${formatTicketDateTime(
                                 ticket.reopenRequest.reviewedAt
                               )}`
                             : ""}
@@ -434,7 +441,7 @@ export function RequestDetailModal({
                 {/* Description */}
                 <div>
                   <h3 className="text-sm font-semibold text-stone-900">
-                    Mô tả sự cố
+                    {t("studentRequests.detailModal.descriptionTitle", "Issue Description")}
                   </h3>
                   <p className="mt-2 text-sm text-stone-600 leading-relaxed">
                     {ticket.description}
@@ -445,7 +452,7 @@ export function RequestDetailModal({
                 {ticket.attachments.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-stone-900">
-                      Tệp đính kèm ({ticket.attachments.length})
+                      {t("studentRequests.detailModal.attachmentsTitle", "Attachments")} ({ticket.attachments.length})
                     </h3>
                     <div className="mt-2 flex flex-wrap gap-3">
                       {ticket.attachments.map((file) => {
@@ -488,7 +495,9 @@ export function RequestDetailModal({
                   <div className="flex items-start gap-2.5">
                     <Calendar className="mt-0.5 h-4 w-4 text-stone-400 shrink-0" />
                     <div>
-                      <p className="text-xs text-stone-500">Ngày tạo</p>
+                      <p className="text-xs text-stone-500">
+                        {t("studentRequests.detailModal.createdAt", "Created")}
+                      </p>
                       <p className="text-sm font-medium text-stone-900">
                         {formatTicketDateTime(ticket.createdAt)}
                       </p>
@@ -498,7 +507,9 @@ export function RequestDetailModal({
                   <div className="flex items-start gap-2.5">
                     <Clock className="mt-0.5 h-4 w-4 text-sky-500 shrink-0" />
                     <div>
-                      <p className="text-xs text-stone-500">Hạn phản hồi (SLA)</p>
+                      <p className="text-xs text-stone-500">
+                        {t("studentRequests.detailModal.slaResponse", "Response SLA")}
+                      </p>
                       <p className="text-sm font-medium text-stone-900">
                         {ticket.responseDueAt
                           ? formatTicketDateTime(ticket.responseDueAt)
@@ -510,7 +521,9 @@ export function RequestDetailModal({
                   <div className="flex items-start gap-2.5">
                     <Clock className="mt-0.5 h-4 w-4 text-amber-600 shrink-0" />
                     <div>
-                      <p className="text-xs text-stone-500">Hạn xử lý (SLA)</p>
+                      <p className="text-xs text-stone-500">
+                        {t("studentRequests.detailModal.slaResolution", "Resolution SLA")}
+                      </p>
                       <p className="text-sm font-medium text-stone-900">
                         {ticket.resolutionDueAt
                           ? formatTicketDateTime(ticket.resolutionDueAt)
@@ -524,9 +537,11 @@ export function RequestDetailModal({
                   <div className="flex items-start gap-2.5">
                     <RefreshCw className="mt-0.5 h-4 w-4 text-stone-400 shrink-0" />
                     <div>
-                      <p className="text-xs text-stone-500">Chu kỳ xử lý</p>
+                      <p className="text-xs text-stone-500">
+                        {t("studentRequests.detailModal.cycleTitle", "Handling Cycle")}
+                      </p>
                       <p className="text-sm font-medium text-stone-900">
-                        Chu kỳ #{ticket.cycleNo ?? 1}
+                        {t("studentRequests.detailModal.cycleValue", "Cycle #{no}").replace("{no}", String(ticket.cycleNo ?? 1))}
                       </p>
                     </div>
                   </div>
@@ -535,7 +550,7 @@ export function RequestDetailModal({
                 {/* Timeline */}
                 <div>
                   <h3 className="text-sm font-semibold text-stone-900 mb-4">
-                    Tiến trình xử lý
+                    {t("studentRequests.detailModal.timelineTitle", "Progress Timeline")}
                   </h3>
                   <RequestTimeline ticket={ticket} />
                 </div>
@@ -544,12 +559,12 @@ export function RequestDetailModal({
                 <div>
                   <h3 className="text-sm font-semibold text-stone-900 mb-4 flex items-center gap-2">
                     <MessageCircle className="h-4 w-4" />
-                    Bình luận ({ticket.comments.length})
+                    {t("studentRequests.detailModal.commentsTitle", "Comments")} ({ticket.comments.length})
                   </h3>
                   <div className="space-y-4 max-h-64 overflow-y-auto mb-4">
                     {ticket.comments.length === 0 && (
                       <p className="text-sm text-stone-400">
-                        Chưa có bình luận nào.
+                        {t("studentRequests.detailModal.noComments", "No comments yet.")}
                       </p>
                     )}
                     {ticket.comments.map((comment) => (
@@ -566,7 +581,7 @@ export function RequestDetailModal({
                             }`}
                           >
                             {comment.authorId === ticket.reporterId
-                              ? "Bạn"
+                              ? t("studentRequests.detailModal.you", "You")
                               : comment.authorName}
                           </span>
                           <span className="text-xs text-stone-400">
@@ -614,7 +629,7 @@ export function RequestDetailModal({
               <div className="flex-shrink-0 border-t border-stone-200 bg-white p-4 rounded-b-2xl">
                 {!canComment ? (
                   <p className="text-center text-sm text-stone-500">
-                    Phiếu đã đóng hoặc bị từ chối, không thể bình luận thêm.
+                    {t("studentRequests.detailModal.closedNoComment", "This ticket is closed or rejected and cannot receive new comments.")}
                   </p>
                 ) : (
                   <>
@@ -653,7 +668,7 @@ export function RequestDetailModal({
                         <textarea
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
-                          placeholder="Nhập nội dung bình luận..."
+                          placeholder={t("studentRequests.detailModal.commentPlaceholder", "Write a comment...")}
                           rows={2}
                           className="w-full resize-none rounded-xl border border-stone-200 p-3 text-sm focus:border-[#9d7443] focus:outline-none"
                         />
@@ -685,7 +700,7 @@ export function RequestDetailModal({
                           ) : (
                             <Send className="h-4 w-4" />
                           )}
-                          Gửi
+                          {t("studentRequests.detailModal.send", "Send")}
                         </button>
                       </div>
                     </div>

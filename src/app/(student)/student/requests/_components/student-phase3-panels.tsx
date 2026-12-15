@@ -25,6 +25,7 @@ import {
   validateTicketNote,
 } from "@/lib/ticketUtils";
 import type { TicketDetail } from "../types/ticket";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ResolvedConfirmationBannerProps {
   ticket: TicketDetail;
@@ -43,6 +44,7 @@ export function ResolvedConfirmationBanner({
   onConfirm,
   onOpenRework,
 }: ResolvedConfirmationBannerProps) {
+  const { t } = useLanguage();
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -66,8 +68,10 @@ export function ResolvedConfirmationBanner({
         <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50/90 p-4 text-amber-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <p className="text-sm leading-relaxed font-medium">
-            Nhắc nhở: Phiếu hỗ trợ của bạn đã được giải quyết hơn 48 giờ. Vui lòng
-            xác nhận trước khi hệ thống tự động đóng sau 24 giờ nữa.
+            {t(
+              "studentRequests.phase3.reminder48h",
+              "Reminder: Your support ticket was resolved over 48 hours ago. Please confirm before it auto-closes in 24 hours."
+            )}
           </p>
         </div>
       )}
@@ -79,18 +83,19 @@ export function ResolvedConfirmationBanner({
           </div>
           <div className="flex-1 space-y-2">
             <h3 className="text-base font-semibold text-stone-900">
-              Đã xử lý — chờ bạn xác nhận
+              {t("studentRequests.phase3.resolvedTitle", "Resolved — awaiting your confirmation")}
             </h3>
             <p className="text-sm leading-relaxed text-stone-600">
-              Ban quản lý đã hoàn tất công việc. Vui lòng kiểm tra thực tế và xác
-              nhận hoàn thành, hoặc yêu cầu làm lại nếu sự cố chưa được khắc phục
-              triệt để.
+              {t(
+                "studentRequests.phase3.resolvedDesc",
+                "Management has completed the work. Please inspect and confirm completion, or request rework if the issue is not fully resolved."
+              )}
             </p>
 
             {ticket.resolutionNote && (
               <div className="rounded-xl border border-emerald-100 bg-white/80 px-3.5 py-2.5 text-sm text-stone-700">
                 <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                  Ghi chú kết quả xử lý:
+                  {t("studentRequests.phase3.resolutionNoteLabel", "Resolution note:")}
                 </span>
                 <p className="mt-1 leading-relaxed">{ticket.resolutionNote}</p>
               </div>
@@ -100,11 +105,11 @@ export function ResolvedConfirmationBanner({
               <div className="inline-flex items-center gap-2 rounded-lg bg-stone-100/90 px-3 py-1.5 text-xs font-medium text-stone-700">
                 <Clock className="h-3.5 w-3.5 text-emerald-700" />
                 <span>
-                  Hệ thống sẽ tự động đóng phiếu sau:{" "}
+                  {t("studentRequests.phase3.autoClosePrefix", "Ticket will auto-close in:")}{" "}
                   <strong className="font-semibold text-stone-900">
-                    {remainingHours} giờ
+                    {remainingHours} {t("studentRequests.phase3.hours", "hours")}
                   </strong>{" "}
-                  (trước {formatTicketDateTime(ticket.confirmationDueAt)})
+                  ({t("studentRequests.phase3.before", "before")} {formatTicketDateTime(ticket.confirmationDueAt)})
                 </span>
               </div>
             )}
@@ -123,7 +128,7 @@ export function ResolvedConfirmationBanner({
                     ) : (
                       <CheckCircle2 className="h-4 w-4" />
                     )}
-                    Xác nhận hoàn thành
+                    {t("studentRequests.phase3.confirmComplete", "Confirm Completion")}
                   </button>
                 )}
 
@@ -135,7 +140,7 @@ export function ResolvedConfirmationBanner({
                     className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    Chưa hài lòng / Yêu cầu làm lại
+                    {t("studentRequests.phase3.requestRework", "Not Satisfied / Request Rework")}
                   </button>
                 )}
               </div>
@@ -165,6 +170,7 @@ function StudentReasonDialogContent({
   onClose,
   onSubmit,
 }: Omit<StudentReasonDialogProps, "mode"> & { mode: "rework" | "reopen" }) {
+  const { t } = useLanguage();
   const [reason, setReason] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -184,14 +190,14 @@ function StudentReasonDialogContent({
 
   const isRework = mode === "rework";
   const title = isRework
-    ? "Yêu cầu làm lại"
-    : "Gửi yêu cầu mở lại phiếu";
+    ? t("studentRequests.phase3.reworkTitle", "Request Rework")
+    : t("studentRequests.phase3.reopenTitle", "Request Ticket Reopen");
   const subtitle = isRework
-    ? "Phiếu sẽ được chuyển ngay về trạng thái Đang xử lý để nhân viên kỹ thuật khắc phục lại."
-    : "Yêu cầu mở lại sẽ được gửi tới Ban quản lý xét duyệt trong cửa sổ 7 ngày kể từ khi đóng phiếu.";
+    ? t("studentRequests.phase3.reworkSubtitle", "The ticket will return to In Progress so technicians can resolve it again.")
+    : t("studentRequests.phase3.reopenSubtitle", "Your reopen request will be sent to management within 7 days of ticket closure.");
   const placeholder = isRework
-    ? "Mô tả chi tiết điểm chưa được khắc phục triệt để (tối thiểu 10 ký tự)..."
-    : "Mô tả chi tiết tình trạng sự cố tái phát sau khi đóng phiếu (tối thiểu 10 ký tự)...";
+    ? t("studentRequests.phase3.reworkPlaceholder", "Describe in detail what was not fully resolved (minimum 10 characters)...")
+    : t("studentRequests.phase3.reopenPlaceholder", "Describe in detail how the issue recurred after closure (minimum 10 characters)...");
 
   const trimmedLen = reason.trim().length;
   const isLengthValid =
@@ -284,7 +290,7 @@ function StudentReasonDialogContent({
                 htmlFor="student-reason-input"
                 className="text-sm font-medium text-stone-800"
               >
-                Lý do chi tiết <span className="text-red-500">*</span>
+                {t("studentRequests.phase3.reasonLabel", "Detailed reason")} <span className="text-red-500">*</span>
               </label>
               <span
                 className={`text-xs ${
@@ -293,8 +299,8 @@ function StudentReasonDialogContent({
                     : "text-stone-400"
                 }`}
               >
-                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} ký tự (tối thiểu{" "}
-                {TICKET_NOTE_MIN_LENGTH})
+                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} {t("studentRequests.phase3.charsCount", "characters")} (
+                {t("studentRequests.phase3.minChars", "min")} {TICKET_NOTE_MIN_LENGTH})
               </span>
             </div>
             <textarea
@@ -315,16 +321,18 @@ function StudentReasonDialogContent({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-stone-800">
-                Hình ảnh / Tài liệu minh chứng (tùy chọn)
+                {t("studentRequests.phase3.evidenceLabel", "Supporting images / documents (optional)")}
               </label>
               <span className="text-xs text-stone-400">
-                Tối đa {TICKET_MAX_FILES} tệp (PNG, JPG, WEBP, PDF ≤ 10MB)
+                {t("studentRequests.phase3.maxAttachmentsHint", "Up to {max} files (PNG, JPG, WEBP, PDF ≤ 10MB)").replace("{max}", String(TICKET_MAX_FILES))}
               </span>
             </div>
 
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50/60 px-4 py-3 text-sm font-medium text-stone-600 transition hover:border-[#9d7443] hover:bg-stone-50">
               <Upload className="h-4 w-4 text-stone-500" />
-              <span>Chọn tệp đính kèm ({files.length}/{TICKET_MAX_FILES})</span>
+              <span>
+                {t("studentRequests.phase3.selectAttachments", "Choose attachments")} ({files.length}/{TICKET_MAX_FILES})
+              </span>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -389,7 +397,7 @@ function StudentReasonDialogContent({
               disabled={isSubmitting}
               className="rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:opacity-50"
             >
-              Hủy
+              {t("studentRequests.phase3.cancel", "Cancel")}
             </button>
             <button
               type="submit"
@@ -401,7 +409,9 @@ function StudentReasonDialogContent({
               }`}
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isRework ? "Gửi yêu cầu làm lại" : "Gửi yêu cầu mở lại"}
+              {isRework
+                ? t("studentRequests.phase3.submitRework", "Submit Rework Request")
+                : t("studentRequests.phase3.submitReopen", "Submit Reopen Request")}
             </button>
           </div>
         </form>

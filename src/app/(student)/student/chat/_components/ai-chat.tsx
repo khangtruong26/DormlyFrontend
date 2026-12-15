@@ -6,16 +6,18 @@ import { Bot, User } from 'lucide-react';
 import { MessageInput } from './message-input';
 import { getAiResponse } from './ai-faq';
 import type { AiMessage } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface AiChatProps {
   initialQuestion?: string;
 }
 
 export function AiChat({ initialQuestion }: AiChatProps) {
+  const { t, language } = useLanguage();
   const [messages, setMessages] = useState<AiMessage[]>([
     {
       id: 'welcome',
-      content: "Hi! I'm Dormly AI. How can I help you today?",
+      content: t("studentChat.ai.welcome", "Hi! I'm Dormly AI. How can I help you today?"),
       sender: 'ai',
       timestamp: new Date().toLocaleTimeString(),
     },
@@ -43,7 +45,7 @@ export function AiChat({ initialQuestion }: AiChatProps) {
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
 
-    const response = await getAiResponse(text);
+    const response = await getAiResponse(text, language);
     
     const aiMessage: AiMessage = {
       id: (Date.now() + 1).toString(),
@@ -63,7 +65,7 @@ export function AiChat({ initialQuestion }: AiChatProps) {
         </div>
         <div>
           <p className="font-semibold text-stone-900">Dormly AI</p>
-          <p className="text-xs text-stone-500">AI Assistant • Online</p>
+          <p className="text-xs text-stone-500">{t("studentChat.ai.status", "AI Assistant • Online")}</p>
         </div>
       </div>
 
@@ -116,7 +118,7 @@ export function AiChat({ initialQuestion }: AiChatProps) {
       </div>
 
       <div className="border-t border-stone-100 p-3">
-        <MessageInput onSend={handleSend} placeholder="Ask me anything..." />
+        <MessageInput onSend={handleSend} placeholder={t("studentChat.ai.askPlaceholder", "Ask me anything...")} />
       </div>
     </div>
   );

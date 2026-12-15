@@ -32,15 +32,15 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id) {
-      toast.error(t("common.cancel", "User details not found!"));
+      toast.error(t("studentProfile.security.userNotFound", "User details not found!"));
       return;
     }
     if (newPassword.length < 6) {
-      toast.error(t("auth.passwordMinLength", "New password must be at least 6 characters!"));
+      toast.error(t("studentProfile.security.minLength", "New password must be at least 6 characters!"));
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error(t("auth.passwordMismatch", "New password confirmation does not match!"));
+      toast.error(t("studentProfile.security.mismatch", "New password confirmation does not match!"));
       return;
     }
 
@@ -51,11 +51,11 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
         newPassword,
         confirmPassword,
       });
-      toast.success(t("common.completed", "Account password updated successfully!"));
+      toast.success(t("studentProfile.security.success", "Account password updated successfully!"));
       setIsOpen(false);
     } catch (err: any) {
       console.error("Failed to update password:", err);
-      toast.error(err?.response?.data?.message || t("common.cancel", "Failed to update password. Please check your old password!"));
+      toast.error(err?.response?.data?.message || t("studentProfile.security.failed", "Failed to update password. Please check your old password!"));
     } finally {
       setIsSubmitting(false);
     }
@@ -65,7 +65,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
     <div className="rounded-xl border-2 border-stone-300/80 bg-white p-5 shadow-sm space-y-4">
       <div className="flex items-center gap-2 border-b pb-3">
         <Shield className="h-5 w-5 text-[#9d7443]" />
-        <h3 className="text-lg font-bold text-stone-900">{t("auth.loginTitle", "Security & Credentials")}</h3>
+        <h3 className="text-lg font-bold text-stone-900">{t("studentProfile.security.title", "Security & Credentials")}</h3>
       </div>
 
       <div className="flex items-center justify-between rounded-xl border border-stone-200 p-4 transition hover:border-[#9d7443]/30 hover:bg-stone-50/50">
@@ -74,8 +74,8 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
-            <p className="font-semibold text-stone-900">{t("auth.passwordLabel", "Change Account Password")}</p>
-            <p className="mt-0.5 text-xs text-stone-500">{t("auth.passwordHelp", "Update your login password regularly to keep your account secure")}</p>
+            <p className="font-semibold text-stone-900">{t("studentProfile.security.changePasswordTitle", "Change Account Password")}</p>
+            <p className="mt-0.5 text-xs text-stone-500">{t("studentProfile.security.changePasswordDesc", "Update your login password regularly to keep your account secure")}</p>
           </div>
         </div>
         <button
@@ -83,7 +83,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
           onClick={handleOpen}
           className="rounded-xl bg-[#9d7443] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#856035] transition"
         >
-          {t("auth.passwordLabel", "Change Password")}
+          {t("studentProfile.security.changePasswordBtn", "Change Password")}
         </button>
       </div>
 
@@ -94,7 +94,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-900 flex items-center gap-2">
                 <Lock className="h-5 w-5 text-[#9d7443]" />
-                {t("auth.passwordLabel", "Change Password")}
+                {t("studentProfile.security.modalTitle", "Change Password")}
               </h3>
               <button
                 type="button"
@@ -108,7 +108,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  {t("auth.passwordLabel", "Current Password")} <span className="text-rose-500">*</span>
+                  {t("studentProfile.security.currentPassword", "Current Password")} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -117,7 +117,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
                     className="w-full rounded-xl border border-stone-300 p-2.5 pr-10 text-sm focus:border-[#9d7443] focus:outline-none"
-                    placeholder={t("auth.passwordPlaceholder", "Enter old password...")}
+                    placeholder={t("studentProfile.security.currentPasswordPlaceholder", "Enter current password...")}
                   />
                   <button
                     type="button"
@@ -131,7 +131,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
 
               <div>
                 <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  {t("auth.passwordLabel", "New Password")} <span className="text-rose-500">*</span>
+                  {t("studentProfile.security.newPassword", "New Password")} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -140,7 +140,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full rounded-xl border border-stone-300 p-2.5 pr-10 text-sm focus:border-[#9d7443] focus:outline-none"
-                    placeholder={t("auth.passwordMinLength", "Minimum 6 characters...")}
+                    placeholder={t("studentProfile.security.newPasswordPlaceholder", "Enter new password...")}
                   />
                   <button
                     type="button"
@@ -154,7 +154,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
 
               <div>
                 <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  {t("auth.confirmPasswordLabel", "Confirm New Password")} <span className="text-rose-500">*</span>
+                  {t("studentProfile.security.confirmPassword", "Confirm New Password")} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="password"
@@ -162,7 +162,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="w-full rounded-xl border border-stone-300 p-2.5 text-sm focus:border-[#9d7443] focus:outline-none"
-                  placeholder={t("auth.confirmPasswordPlaceholder", "Re-enter new password...")}
+                  placeholder={t("studentProfile.security.confirmPasswordPlaceholder", "Re-enter new password...")}
                 />
               </div>
 
@@ -181,7 +181,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
                   className="flex items-center gap-1.5 rounded-xl bg-[#9d7443] px-5 py-2 text-xs font-semibold text-white hover:bg-[#856035] transition disabled:opacity-50"
                 >
                   {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {t("common.confirm", "Confirm Change")}
+                  {t("studentProfile.security.save", "Save Changes")}
                 </button>
               </div>
             </form>

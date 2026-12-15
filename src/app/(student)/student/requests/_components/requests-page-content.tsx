@@ -75,16 +75,16 @@ export function RequestsPageContent() {
   const emptyMessages: Record<TabType, { title: string; description: string }> =
     {
       open: {
-        title: t("student.maintenanceRequests", "No Open Requests"),
-        description: t("common.systemNormal", "You currently have no open requests."),
+        title: t("studentRequests.emptyOpenTitle", "No Open Requests"),
+        description: t("studentRequests.emptyOpenDesc", "You currently have no open requests."),
       },
       in_progress: {
-        title: t("common.inProgress", "No Requests In Progress"),
-        description: t("common.systemNormal", "Your requests are not being processed at the moment."),
+        title: t("studentRequests.emptyInProgressTitle", "No Requests In Progress"),
+        description: t("studentRequests.emptyInProgressDesc", "Your requests are not being processed at the moment."),
       },
       completed: {
-        title: t("common.completed", "No Completed Requests"),
-        description: t("common.systemNormal", "Your resolved, rejected, or closed requests will appear here."),
+        title: t("studentRequests.emptyCompletedTitle", "No Completed Requests"),
+        description: t("studentRequests.emptyCompletedDesc", "Your resolved, rejected, or closed requests will appear here."),
       },
     };
 
@@ -93,13 +93,13 @@ export function RequestsPageContent() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone-500">
-            {t("student.quickServices", "Student Services")}
+            {t("studentRequests.servicesLabel", "Student Services")}
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28231f] sm:text-5xl">
-            {t("student.maintenanceRequests", "My Requests")}
+            {t("studentRequests.title", "My Requests")}
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">
-            {t("student.requestsSubtitle", "Track your maintenance, facility, and support tickets")}
+            {t("studentRequests.subtitle", "Track your maintenance, facility, and support tickets")}
           </p>
         </div>
         <button
@@ -108,7 +108,7 @@ export function RequestsPageContent() {
           className="inline-flex h-11 items-center gap-2 rounded-full bg-[#2f2a24] px-5 text-sm font-medium text-white transition hover:bg-[#40382f] active:scale-[0.98]"
         >
           <Plus className="h-4 w-4" />
-          {t("student.newRequest", "New Request")}
+          {t("studentRequests.newRequest", "New Request")}
         </button>
       </div>
 
@@ -136,7 +136,7 @@ export function RequestsPageContent() {
 
           {loading ? (
             <div className="flex justify-center rounded-2xl border border-stone-200 bg-white p-12">
-              <p className="text-sm text-stone-400">{t("common.loading", "Loading your requests...")}</p>
+              <p className="text-sm text-stone-400">{t("studentRequests.loading", "Loading your requests...")}</p>
             </div>
           ) : filteredTickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white p-12 text-center">

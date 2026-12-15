@@ -76,10 +76,10 @@ export default function AiPage() {
   };
 
   const categories = [
-    { key: 'transfer', labelKey: 'student.catTransfer', defaultLabel: 'Room Transfer' },
-    { key: 'maintenance', labelKey: 'student.catMaintenance', defaultLabel: 'Maintenance & Issues' },
-    { key: 'documents', labelKey: 'student.contractInfo', defaultLabel: 'Documents' },
-    { key: 'policy', labelKey: 'student.residenceRules', defaultLabel: 'Policies' },
+    { key: 'transfer', labelKey: 'studentChat.ai.catTransfer', defaultLabel: 'Room Transfer' },
+    { key: 'maintenance', labelKey: 'studentChat.ai.catMaintenance', defaultLabel: 'Maintenance & Issues' },
+    { key: 'documents', labelKey: 'studentChat.ai.catDocuments', defaultLabel: 'Documents' },
+    { key: 'policy', labelKey: 'studentChat.ai.catPolicy', defaultLabel: 'Policies' },
   ];
 
   return (
@@ -88,13 +88,13 @@ export default function AiPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone-500">
-            {t("student.studentPortal", "Communication")}
+            {t("studentChat.ai.eyebrow", "Communication")}
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28231f] sm:text-5xl">
-            {t("student.chatManager", "Dormly AI & FAQ")}
+            {t("studentChat.ai.title", "Dormly AI & FAQ")}
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">
-            {t("student.faqSubtitle", "Your AI assistant and residence FAQ")}
+            {t("studentChat.ai.subtitle", "Your AI assistant and residence FAQ")}
           </p>
         </div>
         <ChatTabs />
@@ -112,7 +112,7 @@ export default function AiPage() {
             <div>
               <p className="font-semibold text-stone-900">Dormly AI</p>
               <p className="text-xs text-stone-500">
-                {t("student.aiStatus", "AI Assistant • Online")}
+                {t("studentChat.ai.status", "AI Assistant • Online")}
               </p>
             </div>
           </div>
@@ -180,7 +180,7 @@ export default function AiPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={t("student.askAnything", "Ask me anything...")}
+                placeholder={t("studentChat.ai.askPlaceholder", "Ask me anything...")}
                 className="flex-1 rounded-full border border-stone-200 px-4 py-2.5 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9d7443]/30 transition"
                 disabled={isSending}
               />
@@ -204,7 +204,7 @@ export default function AiPage() {
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="h-5 w-5 text-[#9d7443]" />
             <h2 className="text-lg font-semibold text-stone-900">
-              {t("student.quickQuestions", "Quick Questions")}
+              {t("studentChat.ai.quickQuestions", "Quick Questions")}
             </h2>
           </div>
 
@@ -236,7 +236,7 @@ export default function AiPage() {
           {/* Empty state */}
           {categories.every(cat => localizedFaqs.filter(item => item.category === cat.key).length === 0) && (
             <div className="py-8 text-center text-stone-500 text-sm">
-              {t("common.systemNormal", "No FAQ available")}
+              {t("studentChat.ai.noFaq", "No FAQ available")}
             </div>
           )}
         </div>

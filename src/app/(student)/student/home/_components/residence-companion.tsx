@@ -21,15 +21,17 @@ const getWeatherIcon = (condition: string, isDay: boolean) => {
 
 export function ResidenceCompanion({ weather }: ResidenceCompanionProps) {
   const { user } = useAuth();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const hour = new Date().getHours();
   
-  let greetingKey = "Good morning";
-  if (hour < 12) greetingKey = language === 'vi' ? 'Chào buổi sáng' : 'Good morning';
-  else if (hour < 18) greetingKey = language === 'vi' ? 'Chào buổi chiều' : 'Good afternoon';
-  else greetingKey = language === 'vi' ? 'Chào buổi tối' : 'Good evening';
+  let greetingText = t("studentHome.greetingMorning", "Good morning");
+  if (hour < 12) greetingText = t("studentHome.greetingMorning", "Good morning");
+  else if (hour < 18) greetingText = t("studentHome.greetingAfternoon", "Good afternoon");
+  else greetingText = t("studentHome.greetingEvening", "Good evening");
 
-  const userName = user?.fullname ? user.fullname.trim().split(' ').pop() || user.fullname : "Resident";
+  const userName = user?.fullname
+    ? user.fullname.trim().split(' ').pop() || user.fullname
+    : t("studentHome.residentFallback", "Resident");
   const isDay = hour >= 6 && hour < 18;
 
   return (
@@ -40,11 +42,11 @@ export function ResidenceCompanion({ weather }: ResidenceCompanionProps) {
     >
       <div className="inline-flex items-center gap-2 rounded-full border border-white/65 bg-white/36 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-xl">
         <Sparkles className="h-3.5 w-3.5 text-[#9d7443]" />
-        {t("student.studentPortal", "Residence Companion")}
+        {t("studentHome.companionBadge", "Residence Companion")}
       </div>
 
       <h1 className="mt-6 max-w-4xl text-4xl font-semibold leading-[1.03] tracking-tight text-[#28231f] sm:text-5xl lg:text-6xl">
-        {greetingKey}, {userName}.
+        {greetingText}, {userName}.
       </h1>
 
       {/* Weather Info */}
@@ -63,15 +65,15 @@ export function ResidenceCompanion({ weather }: ResidenceCompanionProps) {
           <div className="h-8 w-px bg-stone-300/50" />
           <div className="flex gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wide text-stone-500">{t("platform.occupancyRate", "Humidity")}</p>
+              <p className="text-xs uppercase tracking-wide text-stone-500">{t("studentHome.humidity", "Humidity")}</p>
               <p className="text-base font-semibold text-stone-700">{weather.humidity}%</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-stone-500">{t("platform.occupancyRate", "Rain")}</p>
+              <p className="text-xs uppercase tracking-wide text-stone-500">{t("studentHome.rain", "Rain")}</p>
               <p className="text-base font-semibold text-stone-700">{weather.rainChance}%</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-stone-500">{t("student.buildingName", "City")}</p>
+              <p className="text-xs uppercase tracking-wide text-stone-500">{t("studentHome.city", "City")}</p>
               <p className="text-base font-semibold text-stone-700">{weather.city}</p>
             </div>
           </div>

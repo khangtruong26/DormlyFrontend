@@ -47,19 +47,19 @@ interface NavItem {
 }
 
 const rawItems: NavItem[] = [
-  { keyPath: "platform.dashboard", defaultLabel: "Home", href: "/student/home", icon: Home },
-  { keyPath: "student.myRoom", defaultLabel: "My Room", href: "/student/residence/room", icon: Sparkles },
-  { keyPath: "student.maintenanceRequests", defaultLabel: "Requests", href: "/student/requests", icon: Bell },
+  { keyPath: "studentNav.home", defaultLabel: "Home", href: "/student/home", icon: Home },
+  { keyPath: "studentNav.myRoom", defaultLabel: "My Room", href: "/student/residence/room", icon: Sparkles },
+  { keyPath: "studentNav.requests", defaultLabel: "Requests", href: "/student/requests", icon: Bell },
 ];
 
 export function StudentShellNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [studentInfo, setStudentInfo] = useState({
-    name: "Student Resident",
+    name: "",
     email: "student@dormly.edu",
     initials: "ST",
   });
@@ -200,7 +200,7 @@ export function StudentShellNav() {
               {t('platform.brand', 'Dormly')}
             </span>
             <span className="text-[0.6rem] uppercase tracking-[0.2em] text-stone-500 leading-tight">
-              {t('student.studentPortal', 'Student Residence')}
+              {t('studentNav.portalSubtitle', 'Student Residence')}
             </span>
           </div>
         </Link>
@@ -253,16 +253,16 @@ export function StudentShellNav() {
               <div className="space-y-3">
                 <div className="border-b border-stone-200/80 pb-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">
-                    {t('student.emergencyContact', 'Emergency & Support')}
+                    {t('studentNav.supportTitle', 'Emergency & Support')}
                   </p>
                   <p className="text-sm font-semibold text-stone-800">
-                    {t('student.quickServices', 'Dormitory Hotlines')}
+                    {t('studentNav.supportSubtitle', 'Dormitory Hotlines')}
                   </p>
                 </div>
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between rounded-xl bg-white/40 p-2.5">
                     <span className="font-medium text-stone-600">
-                      Security Desk
+                      {t('studentNav.securityDesk', 'Security Desk')}
                     </span>
                     <a
                       href="tel:0901234567"
@@ -273,7 +273,7 @@ export function StudentShellNav() {
                   </div>
                   <div className="flex items-center justify-between rounded-xl bg-white/40 p-2.5">
                     <span className="font-medium text-stone-600">
-                      Medical Support
+                      {t('studentNav.medicalSupport', 'Medical Support')}
                     </span>
                     <a
                       href="tel:0901234568"
@@ -284,7 +284,7 @@ export function StudentShellNav() {
                   </div>
                   <div className="flex items-center justify-between rounded-xl bg-white/40 p-2.5">
                     <span className="font-medium text-stone-600">
-                      Admin Email
+                      {t('studentNav.adminEmail', 'Admin Email')}
                     </span>
                     <a
                       href="mailto:support@dormly.edu"
@@ -322,7 +322,7 @@ export function StudentShellNav() {
                 <div className="flex items-center justify-between border-b border-stone-200/80 pb-2">
                   <div className="flex items-center gap-1.5 font-bold text-sm text-stone-800">
                     <Bell className="h-4 w-4 text-[#c3a26c]" />
-                    <span>{t('common.notifications', 'Student Notifications')}</span>
+                    <span>{t('studentNav.notificationsTitle', 'Student Notifications')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -335,13 +335,13 @@ export function StudentShellNav() {
                           : "bg-white/70 text-stone-600 hover:bg-white"
                       )}
                     >
-                      Chưa đọc ({unreadCount})
+                      {t('studentNav.unreadFilter', 'Unread')} ({unreadCount})
                     </button>
                   </div>
                 </div>
 
                 {loadingNotifs ? (
-                  <div className="py-6 text-center text-xs text-stone-500">{t('common.loading', 'Loading notifications...')}</div>
+                  <div className="py-6 text-center text-xs text-stone-500">{t('studentNav.loadingNotifications', 'Loading notifications...')}</div>
                 ) : notifications.length > 0 ? (
                   <div className="space-y-2">
                     {notifications.map((n) => {
@@ -380,11 +380,11 @@ export function StudentShellNav() {
                                 </span>
                               )}
                               <span className="font-semibold text-xs text-stone-900 truncate">
-                                {n.title || t('common.notifications', 'Dormitory Notice')}
+                                {n.title || t('studentNav.dormitoryNotice', 'Dormitory Notice')}
                               </span>
                             </div>
                             <span className="shrink-0 text-[10px] text-stone-400">
-                              {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
+                              {n.createdAt ? new Date(n.createdAt).toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US') : ''}
                             </span>
                           </div>
                           {n.message && (
@@ -392,7 +392,9 @@ export function StudentShellNav() {
                           )}
                           {isIncident && (
                             <p className="text-[10px] font-medium text-[#9d7443]">
-                              {n.readAt ? "Đã đọc · Xem chi tiết sự cố →" : "Chưa đọc · Nhấn để xem & đánh dấu đã đọc →"}
+                              {n.readAt
+                                ? t('studentNav.incidentReadHint', 'Read · View incident details →')
+                                : t('studentNav.incidentUnreadHint', 'Unread · Click to view & mark as read →')}
                             </p>
                           )}
                         </div>
@@ -400,7 +402,7 @@ export function StudentShellNav() {
                     })}
                   </div>
                 ) : (
-                  <div className="py-6 text-center text-xs text-stone-500">{t('common.systemNormal', 'No notifications.')}</div>
+                  <div className="py-6 text-center text-xs text-stone-500">{t('studentNav.noNotifications', 'No notifications.')}</div>
                 )}
               </div>
             </PopoverContent>
@@ -414,13 +416,13 @@ export function StudentShellNav() {
                 className="h-9 gap-2 rounded-full border border-white/60 bg-white/32 px-2 pr-3 text-stone-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:bg-white/55"
               >
                 <Avatar className="h-7 w-7">
-                  <AvatarImage src={`https://ui-avatars.com/api/?name=${encodeURIComponent(studentInfo.name)}&background=2f2a24&color=d6bd8a&size=64`} alt={studentInfo.name} />
+                  <AvatarImage src={`https://ui-avatars.com/api/?name=${encodeURIComponent(studentInfo.name || t('studentNav.residentFallback', 'Student Resident'))}&background=2f2a24&color=d6bd8a&size=64`} alt={studentInfo.name || t('studentNav.residentFallback', 'Student Resident')} />
                   <AvatarFallback className="bg-[#2f2a24] text-xs font-semibold text-[#d6bd8a]">
                     {studentInfo.initials}
                   </AvatarFallback>
                 </Avatar>
                 <span className="text-xs font-semibold text-stone-800 hidden sm:inline">
-                  {studentInfo.name.split(" ")[0]}
+                  {(studentInfo.name || t('studentNav.residentFallback', 'Student Resident')).split(" ")[0]}
                 </span>
               </Button>
             </DropdownMenuTrigger>
@@ -436,7 +438,7 @@ export function StudentShellNav() {
                 </Avatar>
                 <div className="truncate">
                   <p className="text-sm font-semibold text-stone-800 truncate">
-                    {studentInfo.name}
+                    {studentInfo.name || t('studentNav.residentFallback', 'Student Resident')}
                   </p>
                   <p className="text-xs text-stone-500 truncate">{studentInfo.email}</p>
                 </div>
@@ -447,14 +449,14 @@ export function StudentShellNav() {
                 onClick={handleProfile}
               >
                 <User className="h-4 w-4" />
-                <span>{t('common.profile', 'My Account')}</span>
+                <span>{t('studentNav.myAccount', 'My Account')}</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer gap-2"
                 onClick={handleSettings}
               >
                 <Settings className="h-4 w-4" />
-                <span>{t('platform.settings', 'Settings')}</span>
+                <span>{t('studentNav.settings', 'Settings')}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -462,7 +464,7 @@ export function StudentShellNav() {
                 onClick={() => logout()}
               >
                 <LogOut className="h-4 w-4" />
-                <span>{t('common.logout', 'Logout')}</span>
+                <span>{t('studentNav.logout', 'Logout')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

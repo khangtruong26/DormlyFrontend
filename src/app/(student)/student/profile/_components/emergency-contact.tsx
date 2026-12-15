@@ -23,13 +23,13 @@ export function EmergencyContact({ contact, onUpdate }: EmergencyContactProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const relationshipOptions = [
-    { value: "Parent", label: t("auth.friendInfoTitle", "Parent") },
-    { value: "Mother", label: t("auth.friendInfoTitle", "Mother") },
-    { value: "Father", label: t("auth.friendInfoTitle", "Father") },
-    { value: "Guardian", label: t("auth.friendInfoTitle", "Guardian") },
-    { value: "Sibling", label: t("auth.friendInfoTitle", "Sibling") },
-    { value: "Relative", label: t("auth.friendInfoTitle", "Relative") },
-    { value: "Other", label: t("common.all", "Other") },
+    { value: "Parent", label: t("studentProfile.emergency.parent", "Parent") },
+    { value: "Mother", label: t("studentProfile.emergency.mother", "Mother") },
+    { value: "Father", label: t("studentProfile.emergency.father", "Father") },
+    { value: "Guardian", label: t("studentProfile.emergency.guardian", "Guardian") },
+    { value: "Sibling", label: t("studentProfile.emergency.sibling", "Sibling") },
+    { value: "Relative", label: t("studentProfile.emergency.relative", "Relative") },
+    { value: "Other", label: t("studentProfile.emergency.other", "Other") },
   ];
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export function EmergencyContact({ contact, onUpdate }: EmergencyContactProps) {
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <Phone className="h-5 w-5 text-[#9d7443]" />
-          <h3 className="text-lg font-bold text-stone-900">{t("student.emergencyContact", "Emergency Contact")}</h3>
+          <h3 className="text-lg font-bold text-stone-900">{t("studentProfile.emergency.title", "Emergency Contact")}</h3>
         </div>
         {!isEditing ? (
           <button
@@ -99,15 +99,15 @@ export function EmergencyContact({ contact, onUpdate }: EmergencyContactProps) {
         // View Mode
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.fullNameLabel", "Full Name")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.emergency.fullName", "Full Name")}</p>
             <p className="text-base font-medium text-stone-900">{contact.name || "---"}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.phoneLabel", "Phone Number")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.emergency.phoneNumber", "Phone Number")}</p>
             <p className="text-base text-stone-800">{contact.phoneNumber || "---"}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-500 mb-1">{t("auth.friendInfoTitle", "Relationship")}</p>
+            <p className="text-sm font-semibold text-stone-500 mb-1">{t("studentProfile.emergency.relationship", "Relationship")}</p>
             <p className="text-base text-stone-800">{contact.relationship || "---"}</p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export function EmergencyContact({ contact, onUpdate }: EmergencyContactProps) {
         // Edit Mode
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.fullNameLabel", "Full Name")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.emergency.fullName", "Full Name")}</label>
             <input
               type="text"
               value={formData.name}
@@ -125,7 +125,7 @@ export function EmergencyContact({ contact, onUpdate }: EmergencyContactProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.phoneLabel", "Phone Number")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.emergency.phoneNumber", "Phone Number")}</label>
             <input
               type="tel"
               value={formData.phoneNumber}
@@ -135,7 +135,7 @@ export function EmergencyContact({ contact, onUpdate }: EmergencyContactProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("auth.friendInfoTitle", "Relationship")}</label>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">{t("studentProfile.emergency.relationship", "Relationship")}</label>
             <div className="relative" ref={dropdownRef}>
               <button
                 type="button"

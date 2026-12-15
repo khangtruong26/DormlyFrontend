@@ -11,8 +11,10 @@ import {
   INCIDENT_TYPE_LABEL,
 } from "@/lib/incidentUtils";
 import { StudentIncidentDetailModal } from "./StudentIncidentDetailModal";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export function StudentIncidentsBanner() {
+  const { t } = useLanguage();
   const { stateFilter, setStateFilter, incidents, loading } =
     useStudentIncidents("ACTIVE");
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(
@@ -26,7 +28,7 @@ export function StudentIncidentsBanner() {
         <div className="flex items-center justify-between rounded-2xl border border-white/60 bg-white/45 px-4 py-2.5 text-xs text-stone-600 backdrop-blur-md">
           <span className="inline-flex items-center gap-2">
             <Zap className="h-3.5 w-3.5 text-emerald-600" />
-            Hiện không có sự cố hạ tầng nào đang ảnh hưởng khu vực của bạn.
+            {t("studentIncidents.noActive", "No infrastructure incidents are currently affecting your area.")}
           </span>
           <button
             type="button"
@@ -34,7 +36,7 @@ export function StudentIncidentsBanner() {
             className="inline-flex items-center gap-1 font-medium text-stone-700 hover:text-stone-900 underline-offset-2 hover:underline"
           >
             <History className="h-3.5 w-3.5" />
-            Xem sự cố đã kết thúc
+            {t("studentIncidents.viewEnded", "View ended incidents")}
           </button>
         </div>
         <StudentIncidentDetailModal
@@ -53,8 +55,8 @@ export function StudentIncidentsBanner() {
             <AlertTriangle className="h-4 w-4 text-amber-600" />
             <span className="text-sm font-semibold text-stone-900">
               {stateFilter === "ACTIVE"
-                ? `Sự cố hạ tầng đang diễn ra (${incidents.length})`
-                : `Sự cố đã kết thúc (${incidents.length})`}
+                ? `${t("studentIncidents.activeTitle", "Active infrastructure incidents")} (${incidents.length})`
+                : `${t("studentIncidents.endedTitle", "Ended incidents")} (${incidents.length})`}
             </span>
           </div>
 
@@ -69,7 +71,7 @@ export function StudentIncidentsBanner() {
                   : "text-stone-600 hover:text-stone-900"
               )}
             >
-              Đang diễn ra
+              {t("studentIncidents.tabActive", "Active")}
             </button>
             <button
               type="button"
@@ -81,16 +83,18 @@ export function StudentIncidentsBanner() {
                   : "text-stone-600 hover:text-stone-900"
               )}
             >
-              Đã kết thúc
+              {t("studentIncidents.tabEnded", "Ended")}
             </button>
           </div>
         </div>
 
         {loading ? (
-          <div className="text-xs text-stone-500">Đang kiểm tra sự cố...</div>
+          <div className="text-xs text-stone-500">
+            {t("studentIncidents.loading", "Checking incidents...")}
+          </div>
         ) : incidents.length === 0 ? (
           <div className="text-xs text-stone-500">
-            Không có sự cố nào trong mục này.
+            {t("studentIncidents.empty", "No incidents in this category.")}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -107,7 +111,7 @@ export function StudentIncidentsBanner() {
                       {inc.code}
                     </span>
                     <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-700">
-                      {INCIDENT_TYPE_LABEL[inc.type]}
+                      {t(`studentIncidents.types.${inc.type}`, INCIDENT_TYPE_LABEL[inc.type])}
                     </span>
                     <span
                       className={cn(
@@ -115,7 +119,7 @@ export function StudentIncidentsBanner() {
                         INCIDENT_STATUS_BADGE[inc.status]
                       )}
                     >
-                      {INCIDENT_STATUS_LABEL[inc.status]}
+                      {t(`studentIncidents.statuses.${inc.status}`, INCIDENT_STATUS_LABEL[inc.status])}
                     </span>
                     <span
                       className={cn(
@@ -126,8 +130,8 @@ export function StudentIncidentsBanner() {
                       )}
                     >
                       {inc.affectsMyRoom
-                        ? "Phòng của bạn"
-                        : "Ticket / Thông báo trước"}
+                        ? t("studentIncidents.affectsMyRoom", "Your room")
+                        : t("studentIncidents.linkedTicketNotice", "Linked ticket / earlier notice")}
                     </span>
                   </div>
                   <p className="truncate text-xs font-semibold text-stone-900">
@@ -135,7 +139,7 @@ export function StudentIncidentsBanner() {
                   </p>
                   <p className="flex items-center gap-1 text-[11px] text-stone-500">
                     <Clock className="h-3 w-3" />
-                    Cập nhật kế tiếp: {formatTicketDateTime(inc.nextUpdateDueAt)}
+                    {t("studentIncidents.nextUpdate", "Next update")}: {formatTicketDateTime(inc.nextUpdateDueAt)}
                   </p>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-stone-400" />

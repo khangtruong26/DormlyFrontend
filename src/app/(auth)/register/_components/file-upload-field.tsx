@@ -6,6 +6,7 @@ import { Upload, FileText, CheckCircle, XCircle } from "lucide-react";
 import { MAX_FILE_SIZE, ACCEPTED_FILE_TYPES } from "./constants";
 import { formatFileSize } from "./utils";
 import { FileWithPreview } from "../types/register";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface FileUploadFieldProps {
   label: string;
@@ -22,6 +23,7 @@ export function FileUploadField({
   onFileSelect, 
   error 
 }: FileUploadFieldProps) {
+  const { t } = useLanguage();
   const [file, setFile] = useState<FileWithPreview | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -41,7 +43,7 @@ export function FileUploadField({
         name: selectedFile.name,
         size: formatFileSize(selectedFile.size),
         status: "error",
-        error: "Only JPG, PNG, or PDF files are allowed",
+        error: t("authPages.register.fileUpload.invalidType", "Only JPG, PNG, or PDF files are allowed"),
       });
       onFileSelect(null);
       return;
@@ -55,7 +57,7 @@ export function FileUploadField({
         name: selectedFile.name,
         size: formatFileSize(selectedFile.size),
         status: "error",
-        error: "File size must be less than 5MB",
+        error: t("authPages.register.fileUpload.maxSize", "File size must be less than 5MB"),
       });
       onFileSelect(null);
       return;
@@ -128,8 +130,12 @@ export function FileUploadField({
           }`}
         >
           <Upload className="mx-auto h-8 w-8 text-stone-400" />
-          <p className="mt-2 text-sm text-stone-600">Click or drag & drop to upload</p>
-          <p className="mt-1 text-xs text-stone-400">JPG, PNG, or PDF (max 5MB)</p>
+          <p className="mt-2 text-sm text-stone-600">
+            {t("authPages.register.fileUpload.clickOrDrag", "Click or drag & drop to upload")}
+          </p>
+          <p className="mt-1 text-xs text-stone-400">
+            {t("authPages.register.fileUpload.allowedFormats", "JPG, PNG, or PDF (max 5MB)")}
+          </p>
           <input
             ref={fileInputRef}
             type="file"

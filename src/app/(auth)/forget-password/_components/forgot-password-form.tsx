@@ -1,13 +1,14 @@
 // app/(auth)/forget-password/components/forgot-password-form.tsx
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
 import { requestCodeService } from "@/services/requestCodeService";
+import { useLanguage } from "@/i18n/LanguageContext";
 import {
   Mail,
   Lock,
@@ -20,56 +21,59 @@ import {
   Eye,
 } from "lucide-react";
 
-// Step 1
-const emailSchema = z.object({
-  email: z.string().email("Please enter a valid email address."),
-});
-
-type EmailFormValues = z.infer<typeof emailSchema>;
-
-// Step 2
-const otpSchema = z.object({
-  otp: z.string().length(6, "OTP must be 6 digits."),
-});
-
-type OtpFormValues = z.infer<typeof otpSchema>;
-
-// Step 3
-const resetPasswordSchema = z
-  .object({
-    newPassword: z
-      .string()
-      .min(6, "Password must be at least 6 characters."),
-    confirmPassword: z
-      .string()
-      .min(6, "Please confirm your password."),
-  })
-  .refine(
-    (data) => data.newPassword === data.confirmPassword,
-    {
-      message: "Passwords don't match.",
-      path: ["confirmPassword"],
-    }
-  );
-
-type ResetPasswordFormValues = z.infer<
-  typeof resetPasswordSchema
->;
-
 type Step = "email" | "otp" | "reset";
 
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown, fallback: string) {
   const axiosMessage = (
     error as { response?: { data?: { message?: string } } }
   )?.response?.data?.message;
   if (axiosMessage) return axiosMessage;
   if (error instanceof Error && error.message) return error.message;
 
-  return "Something went wrong. Please try again.";
+  return fallback;
 }
 
 export function ForgotPasswordForm() {
+  const { t } = useLanguage();
   const [step, setStep] = useState<Step>("email");
+
+  const emailSchema = useMemo(
+    () =>
+      z.object({
+        email: z.string().email(t("authPages.forgot.invalidEmail", "Please enter a valid email address.")),
+      }),
+    [t]
+  );
+
+  const otpSchema = useMemo(
+    () =>
+      z.object({
+        otp: z.string().length(6, t("authPages.forgot.otpLength", "OTP must be 6 digits.")),
+      }),
+    [t]
+  );
+
+  const resetPasswordSchema = useMemo(
+    () =>
+      z
+        .object({
+          newPassword: z
+            .string()
+            .min(6, t("authPages.forgot.passwordMin", "Password must be at least 6 characters.")),
+          confirmPassword: z
+            .string()
+            .min(6, t("authPages.forgot.confirmPasswordMin", "Please confirm your password.")),
+        })
+        .refine((data) => data.newPassword === data.confirmPassword, {
+          message: t("authPages.forgot.passwordsMismatch", "Passwords don't match."),
+          path: ["confirmPassword"],
+        }),
+    [t]
+  );
+
+  type EmailFormValues = z.infer<typeof emailSchema>;
+  type OtpFormValues = z.infer<typeof otpSchema>;
+  type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 
   const [email, setEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
@@ -149,7 +153,7 @@ export function ForgotPasswordForm() {
 
       setEmail(values.email);
 
-      const successMsg = `Verification code sent to ${values.email}`;
+      const successMsg = `${t("authPages.forgot.otpSentPrefix", "Verification code sent to")} ${values.email}`;
       setBannerSuccess(successMsg);
       toast.success(successMsg);
 
@@ -157,7 +161,7 @@ export function ForgotPasswordForm() {
 
       startCountdown(60);
     } catch (error: unknown) {
-      const msg = getErrorMessage(error);
+      const msg = getErrorMessage(error, t("authPages.forgot.genericError", "Something went wrong. Please try again."));
       setBannerError(msg);
       toast.error(msg);
     } finally {
@@ -172,7 +176,7 @@ export function ForgotPasswordForm() {
     setBannerError(null);
     setBannerSuccess(null);
     setOtpCode(values.otp.trim());
-    setBannerSuccess("Code captured. Enter your new password to complete reset.");
+    setBannerSuccess(t("authPages.forgot.codeCaptured", "Code captured. Enter your new password to complete reset."));
     setStep("reset");
   };
 
@@ -192,7 +196,7 @@ export function ForgotPasswordForm() {
         confirmPassword: values.confirmPassword,
       });
 
-      const successMsg = "Password reset successful. Redirecting...";
+      const successMsg = t("authPages.forgot.resetSuccess", "Password reset successful. Redirecting...");
       setBannerSuccess(successMsg);
       toast.success(successMsg);
 
@@ -200,7 +204,7 @@ export function ForgotPasswordForm() {
         window.location.href = "/login";
       }, 1800);
     } catch (error: unknown) {
-      const msg = getErrorMessage(error);
+      const msg = getErrorMessage(error, t("authPages.forgot.genericError", "Something went wrong. Please try again."));
       setBannerError(msg);
       toast.error(msg);
     } finally {
@@ -217,13 +221,13 @@ export function ForgotPasswordForm() {
     try {
       await requestCodeService.sendForgotPasswordCode(email);
 
-      const successMsg = `New verification code sent to ${email}`;
+      const successMsg = `${t("authPages.forgot.newOtpSentPrefix", "New verification code sent to")} ${email}`;
       setBannerSuccess(successMsg);
       toast.success(successMsg);
 
       startCountdown(60);
     } catch (error: unknown) {
-      const msg = getErrorMessage(error);
+      const msg = getErrorMessage(error, t("authPages.forgot.genericError", "Something went wrong. Please try again."));
       setBannerError(msg);
       toast.error(msg);
     }
@@ -288,7 +292,7 @@ export function ForgotPasswordForm() {
         >
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-stone-900">
-              Email address
+              {t("authPages.forgot.emailLabel", "Email address")}
             </label>
 
             <div className="relative">
@@ -300,7 +304,7 @@ export function ForgotPasswordForm() {
               <input
                 {...registerEmail("email")}
                 type="email"
-                placeholder="student@dormly.edu"
+                placeholder={t("authPages.forgot.emailPlaceholder", "student@dormly.edu")}
                 className={inputClass(
                   Boolean(emailErrors.email)
                 )}
@@ -325,11 +329,11 @@ export function ForgotPasswordForm() {
                   className="size-4 animate-spin"
                   strokeWidth={1.5}
                 />
-                Sending code
+                {t("authPages.forgot.sendingCode", "Sending code")}
               </>
             ) : (
               <>
-                Send verification code
+                {t("authPages.forgot.sendCode", "Send verification code")}
                 <ArrowRight
                   className="size-4 transition-transform group-hover:translate-x-1"
                   strokeWidth={1.5}
@@ -348,7 +352,7 @@ export function ForgotPasswordForm() {
         >
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-stone-900">
-              Verification code
+              {t("authPages.forgot.verificationCode", "Verification code")}
             </label>
 
             <input
@@ -370,7 +374,7 @@ export function ForgotPasswordForm() {
             )}
 
             <p className="text-xs text-stone-500">
-              We sent a code to{" "}
+              {t("authPages.forgot.codeSentTo", "We sent a code to")}{" "}
               <span className="font-semibold text-stone-700">
                 {email}
               </span>
@@ -387,7 +391,7 @@ export function ForgotPasswordForm() {
                 className="size-4"
                 strokeWidth={1.5}
               />
-              Back
+              {t("authPages.forgot.back", "Back")}
             </button>
 
             <button
@@ -401,11 +405,11 @@ export function ForgotPasswordForm() {
                     className="size-4 animate-spin"
                     strokeWidth={1.5}
                   />
-                  Verifying
+                  {t("authPages.forgot.verifying", "Verifying")}
                 </>
               ) : (
                 <>
-                  Verify code
+                  {t("authPages.forgot.verifyCode", "Verify code")}
                   <ArrowRight
                     className="size-4 transition-transform group-hover:translate-x-1"
                     strokeWidth={1.5}
@@ -423,8 +427,8 @@ export function ForgotPasswordForm() {
               className="text-sm font-medium text-blue-600 transition hover:text-blue-700 disabled:text-stone-400"
             >
               {countdown > 0
-                ? `Resend code in ${countdown}s`
-                : "Resend code"}
+                ? `${t("authPages.forgot.resendIn", "Resend code in")} ${countdown}s`
+                : t("authPages.forgot.resendCode", "Resend code")}
             </button>
           </div>
         </form>
@@ -439,7 +443,7 @@ export function ForgotPasswordForm() {
           {/* New Password */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-stone-900">
-              New password
+              {t("authPages.forgot.newPassword", "New password")}
             </label>
 
             <div className="relative">
@@ -453,7 +457,7 @@ export function ForgotPasswordForm() {
                 type={
                   showNewPassword ? "text" : "password"
                 }
-                placeholder="Enter new password"
+                placeholder={t("authPages.forgot.newPasswordPlaceholder", "Enter new password")}
                 className={`${inputClass(
                   Boolean(resetErrors.newPassword)
                 )} pr-11`}
@@ -490,7 +494,7 @@ export function ForgotPasswordForm() {
           {/* Confirm */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-stone-900">
-              Confirm password
+              {t("authPages.forgot.confirmPassword", "Confirm password")}
             </label>
 
             <div className="relative">
@@ -506,7 +510,7 @@ export function ForgotPasswordForm() {
                     ? "text"
                     : "password"
                 }
-                placeholder="Confirm password"
+                placeholder={t("authPages.forgot.confirmPasswordPlaceholder", "Confirm password")}
                 className={`${inputClass(
                   Boolean(resetErrors.confirmPassword)
                 )} pr-11`}
@@ -555,7 +559,7 @@ export function ForgotPasswordForm() {
                 className="size-4"
                 strokeWidth={1.5}
               />
-              Back
+              {t("authPages.forgot.back", "Back")}
             </button>
 
             <button
@@ -569,11 +573,11 @@ export function ForgotPasswordForm() {
                     className="size-4 animate-spin"
                     strokeWidth={1.5}
                   />
-                  Resetting
+                  {t("authPages.forgot.resetting", "Resetting")}
                 </>
               ) : (
                 <>
-                  Reset password
+                  {t("authPages.forgot.resetPassword", "Reset password")}
                   <ArrowRight
                     className="size-4 transition-transform group-hover:translate-x-1"
                     strokeWidth={1.5}

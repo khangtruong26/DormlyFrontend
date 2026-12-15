@@ -37,10 +37,10 @@ export function MyResidence({
   roommates, 
   isAssigned 
 }: MyResidenceProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
-  const roomPrefix = language === 'vi' ? 'Phòng' : 'Room';
-  const floorPrefix = language === 'vi' ? 'Tầng' : 'Floor';
+  const roomPrefix = t("studentHome.roomPrefix", "Room");
+  const floorPrefix = t("studentHome.floorPrefix", "Floor");
 
   return (
     <motion.div
@@ -53,10 +53,10 @@ export function MyResidence({
         <div className="flex items-start justify-between">
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.22em] text-stone-400">
-              {t("student.myRoom", "My Residence")}
+              {t("studentHome.myResidence", "My Residence")}
             </p>
             <h2 className="mt-2 text-4xl font-semibold tracking-tight">
-              {isAssigned ? `${roomPrefix} ${roomNumber}` : t("common.pending", "Unassigned Room")}
+              {isAssigned ? `${roomPrefix} ${roomNumber}` : t("studentHome.unassignedTitle", "Unassigned Room")}
             </h2>
             {isAssigned ? (
               <div className="mt-2 flex gap-2">
@@ -70,7 +70,12 @@ export function MyResidence({
             ) : (
               <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-200">
                 <Info className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
-                <span>{t("auth.registerSubtitle", "Your room assignment application is currently being processed. Room details will appear once approved by administration.")}</span>
+                <span>
+                  {t(
+                    "studentHome.unassignedNotice",
+                    "Your room assignment application is currently being processed. Room details will appear once approved by administration."
+                  )}
+                </span>
               </div>
             )}
           </div>
@@ -79,7 +84,7 @@ export function MyResidence({
               ? "border-[#d6bd8a]/30 bg-[#d6bd8a]/10 text-[#d6bd8a]" 
               : "border-stone-500/30 bg-stone-500/10 text-stone-400"
           }`}>
-            {isAssigned ? t("common.active", "Active") : t("common.pending", "Pending")}
+            {isAssigned ? t("studentHome.active", "Active") : t("studentHome.pending", "Pending")}
           </div>
         </div>
 
@@ -89,11 +94,13 @@ export function MyResidence({
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-[#d6bd8a]" />
               <p className="text-sm font-medium uppercase tracking-[0.22em] text-stone-400">
-                {t("student.roommates", "Roommates")} • {roommates.length} {t("student.contractInfo", "members")}
+                {t("studentHome.roommates", "Roommates")} • {roommates.length} {t("studentHome.members", "members")}
               </p>
             </div>
             {roommates.length === 0 ? (
-              <p className="text-xs text-stone-400 mt-2">{t("common.systemNormal", "No roommates assigned to this room yet.")}</p>
+              <p className="text-xs text-stone-400 mt-2">
+                {t("studentHome.noRoommates", "No roommates assigned to this room yet.")}
+              </p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-4">
                 {roommates.map((roommate, idx) => (

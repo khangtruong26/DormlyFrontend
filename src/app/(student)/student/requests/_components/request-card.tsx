@@ -4,6 +4,7 @@ import { Calendar, Wrench, Building2, Users, ShieldAlert, Receipt, HelpCircle, F
 import { motion } from "framer-motion";
 import { formatTicketDate, isPastTimestamp } from "@/lib/ticketUtils";
 import type { TicketSummary } from "../types/ticket";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface RequestCardProps {
   ticket: TicketSummary;
@@ -46,6 +47,7 @@ function isOverdue(ticket: TicketSummary) {
 }
 
 export function RequestCard({ ticket, onClick }: RequestCardProps) {
+  const { t } = useLanguage();
   const status = statusConfig[ticket.status];
   const category = categoryConfig[ticket.category];
   const priority = priorityConfig[ticket.priority];
@@ -65,31 +67,31 @@ export function RequestCard({ ticket, onClick }: RequestCardProps) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${category.color}`}>
               <CategoryIcon className="h-3 w-3" />
-              {category.label}
+              {t(`studentRequests.categories.${ticket.category}`, category.label)}
             </span>
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.color}`}>
-              {status.label}
+              {t(`studentRequests.statuses.${ticket.status}`, status.label)}
             </span>
             {overdue && (
               <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
-                Quá hạn
+                {t("studentRequests.overdue", "Overdue")}
               </span>
             )}
             {ticket.cycleNo && ticket.cycleNo > 1 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
                 <RefreshCw className="h-3 w-3" />
-                Chu kỳ #{ticket.cycleNo}
+                {t("studentRequests.cycle", "Cycle")} #{ticket.cycleNo}
               </span>
             )}
             {ticket.status === "RESOLVED" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                 <Clock className="h-3 w-3" />
-                Chờ xác nhận
+                {t("studentRequests.awaitingConfirm", "Awaiting confirmation")}
               </span>
             )}
             {ticket.pendingReopenRequest && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                Chờ duyệt mở lại
+                {t("studentRequests.pendingReopen", "Reopen pending")}
               </span>
             )}
           </div>
@@ -102,7 +104,7 @@ export function RequestCard({ ticket, onClick }: RequestCardProps) {
         <div className="flex flex-col items-end gap-1">
           <span className={`flex items-center gap-1 text-xs font-medium ${priority.color}`}>
             <Flag className="h-3 w-3" />
-            {priority.label}
+            {t(`studentRequests.priorities.${ticket.priority}`, priority.label)}
           </span>
           <span className="flex items-center gap-1 text-xs text-stone-400">
             <Calendar className="h-3 w-3" />

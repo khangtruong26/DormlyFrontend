@@ -73,15 +73,15 @@ export default function StudentRoomPage() {
     roomNode?.name ||
     (currentRoom?.roomNodeId ? `#${currentRoom.roomNodeId.slice(0, 6)}` : "");
   
-  const roomPrefix = language === 'vi' ? 'Phòng' : 'Room';
+  const roomPrefix = t("studentHome.roomPrefix", "Room");
   const roomTitle = rawRoomName
     ? rawRoomName.toLowerCase().includes("room") || rawRoomName.toLowerCase().includes("phòng") || rawRoomName.toLowerCase().includes("phong")
       ? rawRoomName
       : `${roomPrefix} ${rawRoomName}`
-    : t("student.myRoom", "Room Details");
+    : t("studentResidence.room.roomDetails", "Room Details");
 
-  const blockName = blockNode?.name || t("common.pending", "Unassigned");
-  const floorName = floorNode?.name || t("common.pending", "Unassigned");
+  const blockName = blockNode?.name || t("studentHome.unassignedBlock", "Unassigned");
+  const floorName = floorNode?.name || t("studentHome.unassignedBlock", "Unassigned");
   const maxCap = roomNode?.maxCapacity ?? 0;
   const currOcc = roomNode?.currentOccupancy ?? 0;
 
@@ -101,7 +101,7 @@ export default function StudentRoomPage() {
         month: "2-digit",
         year: "numeric",
       })
-    : t("student.contractValidUntil", "Indefinite");
+    : t("studentResidence.room.indefinite", "Indefinite");
 
   const isContractActive = Boolean(
     currentRoom &&
@@ -110,35 +110,35 @@ export default function StudentRoomPage() {
   );
 
   const residenceStatusLabel = isContractActive
-    ? t("common.active", "Active Resident (Valid Agreement)")
+    ? t("studentResidence.room.statusActive", "Active Resident (Valid Agreement)")
     : currentRoom
-      ? t("common.inactive", "Contract Expired")
-      : t("common.pending", "No Active Contract");
+      ? t("studentResidence.room.statusExpired", "Contract Expired")
+      : t("studentResidence.room.statusNone", "No Active Contract");
 
   const roomStats = [
-    { label: t("student.buildingName", "Building"), value: blockName, icon: Building2 },
-    { label: t("platform.buildingOverview", "Floor"), value: floorName, icon: Layers3 },
+    { label: t("studentResidence.room.building", "Building"), value: blockName, icon: Building2 },
+    { label: t("studentResidence.room.floor", "Floor"), value: floorName, icon: Layers3 },
     {
-      label: t("student.myRoom", "Room Type"),
-      value: maxCap > 0 ? `${maxCap} ${t("student.utilities", "Standard Beds")}` : t("student.myRoom", "Dorm Room"),
+      label: t("studentResidence.room.roomType", "Room Type"),
+      value: maxCap > 0 ? `${maxCap} ${t("studentResidence.room.standardBeds", "Standard Beds")}` : t("studentResidence.room.dormRoom", "Dorm Room"),
       icon: BedDouble,
     },
     {
-      label: t("platform.occupancyRate", "Capacity"),
+      label: t("studentResidence.room.capacity", "Capacity"),
       value: maxCap > 0 ? `${currOcc} / ${maxCap}` : "---",
       icon: Users,
     },
   ];
 
   const roomInfo = [
-    [t("student.roomNumber", "Room Code"), roomNode?.name || currentRoom?.roomNodeId || "---"],
-    [t("platform.allocateRoom", "Assigned By"), currentRoom?.assignedBy || t("platform.brand", "Dormly Management")],
+    [t("studentResidence.room.roomCode", "Room Code"), roomNode?.name || currentRoom?.roomNodeId || "---"],
+    [t("studentResidence.room.assignedBy", "Assigned By"), currentRoom?.assignedBy || t("studentResidence.room.dormlyManagement", "Dormly Management")],
     [
-      t("student.contractValidUntil", "Contract Term"),
+      t("studentResidence.room.contractTerm", "Contract Term"),
       currentRoom ? `${startDateStr} - ${endDateStr}` : "---",
     ],
-    [t("common.status", "Residence Status"), residenceStatusLabel],
-    [t("common.operationalUpdates", "Notes"), currentRoom?.notes || t("auth.registerTitle", "Official Student Placement")],
+    [t("studentResidence.room.residenceStatus", "Residence Status"), residenceStatusLabel],
+    [t("studentResidence.room.notes", "Notes"), currentRoom?.notes || t("studentResidence.room.officialPlacement", "Official Student Placement")],
   ];
 
   const handleOpenTransferModal = () => {
@@ -149,7 +149,7 @@ export default function StudentRoomPage() {
   const handleSubmitTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!transferReason.trim()) {
-      toast.error(t("student.reportIssue", "Please specify the transfer reason."));
+      toast.error(t("studentResidence.room.reasonRequired", "Please specify the transfer reason."));
       return;
     }
     setIsSubmittingTransfer(true);
@@ -157,13 +157,13 @@ export default function StudentRoomPage() {
       await transferRequestService.submitRequest({
         reason: transferReason.trim(),
       });
-      toast.success(t("common.completed", "Room transfer request submitted successfully!"));
+      toast.success(t("studentResidence.room.submitSuccess", "Room transfer request submitted successfully!"));
       setIsTransferModalOpen(false);
       setTransferReason("");
     } catch (err: any) {
       console.error("Failed to submit transfer request:", err);
       toast.error(
-        err?.response?.data?.message || t("common.cancel", "Transfer request failed to send."),
+        err?.response?.data?.message || t("studentResidence.room.submitFailed", "Transfer request failed to send."),
       );
     } finally {
       setIsSubmittingTransfer(false);
@@ -177,18 +177,18 @@ export default function StudentRoomPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-stone-500">
-            {t("student.studentPortal", "Residence Portal")}
+            {t("studentResidence.room.portalLabel", "Residence Portal")}
           </p>
           <div className="flex items-center gap-3">
             <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28231f] sm:text-5xl">
-              {currentRoom ? roomTitle : t("student.myRoom", "Room Information")}
+              {currentRoom ? roomTitle : t("studentResidence.room.roomInfoTitle", "Room Information")}
             </h1>
             {pageLoading && (
               <Loader2 className="h-5 w-5 animate-spin text-stone-500 mt-2" />
             )}
           </div>
           <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">
-            {t("landing.heroSubtitle", "Inspect room specs, amenities, roommates, and contract terms.")}
+            {t("studentResidence.room.subtitle", "Inspect room specs, amenities, roommates, and contract terms.")}
           </p>
         </div>
 
@@ -200,7 +200,7 @@ export default function StudentRoomPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#b08e58] transition"
             >
               <ArrowRightLeft className="h-4 w-4" />
-              {t("student.requestTransfer", "Request Room Transfer")}
+              {t("studentResidence.room.requestTransfer", "Request Room Transfer")}
             </button>
           )}
           <ResidenceTabs />
@@ -211,7 +211,7 @@ export default function StudentRoomPage() {
         <div className="rounded-3xl border border-white/60 bg-white/50 p-12 text-center backdrop-blur-md shadow-sm">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#c3a26c]" />
           <p className="mt-3 text-sm text-stone-600 font-medium">
-            {t("common.loading", "Loading residence details...")}
+            {t("studentResidence.room.loading", "Loading residence details...")}
           </p>
         </div>
       ) : !currentRoom ? (
@@ -220,10 +220,13 @@ export default function StudentRoomPage() {
             <AlertCircle className="h-7 w-7" />
           </div>
           <h2 className="text-xl font-bold text-stone-800">
-            {t("student.myRoom", "Unassigned Room Placement")}
+            {t("studentResidence.room.unassignedTitle", "Unassigned Room Placement")}
           </h2>
           <p className="mx-auto max-w-md text-sm text-stone-600">
-            {t("auth.registerSubtitle", "No room contract is currently active under your account. Please contact management if you require room assignment.")}
+            {t(
+              "studentResidence.room.unassignedDesc",
+              "No room contract is currently active under your account. Please contact management if you require room assignment."
+            )}
           </p>
         </div>
       ) : (
@@ -259,7 +262,7 @@ export default function StudentRoomPage() {
           <div className="rounded-3xl border border-white/60 bg-white/60 p-6 backdrop-blur-xl shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-lg font-bold text-stone-800">
-                {t("student.contractInfo", "Residence Agreement Details")}
+                {t("studentResidence.room.agreementDetails", "Residence Agreement Details")}
               </h3>
               <button
                 type="button"
@@ -267,7 +270,7 @@ export default function StudentRoomPage() {
                 className="text-xs font-semibold text-[#c3a26c] hover:underline flex items-center gap-1"
               >
                 <ArrowRightLeft className="h-3.5 w-3.5" />
-                {t("student.reportIssue", "Request transfer to another room")}
+                {t("studentResidence.room.requestAnotherRoom", "Request transfer to another room")}
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -292,7 +295,7 @@ export default function StudentRoomPage() {
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800 flex items-center gap-2">
                 <ArrowRightLeft className="h-5 w-5 text-[#c3a26c]" />
-                {t("student.reportIssue", "Request Room Transfer")}
+                {t("studentResidence.room.modalTitle", "Request Room Transfer")}
               </h3>
               <button
                 type="button"
@@ -306,17 +309,20 @@ export default function StudentRoomPage() {
             <form onSubmit={handleSubmitTransfer} className="space-y-4">
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
                 <p>
-                  <strong>{t("student.myRoom", "Current Room")}:</strong> {roomTitle} ({blockName} -{" "}
+                  <strong>{t("studentResidence.room.currentRoom", "Current Room")}:</strong> {roomTitle} ({blockName} -{" "}
                   {floorName})
                 </p>
                 <p className="mt-1">
-                  {t("auth.registerSubtitle", "Your request will be submitted directly to management for review and allocation.")}
+                  {t(
+                    "studentResidence.room.modalNotice",
+                    "Your request will be submitted directly to management for review and allocation."
+                  )}
                 </p>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                  {t("student.reportIssue", "Reason for transfer")}{" "}
+                  {t("studentResidence.room.reasonLabel", "Reason for transfer")}{" "}
                   <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -324,7 +330,10 @@ export default function StudentRoomPage() {
                   required
                   value={transferReason}
                   onChange={(e) => setTransferReason(e.target.value)}
-                  placeholder={t("student.reportIssue", "Describe reasons for room transfer (e.g. lower floor preference, schedule conflict, health reasons...)")}
+                  placeholder={t(
+                    "studentResidence.room.reasonPlaceholder",
+                    "Describe reasons for room transfer (e.g. lower floor preference, schedule conflict, health reasons...)"
+                  )}
                   className="w-full rounded-2xl border border-stone-300 p-3.5 text-sm focus:border-[#c3a26c] focus:outline-none"
                 />
               </div>
@@ -336,7 +345,7 @@ export default function StudentRoomPage() {
                   disabled={isSubmittingTransfer}
                   className="rounded-xl border border-stone-300 px-5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
                 >
-                  {t("common.cancel", "Cancel")}
+                  {t("studentResidence.room.cancel", "Cancel")}
                 </button>
                 <button
                   type="submit"
@@ -346,7 +355,7 @@ export default function StudentRoomPage() {
                   {isSubmittingTransfer && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
-                  {t("common.submit", "Submit Request")}
+                  {t("studentResidence.room.submit", "Submit Request")}
                 </button>
               </div>
             </form>

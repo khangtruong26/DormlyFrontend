@@ -25,12 +25,12 @@ export default function StudentInvoicesPage() {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         (err instanceof Error ? err.message : null) ||
-        'Failed to load invoices';
+        t('studentResidence.invoices.loadFailed', 'Failed to load invoices');
       toast.error(msg);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadInvoices();
@@ -46,13 +46,13 @@ export default function StudentInvoicesPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-stone-500">
-            {t("student.studentPortal", "Residence Billing")}
+            {t("studentResidence.invoices.portalLabel", "Residence Billing")}
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#28241f] sm:text-5xl">
-            {t("student.paymentHistory", "My Invoices")}
+            {t("studentResidence.invoices.title", "My Invoices")}
           </h1>
           <p className="mt-2 text-base text-stone-600">
-            {t("landing.heroSubtitle", "View your dormitory accommodation fees, utility charges, and payment receipts.")}
+            {t("studentResidence.invoices.subtitle", "View your dormitory accommodation fees, utility charges, and payment receipts.")}
           </p>
         </div>
         <ResidenceTabs />
@@ -67,7 +67,7 @@ export default function StudentInvoicesPage() {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                {t("student.monthlyRent", "Outstanding Balance")}
+                {t("studentResidence.invoices.outstandingBalance", "Outstanding Balance")}
               </p>
               <h2 className="text-3xl font-bold text-stone-900 mt-0.5">
                 {totalDue.toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US')} VND
@@ -82,7 +82,7 @@ export default function StudentInvoicesPage() {
               className="flex items-center gap-2 rounded-2xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white hover:bg-stone-800 transition shadow-md"
             >
               <CreditCard className="h-4 w-4" />
-              {language === 'vi' ? 'Hướng dẫn thanh toán' : 'Payment Instructions'}
+              {t("studentResidence.invoices.paymentInstructions", "Payment Instructions")}
             </button>
           )}
         </div>
@@ -94,14 +94,13 @@ export default function StudentInvoicesPage() {
                 <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <div className="space-y-1.5">
                   <p className="font-semibold">
-                    {language === 'vi'
-                      ? 'Cổng thanh toán trực tuyến chưa kích hoạt'
-                      : 'Online Payment Gateway Not Yet Enabled'}
+                    {t("studentResidence.invoices.gatewayDisabledTitle", "Online Payment Gateway Not Yet Enabled")}
                   </p>
                   <p className="text-xs leading-relaxed text-amber-900">
-                    {language === 'vi'
-                      ? 'Vui lòng chuyển khoản ngân hàng theo thông tin của Ban Quản Lý KTX (ghi rõ Mã SV và Số phòng) hoặc đóng tiền mặt trực tiếp tại Văn phòng BQL. Sau khi tiếp nhận, BQL sẽ xác nhận trạng thái ĐÃ THANH TOÁN trên hệ thống.'
-                      : 'Please pay via bank transfer to the Dormitory Management account (include your Student ID and Room Number) or pay in cash at the Management Office. Once verified, staff will mark your invoice as PAID on the system.'}
+                    {t(
+                      "studentResidence.invoices.gatewayDisabledDesc",
+                      "Please pay via bank transfer to the Dormitory Management account (include your Student ID and Room Number) or pay in cash at the Management Office. Once verified, staff will mark your invoice as PAID on the system."
+                    )}
                   </p>
                 </div>
               </div>
@@ -109,7 +108,7 @@ export default function StudentInvoicesPage() {
                 type="button"
                 onClick={() => setShowPaymentGuide(false)}
                 className="rounded-lg p-1 text-amber-700 hover:bg-amber-100"
-                aria-label="Close"
+                aria-label={t("studentResidence.invoices.close", "Close")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -120,17 +119,21 @@ export default function StudentInvoicesPage() {
 
       {/* Invoice List */}
       <div className="space-y-3">
-        <h3 className="text-base font-bold text-stone-800">{t("student.paymentHistory", "Billing History")} ({invoices.length})</h3>
+        <h3 className="text-base font-bold text-stone-800">
+          {t("studentResidence.invoices.billingHistory", "Billing History")} ({invoices.length})
+        </h3>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>{t("common.loading", "Loading your billing statements...")}</span>
+            <span>{t("studentResidence.invoices.loading", "Loading your billing statements...")}</span>
           </div>
         ) : invoices.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/40">
             <Receipt className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">{t("common.systemNormal", "You currently have no outstanding invoices.")}</p>
+            <p className="text-sm font-medium">
+              {t("studentResidence.invoices.empty", "You currently have no outstanding invoices.")}
+            </p>
           </div>
         ) : (
           invoices.map((inv: any) => {
@@ -157,7 +160,7 @@ export default function StudentInvoicesPage() {
                       </span>
                     </div>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      {t("student.contractValidUntil", "Due Date")}: <span className="font-medium text-stone-700">{inv.dueDate || t("student.contractValidUntil", "End of month")}</span> • {inv.description}
+                      {t("studentResidence.invoices.dueDate", "Due Date")}: <span className="font-medium text-stone-700">{inv.dueDate || t("studentResidence.invoices.endOfMonth", "End of month")}</span> • {inv.description}
                     </p>
                   </div>
                 </div>
@@ -174,7 +177,7 @@ export default function StudentInvoicesPage() {
                       )}
                     >
                       {isPaid ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                      {isPaid ? t("common.completed", "PAID") : t("common.pending", "PENDING")}
+                      {isPaid ? t("studentResidence.invoices.paid", "PAID") : t("studentResidence.invoices.pending", "PENDING")}
                     </span>
                   </div>
                 </div>

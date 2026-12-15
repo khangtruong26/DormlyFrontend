@@ -62,58 +62,58 @@ export function CreateRequestModal({
   }[] = [
     {
       id: "MAINTENANCE",
-      labelKey: "student.catMaintenance",
+      labelKey: "studentRequests.categories.MAINTENANCE",
       defaultLabel: "Maintenance",
       icon: Wrench,
-      descKey: "student.catMaintenanceDesc",
+      descKey: "studentRequests.categories.MAINTENANCE_DESC",
       defaultDesc: "Electrical, plumbing, internet, furniture...",
     },
     {
       id: "FACILITY",
-      labelKey: "student.catFacility",
+      labelKey: "studentRequests.categories.FACILITY",
       defaultLabel: "Facility",
       icon: Building2,
-      descKey: "student.catFacilityDesc",
+      descKey: "studentRequests.categories.FACILITY_DESC",
       defaultDesc: "Common area, elevator, shared equipment...",
     },
     {
       id: "ROOMMATE",
-      labelKey: "student.catRoommate",
+      labelKey: "studentRequests.categories.ROOMMATE",
       defaultLabel: "Roommate",
       icon: Users,
-      descKey: "student.catRoommateDesc",
+      descKey: "studentRequests.categories.ROOMMATE_DESC",
       defaultDesc: "Conflict, noise, cleanliness with roommate...",
     },
     {
       id: "TRANSFER",
-      labelKey: "student.catTransfer",
+      labelKey: "studentRequests.categories.TRANSFER",
       defaultLabel: "Room Transfer",
       icon: ArrowRightLeft,
-      descKey: "student.catTransferDesc",
+      descKey: "studentRequests.categories.TRANSFER_DESC",
       defaultDesc: "Request to move to a different room or floor...",
     },
     {
       id: "SECURITY",
-      labelKey: "student.catSecurity",
+      labelKey: "studentRequests.categories.SECURITY",
       defaultLabel: "Security",
       icon: ShieldAlert,
-      descKey: "student.catSecurityDesc",
+      descKey: "studentRequests.categories.SECURITY_DESC",
       defaultDesc: "Safety, unauthorized access, theft...",
     },
     {
       id: "BILLING",
-      labelKey: "student.catBilling",
+      labelKey: "studentRequests.categories.BILLING",
       defaultLabel: "Billing",
       icon: Receipt,
-      descKey: "student.catBillingDesc",
+      descKey: "studentRequests.categories.BILLING_DESC",
       defaultDesc: "Invoice, payment, fee questions...",
     },
     {
       id: "OTHER",
-      labelKey: "student.catOther",
+      labelKey: "studentRequests.categories.OTHER",
       defaultLabel: "Other",
       icon: HelpCircle,
-      descKey: "student.catOtherDesc",
+      descKey: "studentRequests.categories.OTHER_DESC",
       defaultDesc: "Anything else",
     },
   ];
@@ -133,19 +133,26 @@ export function CreateRequestModal({
 
     const combined = [...attachments, ...files];
     if (combined.length > MAX_FILES) {
-      setFileError(`Bạn chỉ được đính kèm tối đa ${MAX_FILES} file.`);
+      setFileError(
+        t("studentRequests.createModal.maxFilesError", "You can attach up to {max} files.").replace("{max}", String(MAX_FILES)),
+      );
       return;
     }
     const invalid = files.find((f) => !ALLOWED_TYPES.includes(f.type));
     if (invalid) {
       setFileError(
-        `File không hỗ trợ: ${invalid.name}. Chỉ nhận PNG/JPEG/GIF/WEBP/PDF.`,
+        t(
+          "studentRequests.createModal.unsupportedFileError",
+          "Unsupported file: {name}. Only PNG/JPEG/GIF/WEBP/PDF are accepted.",
+        ).replace("{name}", invalid.name),
       );
       return;
     }
     const tooBig = files.find((f) => f.size > MAX_FILE_SIZE);
     if (tooBig) {
-      setFileError(`"${tooBig.name}" vượt quá 10MB.`);
+      setFileError(
+        t("studentRequests.createModal.fileTooBigError", '"{name}" exceeds 10MB.').replace("{name}", tooBig.name),
+      );
       return;
     }
 
@@ -198,7 +205,7 @@ export function CreateRequestModal({
       handleClose();
     } catch (e: unknown) {
       console.error("Failed to submit request:", e);
-      toast.error(mapTicketErrorMessage(e, "Gửi yêu cầu thất bại, vui lòng thử lại!"));
+      toast.error(mapTicketErrorMessage(e, t("studentRequests.createModal.submitFailed", "Failed to submit request. Please try again!")));
     } finally {
       setIsSubmitting(false);
     }
@@ -210,8 +217,8 @@ export function CreateRequestModal({
         <div className="sticky top-0 flex items-center justify-between border-b border-stone-200 bg-white p-4">
           <h2 className="text-xl font-semibold text-stone-900">
             {step === "type"
-              ? t("student.newRequest", "New Request")
-              : `${t("student.newRequest", "New Request")}: ${
+              ? t("studentRequests.newRequest", "New Request")
+              : `${t("studentRequests.newRequest", "New Request")}: ${
                   category ? t(categoryOptions.find((c) => c.id === category)?.labelKey || "", categoryOptions.find((c) => c.id === category)?.defaultLabel || "") : ""
                 }`}
           </h2>
@@ -252,34 +259,36 @@ export function CreateRequestModal({
           ) : (
             <div className="space-y-4">
               <div className="rounded-xl bg-stone-50 p-3">
-                <p className="text-xs text-stone-500">Location</p>
+                <p className="text-xs text-stone-500">
+                  {t("studentRequests.createModal.location", "Location")}
+                </p>
                 <p className="mt-1 text-sm font-medium text-stone-800">
-                  Filed against your current room assignment
+                  {t("studentRequests.createModal.locationDesc", "Filed against your current room assignment")}
                 </p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-2">
-                  Title <span className="text-red-500">*</span>
+                  {t("studentRequests.createModal.titleLabel", "Title")} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   maxLength={200}
-                  placeholder="e.g., Air Conditioner Not Working"
+                  placeholder={t("studentRequests.createModal.titlePlaceholder", "e.g., Air Conditioner Not Working")}
                   className="w-full rounded-xl border border-stone-200 p-3 text-sm focus:border-[#9d7443] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-2">
-                  Description <span className="text-red-500">*</span>
+                  {t("studentRequests.createModal.descLabel", "Description")} <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your issue in detail..."
+                  placeholder={t("studentRequests.createModal.descPlaceholder", "Describe your issue in detail...")}
                   rows={4}
                   className="w-full rounded-xl border border-stone-200 p-3 text-sm focus:border-[#9d7443] focus:outline-none"
                 />
@@ -287,7 +296,7 @@ export function CreateRequestModal({
 
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-2">
-                  Attachments (Images / PDF, tối đa 5, mỗi file ≤10MB)
+                  {t("studentRequests.createModal.attachmentsLabel", "Attachments (Images / PDF, max 5 files, ≤10MB each)")}
                 </label>
                 <input
                   ref={fileInputRef}
@@ -303,7 +312,7 @@ export function CreateRequestModal({
                   className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50"
                 >
                   <Upload className="h-4 w-4" />
-                  Upload Files
+                  {t("studentRequests.createModal.uploadFiles", "Upload Files")}
                 </button>
                 {fileError && (
                   <p className="mt-2 text-xs text-red-600">{fileError}</p>
@@ -349,7 +358,7 @@ export function CreateRequestModal({
               disabled={isSubmitting}
               className="rounded-full px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100 disabled:opacity-50"
             >
-              Back
+              {t("studentRequests.createModal.back", "Back")}
             </button>
           )}
           <button
@@ -362,10 +371,10 @@ export function CreateRequestModal({
           >
             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {step === "type"
-              ? "Cancel"
+              ? t("studentRequests.createModal.cancel", "Cancel")
               : isSubmitting
-                ? "Submitting..."
-                : "Submit Request"}
+                ? t("studentRequests.createModal.submitting", "Submitting...")
+                : t("studentRequests.createModal.submit", "Submit Request")}
           </button>
         </div>
       </div>
