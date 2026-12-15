@@ -18,10 +18,10 @@ export default function StructurePage() {
   const [activeTab, setActiveTab] = useState<TabType>('blocks');
 
   const tabs = [
-    { id: 'blocks' as const, label: t('platform.buildingOverview', 'Blocks'), description: 'Residence wings and buildings', icon: Building2 },
-    { id: 'floors' as const, label: t('platform.byBlock', 'Floors'), description: 'Floor levels within blocks', icon: Layers },
-    { id: 'rooms' as const, label: t('platform.roomManagement', 'Rooms'), description: 'Individual rooms in each floor', icon: DoorClosed },
-    { id: 'room-types' as const, label: t('platform.totalRooms', 'Room Types'), description: 'Categories and pricing', icon: Tag },
+    { id: 'blocks' as const, label: t('platformSettings.blocksTab', 'Blocks'), description: t('platformSettings.blocksTabDesc', 'Residence wings and buildings'), icon: Building2 },
+    { id: 'floors' as const, label: t('platformSettings.floorsTab', 'Floors'), description: t('platformSettings.floorsTabDesc', 'Floor levels within blocks'), icon: Layers },
+    { id: 'rooms' as const, label: t('platformSettings.roomsTab', 'Rooms'), description: t('platformSettings.roomsTabDesc', 'Individual rooms in each floor'), icon: DoorClosed },
+    { id: 'room-types' as const, label: t('platformSettings.roomTypesTab', 'Room Types'), description: t('platformSettings.roomTypesTabDesc', 'Categories and pricing'), icon: Tag },
   ];
 
   return (
@@ -41,7 +41,7 @@ export default function StructurePage() {
           <div className="mb-6">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <Building2 className="h-3.5 w-3.5" />
-              {t('platform.buildingMap', 'Residence Infrastructure')}
+              {t('platformSettings.residenceInfraBadge', 'Residence Infrastructure')}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -49,7 +49,7 @@ export default function StructurePage() {
                   {t('platform.residenceStructure', 'Residence Structure')}
                 </h1>
                 <p className="mt-2 text-sm text-stone-600">
-                  {t('platform.roomManagement', 'Configure blocks, floors, rooms, and room types')}
+                  {t('platformSettings.structureSubtitle', 'Configure blocks, floors, rooms, and room types')}
                 </p>
               </div>
             </div>

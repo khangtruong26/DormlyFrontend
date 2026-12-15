@@ -10,10 +10,12 @@ import { TestChat } from './_components/TestChat';
 import { AIConfig, KnowledgeItem } from './_components/types';
 import { defaultAIConfig, defaultKnowledge } from './_components/mockData';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 type TabType = 'config' | 'knowledge' | 'test';
 
 export default function AIAssistantPage() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabType>('config');
   const [config, setConfig] = useState<AIConfig>(defaultAIConfig);
   const [knowledge, setKnowledge] = useState<KnowledgeItem[]>(defaultKnowledge);
@@ -37,19 +39,19 @@ export default function AIAssistantPage() {
   };
 
   const tabs = [
-    { id: 'config' as const, label: 'Configuration', description: 'API & System Prompt', icon: Settings2 },
-    { id: 'knowledge' as const, label: 'Knowledge Base', description: 'Q&A for AI', icon: BookOpen },
-    { id: 'test' as const, label: 'Test Chat', description: 'Try AI responses', icon: MessageSquare },
+    { id: 'config' as const, label: t('platformSettings.aiConfigTab', 'Configuration'), description: t('platformSettings.aiConfigDesc', 'API & System Prompt'), icon: Settings2 },
+    { id: 'knowledge' as const, label: t('platformSettings.aiKnowledgeTab', 'Knowledge Base'), description: t('platformSettings.aiKnowledgeDesc', 'Q&A for AI'), icon: BookOpen },
+    { id: 'test' as const, label: t('platformSettings.aiTestTab', 'Test Chat'), description: t('platformSettings.aiTestDesc', 'Try AI responses'), icon: MessageSquare },
   ];
 
   const getStatusBadge = () => {
     if (!config.isEnabled) {
-      return { label: 'AI Disabled', color: 'bg-stone-200 text-stone-600' };
+      return { label: t('platformSettings.aiDisabledBadge', 'AI Disabled'), color: 'bg-stone-200 text-stone-600' };
     }
     if (config.apiKey) {
-      return { label: 'AI Connected', color: 'bg-emerald-100 text-emerald-700' };
+      return { label: t('platformSettings.aiConnectedBadge', 'AI Connected'), color: 'bg-emerald-100 text-emerald-700' };
     }
-    return { label: 'AI Not Configured', color: 'bg-amber-100 text-amber-700' };
+    return { label: t('platformSettings.aiNotConfiguredBadge', 'AI Not Configured'), color: 'bg-amber-100 text-amber-700' };
   };
 
   const status = getStatusBadge();
@@ -71,15 +73,15 @@ export default function AIAssistantPage() {
           <div className="mb-6">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <Bot className="h-3.5 w-3.5" />
-              AI Intelligence
+              {t('platformSettings.aiIntelligenceBadge', 'AI Intelligence')}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-                  AI Assistant
+                  {t('platformSettings.aiAssistantTitle', 'AI Assistant')}
                 </h1>
                 <p className="mt-2 text-sm text-stone-600">
-                  Configure AI behavior, manage knowledge base, and monitor responses
+                  {t('platformSettings.aiAssistantSubtitle', 'Configure AI behavior, manage knowledge base, and monitor responses')}
                 </p>
               </div>
               <div className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium", status.color)}>

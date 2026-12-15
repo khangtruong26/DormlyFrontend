@@ -4,36 +4,38 @@
 import { Activity, Calendar, AlertCircle, Server } from 'lucide-react';
 import { KPIData } from './types';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface KPICardsProps {
   data: KPIData;
 }
 
 export function KPICards({ data }: KPICardsProps) {
+  const { t } = useLanguage();
   const cards = [
     {
-      label: 'Total Activities',
+      label: t('platformSettings.totalActivitiesKpi', 'Total Activities'),
       value: data.totalActivities.toLocaleString(),
       icon: Activity,
       color: 'text-[#c3a26c]',
       bg: 'bg-[#c3a26c]/10',
     },
     {
-      label: "Today's Activities",
+      label: t('platformSettings.todayActivitiesKpi', "Today's Activities"),
       value: data.todayActivities.toLocaleString(),
       icon: Calendar,
       color: 'text-emerald-600',
       bg: 'bg-emerald-100',
     },
     {
-      label: 'Failed Events',
+      label: t('platformSettings.failedEventsKpi', 'Failed Events'),
       value: data.failedEvents.toLocaleString(),
       icon: AlertCircle,
       color: 'text-red-600',
       bg: 'bg-red-100',
     },
     {
-      label: 'System Events',
+      label: t('platformSettings.systemEventsKpi', 'System Events'),
       value: data.systemEvents.toLocaleString(),
       icon: Server,
       color: 'text-blue-600',

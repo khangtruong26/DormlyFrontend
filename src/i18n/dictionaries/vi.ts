@@ -1,4 +1,5 @@
 import { Dictionary } from '../types';
+import { platformCoreVi } from './platformCore.vi';
 
 export const viDictionary: Dictionary = {
   common: {
@@ -255,5 +256,6 @@ export const viDictionary: Dictionary = {
     cinematicDesignDesc: "Thiết kế kiến trúc hiện đại, thoáng đãng, mang lại trải nghiệm êm dịu và đẳng cấp cho người dùng.",
     getStarted: "Nâng tầm Vận hành Ký túc xá",
     contactSales: "Đăng ký Tư vấn",
-  }
+  },
+  ...platformCoreVi,
 };

@@ -118,7 +118,7 @@ export default function AssignmentsPage() {
 
         loadedAssigned.push({
           id: asg.userId,
-          name: u?.fullName || prof?.friendName || `Cư dân không xác định (${asg.userId.slice(0, 8)})`,
+          name: u?.fullName || prof?.friendName || `${t("platformResidents.unknownResident", "Unknown Resident")} (${asg.userId.slice(0, 8)})`,
           studentId: prof?.studentCode || (u ? `SV202${idx + 1}00${idx + 1}` : 'UNKNOWN'),
           email: u?.email || 'unknown@dormly.edu',
           phone: u?.phoneNumber || '0901234567',
@@ -161,7 +161,7 @@ export default function AssignmentsPage() {
 
           const studentObj: StudentAssignment = {
             id: u.id,
-            name: u.fullName || `Student Applicant ${idx + 1}`,
+            name: u.fullName || `${t("platformResidents.studentApplicant", "Student Applicant")} ${idx + 1}`,
             studentId: prof?.studentCode || `SV202${idx + 1}00${idx + 1}`,
             email: u.email,
             phone: u.phoneNumber || '0912345678',
@@ -254,7 +254,7 @@ export default function AssignmentsPage() {
       setRejectedList(loadedRejected);
     } catch (err) {
       console.error('Error fetching assignments data from API:', err);
-      toast.error(t("common.cancel", "Failed to sync room assignments data"));
+      toast.error(t("platformResidents.syncAssignmentsFailed", "Failed to sync room assignments data"));
     } finally {
       setIsLoading(false);
     }
@@ -292,12 +292,12 @@ export default function AssignmentsPage() {
         userId: studentId,
         startDate: new Date().toISOString(),
       });
-      toast.success(t("common.completed", `Auto assignment successful for ${student.name}`));
+      toast.success(`${t("platformResidents.autoAssignSuccess", "Auto assignment successful for")} ${student.name}`);
       await loadData();
       setExpandedId(null);
     } catch (e: unknown) {
       console.error('Auto assign error:', e);
-      toast.error(extractPlacementError(e, t("common.cancel", "Auto assignment error")).message);
+      toast.error(extractPlacementError(e, t("platformResidents.autoAssignError", "Auto assignment error")).message);
     } finally {
       setIsProcessing(false);
     }
@@ -320,14 +320,14 @@ export default function AssignmentsPage() {
         startDate: new Date().toISOString(),
       });
 
-      toast.success(t("common.completed", `Manual assignment successful for ${student.name}`));
+      toast.success(`${t("platformResidents.manualAssignSuccess", "Manual assignment successful for")} ${student.name}`);
       await loadData();
       setShowManualAssignModal(false);
       setSelectedStudent(null);
       setExpandedId(null);
     } catch (e: unknown) {
       console.error('Manual assign error:', e);
-      toast.error(extractPlacementError(e, t("common.cancel", "Manual assignment error")).message);
+      toast.error(extractPlacementError(e, t("platformResidents.manualAssignError", "Manual assignment error")).message);
     } finally {
       setIsProcessing(false);
     }
@@ -347,12 +347,12 @@ export default function AssignmentsPage() {
           )
         );
       }
-      toast.success(t("common.completed", "Assignment rejected successfully"));
+      toast.success(t("platformResidents.assignmentRejectedSuccess", "Assignment rejected successfully"));
       await loadData();
       setExpandedId(null);
     } catch (e: any) {
       console.error('Reject assignment error:', e);
-      toast.error(t("common.cancel", "Rejection failed"));
+      toast.error(t("platformResidents.docRejectFailed", "Rejection failed"));
     } finally {
       setIsProcessing(false);
     }
@@ -372,18 +372,18 @@ export default function AssignmentsPage() {
         successCount++;
       } catch (e: unknown) {
         console.error(`Auto assign failed for ${student.name}:`, e);
-        const parsed = extractPlacementError(e, 'Lỗi xếp phòng tự động');
+        const parsed = extractPlacementError(e, t("platformResidents.autoAssignBatchError", "Auto assign error"));
         failReasons.push(`${student.name}: ${parsed.message}`);
       }
     }
 
     if (successCount > 0) {
-      toast.success(t("common.completed", `Auto assigned ${successCount} candidates successfully`));
+      toast.success(`${t("platformResidents.autoAssignedCountSuccess", "Auto assigned candidates successfully")} (${successCount})`);
     }
     if (failReasons.length > 0) {
       const preview = failReasons.slice(0, 2).join(' | ');
-      const suffix = failReasons.length > 2 ? ` (+${failReasons.length - 2} khác)` : '';
-      toast.error(`Xếp tự động thất bại (${failReasons.length}): ${preview}${suffix}`);
+      const suffix = failReasons.length > 2 ? ` (+${failReasons.length - 2} ${t("platformResidents.moreSuffix", "more")})` : '';
+      toast.error(`${t("platformResidents.autoAssignBatchFailed", "Auto assignment failed")} (${failReasons.length}): ${preview}${suffix}`);
     }
 
     await loadData();
@@ -412,13 +412,13 @@ export default function AssignmentsPage() {
             <div>
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
                 <Sparkles className="h-3.5 w-3.5" />
-                {t("platform.allocateRoom", "Room Assignment")}
+                {t("platformResidents.roomAssignmentBadge", "Room Assignment")}
               </div>
               <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-                {t("platform.allocateRoom", "Assign Rooms")}
+                {t("platformResidents.assignRoomsTitle", "Assign Rooms")}
               </h1>
               <p className="mt-2 text-sm text-stone-600">
-                {t("landing.heroSubtitle", "Match student room placements automatically using roommate compatibility algorithm or assign manually.")}
+                {t("platformResidents.assignRoomsDesc", "Match student room placements automatically using roommate compatibility or assign manually.")}
               </p>
             </div>
 
@@ -429,10 +429,10 @@ export default function AssignmentsPage() {
                 className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition shadow-sm"
               >
                 <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-                {t("common.loading", "Sync API Data")}
+                {t("platformResidents.syncData", "Sync Data")}
               </button>
               <span className="text-sm font-medium text-stone-600 bg-white/40 px-3 py-1.5 rounded-xl border border-white/50">
-                {totalPending} {t("common.pending", "candidates pending")}
+                {totalPending} {t("platformResidents.candidatesPending", "candidates pending")}
               </span>
             </div>
           </div>
@@ -444,7 +444,7 @@ export default function AssignmentsPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
               <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-              <span>{t("common.loading", "Loading room assignment info...")}</span>
+              <span>{t("platformResidents.loadingAssignments", "Loading room assignment info...")}</span>
             </div>
           ) : (
             <AnimatePresence mode="wait">
@@ -476,7 +476,7 @@ export default function AssignmentsPage() {
                       <Sparkles className="h-10 w-10 text-stone-400" />
                     </div>
                     <p className="text-sm font-medium text-stone-600">
-                      {t("common.systemNormal", "No student candidates found in this list.")}
+                      {t("platformResidents.noCandidatesFound", "No student candidates found in this list.")}
                     </p>
                   </div>
                 )}

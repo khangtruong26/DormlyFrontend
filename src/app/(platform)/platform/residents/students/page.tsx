@@ -76,7 +76,7 @@ export default function StudentsPage() {
         const u = userMap.get(asg.userId);
         const prof = profiles.find((p) => p.id === asg.userId || (u && p.studentCode?.includes(u.email.split('@')[0]))) || profiles[idx % (profiles.length || 1)];
 
-        let blockName = t("common.pending", "Unassigned");
+        let blockName = t("platformResidents.unassigned", "Unassigned");
         let blockId = '';
         let floorLevel = 1;
         let roomNumber = 'N/A';
@@ -97,7 +97,7 @@ export default function StudentsPage() {
 
         const studentObj: StudentWithLocation = {
           id: asg.userId,
-          name: u?.fullName || prof?.friendName || `${t("student.studentPortal", "Resident")} ${idx + 1}`,
+          name: u?.fullName || prof?.friendName || `${t("platformDashboard.residentFallback", "Resident")} ${idx + 1}`,
           email: u?.email || `student${idx + 1}@dormly.edu`,
           studentId: prof?.studentCode || `SV202${idx + 1}00${idx + 1}`,
           major: prof?.major || 'Information Technology',
@@ -109,8 +109,8 @@ export default function StudentsPage() {
           dateOfBirth: u?.dateOfBirth || '2003-02-14',
           nationality: 'Viet Nam',
           idCardNumber: prof?.identityNumber || '079300012345',
-          emergencyName: t("auth.friendInfoTitle", "Parent"),
-          emergencyRelationship: t("auth.friendInfoTitle", "Mother/Father"),
+          emergencyName: t("platformResidents.parentLabel", "Student Parent"),
+          emergencyRelationship: t("platformResidents.parentRelation", "Mother / Father"),
           blockId,
           blockName,
           floorLevel,
@@ -131,7 +131,7 @@ export default function StudentsPage() {
           const prof = profiles.find((p) => p.id === u.id || p.studentCode?.includes(u.email.split('@')[0]));
           studentsList.push({
             id: u.id,
-            name: u.fullName || `${t("student.studentPortal", "Student")} ${idx + 1}`,
+            name: u.fullName || `${t("platformDashboard.residentFallback", "Resident")} ${idx + 1}`,
             email: u.email,
             studentId: prof?.studentCode || `SV202${idx + 1}00${idx + 1}`,
             major: prof?.major || 'Information Technology',
@@ -143,12 +143,12 @@ export default function StudentsPage() {
             dateOfBirth: u.dateOfBirth || '2003-02-14',
             nationality: 'Viet Nam',
             idCardNumber: prof?.identityNumber || '079300012345',
-            emergencyName: t("auth.friendInfoTitle", "Parent"),
-            emergencyRelationship: t("auth.friendInfoTitle", "Mother/Father"),
+            emergencyName: t("platformResidents.parentLabel", "Student Parent"),
+            emergencyRelationship: t("platformResidents.parentRelation", "Mother / Father"),
             blockId: '',
-            blockName: t("common.pending", "Unassigned"),
+            blockName: t("platformResidents.unassigned", "Unassigned"),
             floorLevel: 0,
-            roomNumber: t("common.pending", "Unassigned"),
+            roomNumber: t("platformResidents.unassigned", "Unassigned"),
           });
         }
       });
@@ -176,7 +176,7 @@ export default function StudentsPage() {
                 amenities: ['Air conditioning', 'Wifi', 'Balcony', 'Study Desk'],
                 floorArea: 28,
                 monthlyFee: 1500000,
-                description: rNode.description || t("student.myRoom", "Standard Quad Room"),
+                description: rNode.description || t("platformResidents.standardQuadRoom", "Standard Quad Room"),
               };
             });
 
@@ -293,7 +293,7 @@ export default function StudentsPage() {
   };
 
   const handleViewRoomFromDetail = () => {
-    if (selectedStudent && selectedStudent.roomNumber && selectedStudent.roomNumber !== t("common.pending", "Unassigned")) {
+    if (selectedStudent && selectedStudent.roomNumber && selectedStudent.roomNumber !== t("platformResidents.unassigned", "Unassigned")) {
       const block = blocksData.find((b) => b.id === selectedStudent.blockId || b.name === selectedStudent.blockName);
       if (block) {
         const floor = block.floors.find((f) => f.level === selectedStudent.floorLevel);
@@ -378,15 +378,15 @@ export default function StudentsPage() {
           <div className="mb-6">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <Building2 className="h-3.5 w-3.5" />
-              {t("platform.residents", "Resident Directory")}
+              {t("platformResidents.residentDirectoryBadge", "Resident Directory")}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-                  {t("platform.residents", "Students & Residents")}
+                  {t("platformResidents.studentsResidentsTitle", "Students & Residents")}
                 </h1>
                 <p className="mt-2 text-sm text-stone-600">
-                  {t("landing.heroSubtitle", "Browse residents by building structure or search directly from live backend records.")}
+                  {t("platformResidents.studentsResidentsDesc", "Browse residents by building structure or search directly from live records.")}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -396,7 +396,7 @@ export default function StudentsPage() {
                   className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
                 >
                   <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-                  {t("common.loading", "Sync API")}
+                  {t("platformResidents.syncData", "Sync Data")}
                 </button>
               </div>
             </div>
@@ -444,12 +444,12 @@ export default function StudentsPage() {
             {isLoading ? (
               <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
                 <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-                <span>{t("common.loading", "Loading building directory and students...")}</span>
+                <span>{t("platformResidents.loadingDirectory", "Loading building directory and students...")}</span>
               </div>
             ) : blocksData.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-stone-300 py-12 text-center text-stone-500 bg-white/20">
                 <Building2 className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-                <p className="text-sm font-medium">{t("common.systemNormal", "No residence blocks found.")}</p>
+                <p className="text-sm font-medium">{t("platformResidents.noResidenceBlocks", "No residence blocks found.")}</p>
               </div>
             ) : (
               <AnimatePresence mode="wait">

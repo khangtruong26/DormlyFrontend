@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, User, ChevronRight } from 'lucide-react';
 import { Input } from '@/_components/ui/input';
 import { SearchResult } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface SearchSectionProps {
   searchQuery: string;
@@ -29,6 +30,7 @@ export function SearchSection({
   searchResults,
   onResultClick,
 }: SearchSectionProps) {
+  const { t } = useLanguage();
   return (
     <div className="flex gap-2 w-full lg:w-auto">
       <div className="relative flex-1 lg:w-64">
@@ -37,7 +39,7 @@ export function SearchSection({
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
           onKeyPress={onKeyPress}
-          placeholder="Search by name or ID"
+          placeholder={t('platformResidents.searchNameOrIdPlaceholder', 'Search by name or ID')}
           className="h-11 rounded-full border-white/55 bg-white/34 pl-9 pr-4 text-sm text-stone-700 placeholder:text-stone-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] focus-visible:ring-stone-500/30"
         />
         {searchQuery && (
@@ -69,7 +71,7 @@ export function SearchSection({
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-stone-950">{result.student.name}</p>
                     <p className="text-xs text-stone-500">
-                      {result.blockName} • Floor {result.floorLevel} • Room {result.roomNumber}
+                      {result.blockName} • {t('platformResidents.floorLabel', 'Floor')} {result.floorLevel} • {t('platformResidents.roomLabel', 'Room')} {result.roomNumber}
                     </p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-stone-400" />
@@ -87,7 +89,7 @@ export function SearchSection({
         className="h-11 px-5 rounded-full bg-[#c3a26c] text-white font-medium text-sm shadow-sm hover:bg-[#b08f5a] transition flex items-center gap-2"
       >
         <Search className="h-4 w-4" />
-        Search
+        {t('platformResidents.searchBtn', 'Search')}
       </motion.button>
     </div>
   );

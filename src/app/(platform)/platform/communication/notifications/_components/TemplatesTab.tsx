@@ -7,12 +7,14 @@ import { cn } from '@/lib/utils';
 import { PriorityBadge } from './PriorityBadge';
 import { NotificationTemplate, NotificationPriority, NotificationDelivery } from './types';
 import { notificationTemplates } from './mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface TemplatesTabProps {
   onUseTemplate?: (template: NotificationTemplate) => void;
 }
 
 export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [localSearch, setLocalSearch] = useState('');
   const [templates, setTemplates] = useState(notificationTemplates);
@@ -74,15 +76,15 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
   };
   
   const priorityOptions = [
-    { value: 'normal', label: 'Normal', bgColor: 'bg-blue-200', textColor: 'text-blue-800' },
-    { value: 'important', label: 'Important', bgColor: 'bg-amber-200', textColor: 'text-amber-800' },
-    { value: 'emergency', label: 'Emergency', bgColor: 'bg-red-200', textColor: 'text-red-800' },
+    { value: 'normal', label: t('platformComm.priorityNormal', 'Normal'), bgColor: 'bg-blue-200', textColor: 'text-blue-800' },
+    { value: 'important', label: t('platformComm.priorityImportant', 'Important'), bgColor: 'bg-amber-200', textColor: 'text-amber-800' },
+    { value: 'emergency', label: t('platformComm.priorityEmergency', 'Emergency'), bgColor: 'bg-red-200', textColor: 'text-red-800' },
   ];
   
   const deliveryOptions = [
-    { value: 'inapp', label: 'In-app Only' },
-    { value: 'email', label: 'Email Only' },
-    { value: 'both', label: 'Both' },
+    { value: 'inapp', label: t('platformComm.inAppOnly', 'In-app Only') },
+    { value: 'email', label: t('platformComm.emailOnly', 'Email Only') },
+    { value: 'both', label: t('platformComm.bothLabel', 'Both') },
   ];
   
   return (
@@ -96,7 +98,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-            placeholder="Search templates..."
+            placeholder={t('platformComm.searchTemplatesPlaceholder', 'Search templates...')}
             className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-9 pr-3 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
           />
         </div>
@@ -105,7 +107,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
           className="rounded-xl bg-[#c3a26c] px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-[#b08f5a] transition flex items-center gap-2"
         >
           <Search className="h-4 w-4" />
-          Search
+          {t('platformComm.searchBtn', 'Search')}
         </button>
         {searchQuery && (
           <button
@@ -113,7 +115,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
             className="rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm text-stone-600 hover:bg-stone-50 transition flex items-center gap-2"
           >
             <X className="h-4 w-4" />
-            Clear
+            {t('platformComm.clearBtn', 'Clear')}
           </button>
         )}
       </div>
@@ -128,12 +130,12 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
               </button>
               <div className="flex items-center gap-3">
                 <Edit className="h-5 w-5 text-[#c3a26c]" />
-                <h2 className="text-xl font-semibold tracking-tight text-stone-950">Edit Template</h2>
+                <h2 className="text-xl font-semibold tracking-tight text-stone-950">{t('platformComm.editTemplateTitle', 'Edit Template')}</h2>
               </div>
             </div>
             <div className="p-6 space-y-5">
               <div>
-                <label className="text-sm font-medium text-stone-700 block mb-1">Template Name</label>
+                <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.templateNameLabel', 'Template Name')}</label>
                 <input
                   type="text"
                   value={editForm.title || ''}
@@ -142,7 +144,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-stone-700 block mb-1">Message</label>
+                <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.messageRequired', 'Message')}</label>
                 <textarea
                   value={editForm.message || ''}
                   onChange={(e) => setEditForm({ ...editForm, message: e.target.value })}
@@ -150,12 +152,12 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                   className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm resize-none"
                 />
                 {editForm.variables && editForm.variables.length > 0 && (
-                  <p className="text-xs text-stone-400 mt-1">Variables: {editForm.variables.join(', ')}</p>
+                  <p className="text-xs text-stone-400 mt-1">{t('platformComm.variablesPrefix', 'Variables:')} {editForm.variables.join(', ')}</p>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-stone-700 block mb-1">Priority</label>
+                  <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.priorityLabel', 'Priority')}</label>
                   <select
                     value={editForm.priority || 'normal'}
                     onChange={(e) => setEditForm({ ...editForm, priority: e.target.value as NotificationPriority })}
@@ -167,7 +169,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-stone-700 block mb-1">Delivery</label>
+                  <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.deliveryLabel', 'Delivery')}</label>
                   <select
                     value={editForm.delivery || 'both'}
                     onChange={(e) => setEditForm({ ...editForm, delivery: e.target.value as NotificationDelivery })}
@@ -185,13 +187,13 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                   className="flex-1 rounded-xl bg-[#c3a26c] py-2.5 text-sm font-semibold text-white hover:bg-[#b08f5a] transition flex items-center justify-center gap-2"
                 >
                   <Save className="h-4 w-4" />
-                  Save Changes
+                  {t('common.save', 'Save Changes')}
                 </button>
                 <button
                   onClick={() => setEditingTemplate(null)}
                   className="flex-1 rounded-xl border border-stone-300 bg-white/50 py-2.5 text-sm font-semibold text-stone-700 hover:bg-white transition"
                 >
-                  Cancel
+                  {t('common.cancel', 'Cancel')}
                 </button>
               </div>
             </div>
@@ -236,15 +238,15 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
             <p className="text-xs text-stone-500 line-clamp-3 mb-3">{template.message}</p>
             <div className="flex items-center justify-between pt-2 border-t border-stone-100">
               <div className="text-xs text-stone-400">
-                {template.delivery === 'both' ? 'In-app + Email' : template.delivery}
-                {template.variables && template.variables.length > 0 && ` • ${template.variables.length} variables`}
+                {template.delivery === 'both' ? t('platformComm.inAppPlusEmail', 'In-app + Email') : template.delivery === 'email' ? t('platformComm.emailLabel', 'Email') : t('platformComm.inAppLabel', 'In-App')}
+                {template.variables && template.variables.length > 0 && ` • ${template.variables.length} ${t('platformComm.variablesCountSuffix', 'variables')}`}
               </div>
               <button
                 onClick={() => handleUseTemplate(template)}
                 className="rounded-lg bg-[#c3a26c] px-3 py-1 text-xs font-semibold text-white hover:bg-[#b08f5a] transition flex items-center gap-1"
               >
                 <Eye className="h-3 w-3" />
-                Use Template
+                {t('platformComm.useTemplateBtn', 'Use Template')}
               </button>
             </div>
           </div>

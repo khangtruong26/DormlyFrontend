@@ -13,8 +13,10 @@ import type { BuildingNodeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useAuth } from '@/app/(auth)/context/auth-context';
 import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export function FloorsTab() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const roles = user?.roles?.length
     ? normalizeRoleNames(user.roles)
@@ -134,13 +136,13 @@ export function FloorsTab() {
     if (deletingId) {
       try {
         await buildingService.deleteNode(deletingId);
-        toast.success('Floor deleted successfully.');
+        toast.success(t('platformSettings.floorDeletedSuccess', 'Floor deleted successfully.'));
         setFloors((prev) => prev.filter((f) => f.id !== deletingId));
       } catch (err: unknown) {
         const msg =
           (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
           (err instanceof Error ? err.message : null) ||
-          'Failed to delete floor.';
+          t('platformSettings.floorDeleteFailed', 'Failed to delete floor.');
         toast.error(msg);
       } finally {
         setDeletingId(null);
@@ -231,7 +233,7 @@ export function FloorsTab() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              {floors.length} Floors Total
+              {floors.length} {t('platformSettings.floorsTotalUnit', 'Floors Total')}
             </span>
             {isLoading && <Loader2 className="h-4 w-4 animate-spin text-[#c3a26c]" />}
           </div>
@@ -241,7 +243,7 @@ export function FloorsTab() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              Sync API
+              {t('platformSettings.syncApi', 'Sync API')}
             </button>
             {isAdmin && (
               <button
@@ -249,7 +251,7 @@ export function FloorsTab() {
                 className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
               >
                 <Plus className="h-4 w-4" />
-                Add Floor
+                {t('platformSettings.addFloorBtn', 'Add Floor')}
               </button>
             )}
           </div>
@@ -259,13 +261,13 @@ export function FloorsTab() {
         {isLoading ? (
           <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>Loading floors from API...</span>
+            <span>{t('platformSettings.loadingFloors', 'Loading floors from API...')}</span>
           </div>
         ) : floorsByBlock.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
             <Layers className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">No floors found in API.</p>
-            <p className="text-xs text-stone-400 mt-1">Click &quot;Add Floor&quot; to configure levels inside your blocks.</p>
+            <p className="text-sm font-medium">{t('platformSettings.noFloorsFound', 'No floors found in API.')}</p>
+            <p className="text-xs text-stone-400 mt-1">{t('platformSettings.noFloorsHint', 'Click "Add Floor" to configure levels inside your blocks.')}</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -282,7 +284,7 @@ export function FloorsTab() {
                       {block.code}
                     </span>
                   </div>
-                  <span className="text-xs text-stone-500">{block.floors.length} Floors</span>
+                  <span className="text-xs text-stone-500">{block.floors.length} {t('platformSettings.floorsColLabel', 'Floors')}</span>
                 </div>
 
                 {/* Floors Grid */}
@@ -295,7 +297,7 @@ export function FloorsTab() {
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2">
                           <Layers className="h-4 w-4 text-[#c3a26c]" />
-                          <span className="font-semibold text-stone-800">Floor {floor.level}</span>
+                          <span className="font-semibold text-stone-800">{t('platformSettings.floorPrefix', 'Floor')} {floor.level}</span>
                         </div>
                         <span
                           className={cn(
@@ -311,7 +313,7 @@ export function FloorsTab() {
                       <p className="text-xs text-stone-500 line-clamp-1">{floor.description}</p>
 
                       <div className="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-white/30">
-                        <span>{floor.roomCount} Rooms</span>
+                        <span>{floor.roomCount} {t('platformSettings.roomsColLabel', 'Rooms')}</span>
                         {isAdmin && (
                           <div className="flex gap-1">
                             <button
@@ -352,8 +354,8 @@ export function FloorsTab() {
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleDeleteConfirm}
-        title="Delete Floor"
-        message="Are you sure you want to delete this floor? This will permanently remove all associated rooms."
+        title={t('platformSettings.deleteFloorTitle', 'Delete Floor')}
+        message={t('platformSettings.deleteFloorMsg', 'Are you sure you want to delete this floor? This will permanently remove all associated rooms.')}
       />
     </>
   );

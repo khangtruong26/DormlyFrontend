@@ -4,6 +4,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -20,12 +21,15 @@ export function ConfirmModal({
   isOpen,
   title,
   message,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   confirmVariant = 'danger',
   onConfirm,
   onClose,
 }: ConfirmModalProps) {
+  const { t } = useLanguage();
+  const displayConfirm = confirmText ?? t('common.confirm', 'Confirm');
+  const displayCancel = cancelText ?? t('common.cancel', 'Cancel');
   const variantStyles = {
     danger: 'bg-red-500 hover:bg-red-600',
     warning: 'bg-amber-500 hover:bg-amber-600',
@@ -67,13 +71,13 @@ export function ConfirmModal({
                   onClick={onConfirm}
                   className={cn("flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition", variantStyles[confirmVariant])}
                 >
-                  {confirmText}
+                  {displayConfirm}
                 </button>
                 <button
                   onClick={onClose}
                   className="flex-1 rounded-xl border border-stone-300 bg-white/50 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-white transition"
                 >
-                  {cancelText}
+                  {displayCancel}
                 </button>
               </div>
             </div>

@@ -99,7 +99,7 @@ function AccountsContent() {
           const docs = uDocs.length > 0
             ? uDocs.map((d) => ({
                 id: d.id,
-                name: d.documentType === 'CITIZEN_ID' ? 'Citizen ID / CCCD' : d.documentType === 'STUDENT_CARD' ? 'Student Card' : d.fileName,
+                name: d.documentType === 'CITIZEN_ID' ? t('platformResidents.citizenIdDoc', 'Citizen ID / CCCD') : d.documentType === 'STUDENT_CARD' ? t('platformResidents.studentCardDoc', 'Student Card') : d.fileName,
                 status: (d.status === 'APPROVED' ? 'verified' : d.status === 'REJECTED' ? 'rejected' : 'pending') as any,
                 url: d.fileName ? userDocumentService.getDocumentUrl(d.fileName) : undefined,
               }))
@@ -115,14 +115,14 @@ function AccountsContent() {
 
           return {
             id: u.id,
-            name: u.fullName || 'Student Applicant',
+            name: u.fullName || t('platformResidents.studentApplicant', 'Student Applicant'),
             email: u.email,
             major: prof?.major || 'Software Engineering',
             year: prof?.startYear ? `${new Date().getFullYear() - prof.startYear + 1}th Year` : '1st Year',
             submittedDate: formattedDate,
             documents: docs,
             status: appStatus,
-            rejectReason: hasRejected ? 'Document needs re-verification' : undefined,
+            rejectReason: hasRejected ? t('platformResidents.docNeedsReverification', 'Document needs re-verification') : undefined,
             isActive: u.isActive ?? false,
             roles: u.roles || [],
           };
@@ -190,10 +190,10 @@ function AccountsContent() {
   const handleApprove = async (id: string) => {
     try {
       await userService.toggleStatus(id);
-      toast.success('Đã duyệt tài khoản và kích hoạt truy cập!');
+      toast.success(t('platformResidents.approveAccountSuccess', 'Account approved and access activated!'));
     } catch (e: any) {
       console.warn(e);
-      toast.error('Duyệt tài khoản thất bại!');
+      toast.error(t('platformResidents.approveAccountFailed', 'Failed to approve account!'));
     }
     setApplications((prev) =>
       prev.map((app) =>
@@ -212,25 +212,25 @@ function AccountsContent() {
   const handleToggleAccountStatus = async (id: string, currentActive: boolean) => {
     try {
       const updated = await userService.toggleStatus(id);
-      toast.success(updated.isActive ? 'Đã kích hoạt tài khoản!' : 'Đã khóa tài khoản!');
+      toast.success(updated.isActive ? t('platformResidents.activateAccountSuccess', 'Account activated!') : t('platformResidents.deactivateAccountSuccess', 'Account deactivated!'));
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, isActive: updated.isActive } : app))
       );
     } catch (e: any) {
       console.error('Failed to toggle status:', e);
-      toast.error('Cập nhật trạng thái thất bại!');
+      toast.error(t('platformResidents.toggleStatusFailed', 'Failed to update account status!'));
     }
   };
 
   const handleReject = async (id: string, reason?: string) => {
-    toast.info('Đã từ chối đơn đăng ký tài khoản');
+    toast.info(t('platformResidents.rejectAccountInfo', 'Account registration rejected'));
     setApplications((prev) =>
       prev.map((app) =>
         app.id === id
           ? {
               ...app,
               status: 'rejected' as const,
-              rejectReason: reason || 'Incomplete registration documents',
+              rejectReason: reason || t('platformResidents.incompleteDocsReason', 'Incomplete registration documents'),
             }
           : app
       )
@@ -239,19 +239,19 @@ function AccountsContent() {
 
   const tabConfig: Record<TabType, { label: string; icon: React.ReactNode; color: string; count: number }> = {
     pending: {
-      label: t('common.pending', 'Under Review'),
+      label: t('platformResidents.underReview', 'Under Review'),
       icon: <Clock className="h-4 w-4" />,
       color: 'text-amber-600',
       count: applications.filter((a) => a.status === 'pending').length,
     },
     approved: {
-      label: t('common.active', 'Approved'),
+      label: t('platformResidents.approved', 'Approved'),
       icon: <Check className="h-4 w-4" />,
       color: 'text-emerald-600',
       count: applications.filter((a) => a.status === 'approved').length,
     },
     rejected: {
-      label: t('common.inactive', 'Rejected'),
+      label: t('platformResidents.rejected', 'Rejected'),
       icon: <X className="h-4 w-4" />,
       color: 'text-red-600',
       count: applications.filter((a) => a.status === 'rejected').length,
@@ -294,19 +294,19 @@ function AccountsContent() {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <UserCheck className="h-3.5 w-3.5" />
-              {t('platform.residents', 'Resident Applications')}
+              {t('platformResidents.residentApplications', 'Resident Applications')}
             </div>
             <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-              {t('platform.residentAccounts', 'Account Requests')}
+              {t('platformResidents.accountRequests', 'Account Requests')}
             </h1>
             <p className="mt-2 text-sm text-stone-600">
-              {t('platform.profileAndStatus', 'Review and verify identity documents and student admissions.')}
+              {t('platformResidents.accountRequestsDesc', 'Review and verify identity documents and student admissions.')}
             </p>
           </div>
           {isLoading && (
             <div className="flex items-center gap-2 text-xs text-stone-500">
               <Loader2 className="h-4 w-4 animate-spin" />
-              {t('common.loading', 'Syncing accounts...')}
+              {t('platformResidents.syncingAccounts', 'Syncing accounts...')}
             </div>
           )}
         </div>
@@ -317,7 +317,7 @@ function AccountsContent() {
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <Input
               type="text"
-              placeholder={t('platform.searchUserPlaceholder', 'Search by student name, email, major...')}
+              placeholder={t('platformResidents.searchAccountsPlaceholder', 'Search by student name, email, major...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 rounded-xl border-white/60 bg-white/40 backdrop-blur-sm"
@@ -387,27 +387,27 @@ function AccountsContent() {
                           className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition"
                         >
                           <Check className="h-3.5 w-3.5" />
-                          Approve
+                          {t('platformResidents.approve', 'Approve')}
                         </button>
                         <button
                           onClick={() => handleReject(app.id)}
                           className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 transition"
                         >
                           <X className="h-3.5 w-3.5" />
-                          Reject
+                          {t('platformResidents.reject', 'Reject')}
                         </button>
                       </>
                     )}
                     {app.status === 'approved' && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800">
                         <Check className="h-3 w-3" />
-                        Approved
+                        {t('platformResidents.approved', 'Approved')}
                       </span>
                     )}
                     {app.status === 'rejected' && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">
                         <X className="h-3 w-3" />
-                        Rejected
+                        {t('platformResidents.rejected', 'Rejected')}
                       </span>
                     )}
 
@@ -420,17 +420,17 @@ function AccountsContent() {
                           ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                           : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
                       )}
-                      title="Bấm để bật/tắt kích hoạt tài khoản"
+                      title={t('platformResidents.toggleAccountTooltip', 'Click to toggle account activation')}
                     >
                       {app.isActive ? (
                         <>
                           <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-                          <span>Active</span>
+                          <span>{t('platformResidents.active', 'Active')}</span>
                         </>
                       ) : (
                         <>
                           <UserX className="h-3.5 w-3.5 text-amber-600" />
-                          <span>Inactive</span>
+                          <span>{t('platformResidents.inactive', 'Inactive')}</span>
                         </>
                       )}
                     </button>
@@ -439,7 +439,7 @@ function AccountsContent() {
 
                 {/* Documents preview */}
                 <div className="mt-3 pt-3 border-t border-white/40 flex items-center gap-4 flex-wrap text-xs text-stone-600">
-                  <span className="font-medium text-stone-500">Documents:</span>
+                  <span className="font-medium text-stone-500">{t('platformResidents.documentsLabel', 'Documents')}:</span>
                   {app.documents.map((doc, idx) => (
                     <span
                       key={idx}
@@ -457,14 +457,14 @@ function AccountsContent() {
                     </span>
                   ))}
                   {app.rejectReason && (
-                    <p className="w-full text-xs text-red-600 italic mt-1">Note: {app.rejectReason}</p>
+                    <p className="w-full text-xs text-red-600 italic mt-1">{t('platformResidents.noteLabel', 'Note')}: {app.rejectReason}</p>
                   )}
                 </div>
               </div>
             ))
           ) : (
             <div className="rounded-2xl border border-white/50 bg-white/20 p-12 text-center text-sm text-stone-500">
-              No applications found for this tab.
+              {t('platformResidents.noApplicationsFound', 'No applications found for this tab.')}
             </div>
           )}
         </div>

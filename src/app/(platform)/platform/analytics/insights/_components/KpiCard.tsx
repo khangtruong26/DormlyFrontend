@@ -26,51 +26,51 @@ export function KpiCard({ data, index }: KpiCardProps) {
       case 'Phiếu Đã Hoàn Thành':
       case 'Completed Tickets':
       case 'Resolved Tickets':
-        return t('common.completed', 'Completed Tickets');
+        return t('platformAnalytics.kpiCompletedTickets', 'Completed Tickets');
       case 'Độ Tuần Thủ SLA':
       case 'SLA Compliance':
-        return t('platform.systemHealth', 'SLA Compliance');
+        return t('platformAnalytics.kpiSlaCompliance', 'SLA Compliance');
       case 'Thời Gian Phản Hồi TB':
       case 'Avg Response Time':
-        return t('platform.liveOperations', 'Avg Response Time');
+        return t('platformAnalytics.kpiAvgResponseTime', 'Avg Response Time');
       case 'Điểm Hài Lòng Cư Dân':
       case 'Resident Satisfaction':
-        return t('platform.residents', 'Resident Satisfaction');
+        return t('platformAnalytics.kpiResidentSatisfaction', 'Resident Satisfaction');
       case 'Phiếu Mới Cần Xử Lý':
       case 'New Tickets':
-        return t('student.tabOpen', 'New Tickets');
+        return t('platformAnalytics.kpiNewTickets', 'New Tickets');
       case 'Đang Được Tiến Hành':
       case 'In Progress':
-        return t('common.inProgress', 'In Progress');
+        return t('platformAnalytics.kpiInProgress', 'In Progress');
       case 'Đã Hoàn Tất Xử Lý':
-        return t('common.completed', 'Completed');
+        return t('platformAnalytics.kpiCompleted', 'Completed');
       case 'Yêu Cầu Chuyển Phòng':
       case 'Room Transfer Requests':
-        return t('student.catTransfer', 'Room Transfer Requests');
+        return t('platformAnalytics.kpiRoomTransfers', 'Room Transfer Requests');
       case 'Tổng Sinh viên':
       case 'Total Residents':
-        return t('platform.totalStudents', 'Total Residents');
+        return t('platformAnalytics.kpiTotalResidents', 'Total Residents');
       case 'Tỷ lệ Lấp đầy':
       case 'Occupancy Rate':
-        return t('platform.occupancyRate', 'Occupancy Rate');
+        return t('platformAnalytics.kpiOccupancyRate', 'Occupancy Rate');
       case 'Phiếu Hỗ trợ Đang xử lý':
       case 'Active Tickets':
-        return t('platform.maintenanceTickets', 'Active Tickets');
+        return t('platformAnalytics.kpiActiveTickets', 'Active Tickets');
       case 'Chỗ trống Khả dụng':
       case 'Available Beds':
-        return t('platform.availableRooms', 'Available Beds');
+        return t('platformAnalytics.kpiAvailableBeds', 'Available Beds');
       case 'Sinh viên Đang cư trú':
       case 'Resident Students':
-        return t('platform.activeResidents', 'Resident Students');
+        return t('platformAnalytics.kpiResidentStudents', 'Resident Students');
       case 'Hồ sơ Đã xác thực':
       case 'Verified Profiles':
-        return t('platform.profileAndStatus', 'Verified Profiles');
+        return t('platformAnalytics.kpiVerifiedProfiles', 'Verified Profiles');
       case 'Chuyển phòng Thành công':
       case 'Successful Transfers':
-        return t('student.catTransfer', 'Successful Transfers');
+        return t('platformAnalytics.kpiSuccessfulTransfers', 'Successful Transfers');
       case 'Đăng ký mới Tháng này':
       case 'New Registrations':
-        return t('platform.residentAccounts', 'New Registrations');
+        return t('platformAnalytics.kpiNewRegistrations', 'New Registrations');
       default:
         return label;
     }
@@ -78,7 +78,7 @@ export function KpiCard({ data, index }: KpiCardProps) {
 
   const getLocalizedValue = (val: number | string | null | undefined) => {
     if (val === null || val === undefined) {
-      return 'Chưa đủ dữ liệu.';
+      return t('platformAnalytics.insufficientData', 'Insufficient data.');
     }
     if (typeof val === 'string') {
       if (language === 'en') {

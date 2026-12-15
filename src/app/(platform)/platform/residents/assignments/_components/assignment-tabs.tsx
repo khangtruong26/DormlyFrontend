@@ -23,13 +23,13 @@ export function AssignmentTabs({ activeTab, onTabChange, counts }: AssignmentTab
 
   const tabConfig: Record<TabType, { keyPath: string; defaultLabel: string; icon: React.ReactNode; color: string }> = {
     pending: {
-      keyPath: 'common.pending',
+      keyPath: 'platformResidents.pending',
       defaultLabel: 'Pending',
       icon: <Clock className="h-4 w-4" />,
       color: 'text-amber-600',
     },
     rejected: {
-      keyPath: 'common.urgent',
+      keyPath: 'platformResidents.rejected',
       defaultLabel: 'Rejected',
       icon: <XCircle className="h-4 w-4" />,
       color: 'text-red-600',

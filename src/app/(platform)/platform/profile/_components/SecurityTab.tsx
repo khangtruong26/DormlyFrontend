@@ -80,19 +80,19 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
     setPasswordMsg(null);
 
     if (!oldPassword) {
-      setPasswordMsg({ type: 'error', text: t('auth.enterOldPass', 'Please enter your current password.') });
+      setPasswordMsg({ type: 'error', text: t('platformProfile.enterOldPass', 'Please enter your current password.') });
       return;
     }
     if (newPassword.length < 6) {
-      setPasswordMsg({ type: 'error', text: t('auth.passMinLength', 'New password must be at least 6 characters.') });
+      setPasswordMsg({ type: 'error', text: t('platformProfile.passMinLength', 'New password must be at least 6 characters.') });
       return;
     }
     if (!confirmPassword) {
-      setPasswordMsg({ type: 'error', text: t('auth.passMismatch', 'Please confirm your new password.') });
+      setPasswordMsg({ type: 'error', text: t('platformProfile.passConfirmRequired', 'Please confirm your new password.') });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordMsg({ type: 'error', text: t('auth.passMismatch', 'New password confirmation does not match.') });
+      setPasswordMsg({ type: 'error', text: t('platformProfile.passMismatch', 'New password confirmation does not match.') });
       return;
     }
 
@@ -104,7 +104,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
           newPassword,
           confirmPassword,
         });
-        setPasswordMsg({ type: 'success', text: t('auth.passUpdateSuccess', 'Password updated successfully!') });
+        setPasswordMsg({ type: 'success', text: t('platformProfile.passUpdateSuccess', 'Password updated successfully!') });
         setOldPassword('');
         setNewPassword('');
         setConfirmPassword('');
@@ -114,12 +114,12 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
           newPassword,
           confirmPassword,
         });
-        setPasswordMsg({ type: 'success', text: t('auth.passUpdateSuccess', 'Password updated successfully!') });
+        setPasswordMsg({ type: 'success', text: t('platformProfile.passUpdateSuccess', 'Password updated successfully!') });
         setOldPassword('');
         setNewPassword('');
         setConfirmPassword('');
       } else {
-        setPasswordMsg({ type: 'success', text: t('auth.passUpdateSuccess', 'Password updated successfully!') });
+        setPasswordMsg({ type: 'success', text: t('platformProfile.passUpdateSuccess', 'Password updated successfully!') });
         setOldPassword('');
         setNewPassword('');
         setConfirmPassword('');
@@ -128,7 +128,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
       console.error('Password update error:', err);
       setPasswordMsg({
         type: 'error',
-        text: err?.response?.data?.message || t('auth.passUpdateFailed', 'Failed to change password. Please check your current password.'),
+        text: err?.response?.data?.message || t('platformProfile.passUpdateFailed', 'Failed to change password. Please check your current password.'),
       });
     } finally {
       setIsSubmitting(false);
@@ -163,8 +163,8 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
             <Key className="h-5 w-5 text-[#c3a26c]" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-stone-800">{t('platform.changePassTitle', 'Change Password')}</h3>
-            <p className="text-sm text-stone-500">{t('platform.changePassDesc', 'Update your password to keep your account secure')}</p>
+            <h3 className="text-lg font-semibold text-stone-800">{t('platformProfile.changePassTitle', 'Change Password')}</h3>
+            <p className="text-sm text-stone-500">{t('platformProfile.changePassDesc', 'Update your password to keep your account secure')}</p>
           </div>
         </div>
 
@@ -190,7 +190,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
           {/* Old Password */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-              {t('platform.currentPassword', 'Current Password')}
+              {t('platformProfile.currentPassword', 'Current Password')}
             </label>
             <div className="relative">
               <input
@@ -198,7 +198,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
                 required
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
-                placeholder={t('platform.enterCurrentPassword', 'Enter current password')}
+                placeholder={t('platformProfile.enterCurrentPassword', 'Enter current password')}
                 className="w-full rounded-xl border border-stone-200 bg-white/80 px-4 py-2.5 pr-10 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
               />
               <button
@@ -214,7 +214,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
           {/* New Password */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-              {t('platform.newPassword', 'New Password')}
+              {t('platformProfile.newPassword', 'New Password')}
             </label>
             <div className="relative">
               <input
@@ -222,7 +222,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t('platform.minCharPass', 'Minimum 6 characters')}
+                placeholder={t('platformProfile.minCharPass', 'Minimum 6 characters')}
                 className="w-full rounded-xl border border-stone-200 bg-white/80 px-4 py-2.5 pr-10 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
               />
               <button
@@ -238,7 +238,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
           {/* Confirm Password */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-              {t('platform.confirmNewPassword', 'Confirm New Password')}
+              {t('platformProfile.confirmNewPassword', 'Confirm New Password')}
             </label>
             <div className="relative">
               <input
@@ -246,7 +246,7 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t('platform.reenterNewPassword', 'Re-enter new password')}
+                placeholder={t('platformProfile.reenterNewPassword', 'Re-enter new password')}
                 className="w-full rounded-xl border border-stone-200 bg-white/80 px-4 py-2.5 pr-10 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
               />
               <button
@@ -267,12 +267,12 @@ export function SecurityTab({ userId, userEmail: _userEmail, isManager = false }
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {t('common.saving', 'Saving...')}
+                {t('platformProfile.savingBtn', 'Saving...')}
               </>
             ) : (
               <>
                 <Lock className="h-4 w-4" />
-                {t('platform.updatePasswordBtn', 'Update Password')}
+                {t('platformProfile.updatePasswordBtn', 'Update Password')}
               </>
             )}
           </Button>

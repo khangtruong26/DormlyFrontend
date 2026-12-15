@@ -4,6 +4,7 @@
 import { AlertCircle, AlertTriangle, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NotificationPriority } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface PriorityBadgeProps {
   priority: NotificationPriority;
@@ -11,9 +12,10 @@ interface PriorityBadgeProps {
 }
 
 export function PriorityBadge({ priority, size = 'md' }: PriorityBadgeProps) {
+  const { t } = useLanguage();
   const config = {
     normal: {
-      label: 'Normal',
+      label: t('platformComm.priorityNormal', 'Normal'),
       icon: Info,
       bgColor: 'bg-blue-200',
       textColor: 'text-blue-800',
@@ -21,7 +23,7 @@ export function PriorityBadge({ priority, size = 'md' }: PriorityBadgeProps) {
       iconColor: 'text-blue-600',
     },
     important: {
-      label: 'Important',
+      label: t('platformComm.priorityImportant', 'Important'),
       icon: AlertCircle,
       bgColor: 'bg-amber-200',
       textColor: 'text-amber-800',
@@ -29,7 +31,7 @@ export function PriorityBadge({ priority, size = 'md' }: PriorityBadgeProps) {
       iconColor: 'text-amber-600',
     },
     emergency: {
-      label: 'Emergency',
+      label: t('platformComm.priorityEmergency', 'Emergency'),
       icon: AlertTriangle,
       bgColor: 'bg-red-200',
       textColor: 'text-red-800',

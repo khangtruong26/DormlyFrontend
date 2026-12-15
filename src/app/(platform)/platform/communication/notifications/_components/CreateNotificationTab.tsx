@@ -72,7 +72,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
         });
       }
 
-      toast.success(t('platform.notificationSent', 'Notification published successfully!'));
+      toast.success(t('platformComm.notificationSent', 'Notification published successfully!'));
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);
@@ -85,7 +85,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
       }, 2000);
     } catch (err: any) {
       console.error('Failed to send notification:', err);
-      toast.error(err?.response?.data?.message || t('platform.notificationFailed', 'Failed to send notification. Please check details!'));
+      toast.error(err?.response?.data?.message || t('platformComm.notificationFailed', 'Failed to send notification. Please check details!'));
     } finally {
       setIsSending(false);
     }
@@ -94,9 +94,9 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
   const isValid = title.trim() && message.trim();
 
   const priorityConfig = {
-    normal: { label: 'Normal', bgColor: 'bg-blue-200', textColor: 'text-blue-800', borderColor: 'border-blue-300' },
-    important: { label: 'Important', bgColor: 'bg-amber-200', textColor: 'text-amber-800', borderColor: 'border-amber-300' },
-    emergency: { label: 'Emergency', bgColor: 'bg-red-200', textColor: 'text-red-800', borderColor: 'border-red-300' },
+    normal: { label: t('platformComm.priorityNormal', 'Normal'), bgColor: 'bg-blue-200', textColor: 'text-blue-800', borderColor: 'border-blue-300' },
+    important: { label: t('platformComm.priorityImportant', 'Important'), bgColor: 'bg-amber-200', textColor: 'text-amber-800', borderColor: 'border-amber-300' },
+    emergency: { label: t('platformComm.priorityEmergency', 'Emergency'), bgColor: 'bg-red-200', textColor: 'text-red-800', borderColor: 'border-red-300' },
   };
 
   return (
@@ -105,24 +105,24 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
       <div className="lg:col-span-2 space-y-5">
         {/* Title */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Title *</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.titleRequired', 'Title *')}</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g., Water Maintenance Schedule"
+            placeholder={t('platformComm.titlePlaceholder', 'e.g., Water Maintenance Schedule')}
             className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
           />
         </div>
 
         {/* Message */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Message *</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.messageRequired', 'Message *')}</label>
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={5}
-            placeholder="Write your notification message here..."
+            placeholder={t('platformComm.messagePlaceholder', 'Write your notification message here...')}
             className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30 resize-none"
           />
         </div>
@@ -130,7 +130,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
         {/* Priority & Delivery */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-stone-700 block mb-1">Priority</label>
+            <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.priorityLabel', 'Priority')}</label>
             <div className="flex gap-2">
               {(['normal', 'important', 'emergency'] as NotificationPriority[]).map((p) => (
                 <button
@@ -138,20 +138,20 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
                   type="button"
                   onClick={() => setPriority(p)}
                   className={cn(
-                    "flex-1 py-2 px-3 rounded-xl text-xs font-medium border transition-all capitalize",
+                    "flex-1 py-2 px-3 rounded-xl text-xs font-medium border transition-all",
                     priority === p
                       ? `${priorityConfig[p].bgColor} ${priorityConfig[p].textColor} ${priorityConfig[p].borderColor}`
                       : "border-stone-200 text-stone-600 hover:bg-stone-50"
                   )}
                 >
-                  {p}
+                  {priorityConfig[p].label}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-sm font-medium text-stone-700 block mb-1">Delivery Channels</label>
+            <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformComm.deliveryChannelsLabel', 'Delivery Channels')}</label>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -164,7 +164,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
                 )}
               >
                 <Bell className="h-3.5 w-3.5" />
-                In-App
+                {t('platformComm.inAppLabel', 'In-App')}
               </button>
               <button
                 type="button"
@@ -177,7 +177,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
                 )}
               >
                 <Mail className="h-3.5 w-3.5" />
-                Email
+                {t('platformComm.emailLabel', 'Email')}
               </button>
               <button
                 type="button"
@@ -189,7 +189,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
                     : "border-stone-200 text-stone-600 hover:bg-stone-50"
                 )}
               >
-                Both
+                {t('platformComm.bothLabel', 'Both')}
               </button>
             </div>
           </div>
@@ -212,15 +212,15 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
             )}
           >
             {isSending ? (
-              <span>Sending...</span>
+              <span>{t('platformComm.sendingBtn', 'Sending...')}</span>
             ) : showSuccess ? (
               <span className="flex items-center gap-2">
-                <Check className="h-4 w-4" /> Sent Successfully!
+                <Check className="h-4 w-4" /> {t('platformComm.sentSuccessBtn', 'Sent Successfully!')}
               </span>
             ) : (
               <>
                 <Send className="h-4 w-4" />
-                Send Notification Now
+                {t('platformComm.sendNowBtn', 'Send Notification Now')}
               </>
             )}
           </button>
@@ -229,7 +229,7 @@ export const CreateNotificationTab = forwardRef<CreateNotificationTabRef>((_prop
 
       {/* Templates Sidebar */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-stone-700">Quick Templates</h3>
+        <h3 className="text-sm font-semibold text-stone-700">{t('platformComm.quickTemplatesTitle', 'Quick Templates')}</h3>
         <div className="space-y-2">
           {notificationTemplates.map((template) => (
             <button

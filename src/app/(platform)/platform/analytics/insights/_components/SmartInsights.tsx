@@ -4,6 +4,7 @@
 import { motion } from 'framer-motion';
 import { Lightbulb, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface Insight {
   id: string;
@@ -32,12 +33,14 @@ const getBgColor = (type: string) => {
   }
 };
 
-export function SmartInsights({ insights, title = "Smart Insights" }: SmartInsightsProps) {
+export function SmartInsights({ insights, title }: SmartInsightsProps) {
+  const { t } = useLanguage();
+  const displayTitle = title ?? t('platformAnalytics.smartInsightsTitle', 'Smart Insights');
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-5">
       <div className="flex items-center gap-2 mb-4">
         <Lightbulb className="h-5 w-5 text-[#c3a26c]" />
-        <h3 className="text-base font-semibold text-stone-900">{title}</h3>
+        <h3 className="text-base font-semibold text-stone-900">{displayTitle}</h3>
       </div>
       <div className="space-y-2.5">
         {insights.map((insight, idx) => (

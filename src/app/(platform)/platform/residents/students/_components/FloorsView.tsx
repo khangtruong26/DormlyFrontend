@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Layers, ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Floor } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface FloorsViewProps {
   floors: Floor[];
@@ -14,6 +15,7 @@ interface FloorsViewProps {
 }
 
 export function FloorsView({ floors, onFloorSelect, onBack, getOccupancyColor }: FloorsViewProps) {
+  const { t } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -36,13 +38,13 @@ export function FloorsView({ floors, onFloorSelect, onBack, getOccupancyColor }:
             <div className="flex flex-col items-center">
               <Layers className="h-7 w-7 text-[#c3a26c] mb-3" />
               <span className="text-2xl font-semibold text-stone-950">
-                Floor {floor.level}
+                {t('platformResidents.floorLabel', 'Floor')} {floor.level}
               </span>
               <div className="mt-2 flex items-center gap-2 text-xs text-stone-500">
-                <span>{floor.totalRooms} rooms</span>
+                <span>{floor.totalRooms} {t('platformResidents.roomsCountUnit', 'rooms')}</span>
                 <span className="h-1 w-1 rounded-full bg-stone-400" />
                 <span className={cn("font-semibold", getOccupancyColor(floor.occupancyRate))}>
-                  {floor.occupancyRate}% full
+                  {floor.occupancyRate}{t('platformResidents.fullPercentSuffix', '% full')}
                 </span>
               </div>
               <div className="mt-3 h-1.5 w-full rounded-full bg-stone-200/50 overflow-hidden">
@@ -62,7 +64,7 @@ export function FloorsView({ floors, onFloorSelect, onBack, getOccupancyColor }:
           className="flex items-center gap-2 rounded-full border border-white/55 bg-white/32 px-5 py-2.5 text-sm text-stone-600 transition hover:bg-white/45"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to Blocks
+          {t('platformResidents.backToBlocks', 'Back to Blocks')}
         </button>
       </div>
     </motion.div>

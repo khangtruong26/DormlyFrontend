@@ -72,7 +72,7 @@ export default function DocumentVerificationPage() {
         list.push({
           user: u ?? {
             id: userId,
-            fullName: `Cư dân không xác định (${userId.slice(0, 8)})`,
+            fullName: `${t("platformResidents.unknownResident", "Unknown Resident")} (${userId.slice(0, 8)})`,
             email: userId,
             isActive: false,
           },
@@ -83,7 +83,7 @@ export default function DocumentVerificationPage() {
       setStudentsWithDocs(list);
     } catch (err) {
       console.error('Failed to load documents for verification:', err);
-      toast.error(t("common.cancel", "Failed to load document list"));
+      toast.error(t("platformResidents.loadDocsFailed", "Failed to load document list"));
     } finally {
       setIsLoading(false);
     }
@@ -115,7 +115,7 @@ export default function DocumentVerificationPage() {
       await userDocumentService.setDocumentStatus(docId, {
         status: 'APPROVED' as any,
       });
-      toast.success(t("common.completed", "Document approved successfully"));
+      toast.success(t("platformResidents.docApprovedSuccess", "Document approved successfully"));
       
       setStudentsWithDocs((prev) =>
         prev.map((item) => ({
@@ -128,7 +128,7 @@ export default function DocumentVerificationPage() {
       setConfirmApproveDoc(null);
     } catch (e) {
       console.error('Failed to approve document:', e);
-      toast.error(t("common.cancel", "Document approval failed"));
+      toast.error(t("platformResidents.docApprovedFailed", "Document approval failed"));
     } finally {
       setIsProcessing(false);
     }
@@ -136,7 +136,7 @@ export default function DocumentVerificationPage() {
 
   const handleReject = async (docId: string) => {
     if (!rejectReason.trim()) {
-      toast.error(t("student.reportIssue", "Please specify rejection reason"));
+      toast.error(t("platformResidents.specifyRejectReason", "Please specify rejection reason"));
       return;
     }
     setIsProcessing(true);
@@ -145,7 +145,7 @@ export default function DocumentVerificationPage() {
         status: 'REJECTED' as any,
         rejectReason,
       });
-      toast.success(t("common.completed", "Document rejected successfully"));
+      toast.success(t("platformResidents.docRejectedSuccess", "Document rejected successfully"));
 
       setStudentsWithDocs((prev) =>
         prev.map((item) => ({
@@ -159,7 +159,7 @@ export default function DocumentVerificationPage() {
       setRejectReason('');
     } catch (e) {
       console.error('Failed to reject document:', e);
-      toast.error(t("common.cancel", "Rejection failed"));
+      toast.error(t("platformResidents.docRejectFailed", "Rejection failed"));
     } finally {
       setIsProcessing(false);
     }
@@ -213,13 +213,13 @@ export default function DocumentVerificationPage() {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <FileCheck2 className="h-3.5 w-3.5" />
-              {t("platform.residents", "Document Verification")}
+              {t("platformResidents.docVerificationBadge", "Document Verification")}
             </div>
             <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-              {t("student.contractInfo", "Resident Documents")}
+              {t("platformResidents.residentDocumentsTitle", "Resident Documents")}
             </h1>
             <p className="mt-2 text-sm text-stone-600">
-              {t("landing.heroSubtitle", "Manage student identification documents and residence verification files by folders.")}
+              {t("platformResidents.residentDocumentsDesc", "Manage student identification documents and residence verification files by folders.")}
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function DocumentVerificationPage() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition shadow-sm"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              {t("common.loading", "Sync API")}
+              {t("platformResidents.syncData", "Sync Data")}
             </button>
           </div>
         </div>
@@ -254,9 +254,9 @@ export default function DocumentVerificationPage() {
                 )}
               >
                 {status === 'ALL' && t("common.all", "ALL")}
-                {status === 'PENDING' && t("common.pending", "PENDING")}
-                {status === 'APPROVED' && t("common.completed", "APPROVED")}
-                {status === 'REJECTED' && t("common.urgent", "REJECTED")} ({getStatusCounts(status)})
+                {status === 'PENDING' && t("platformResidents.pending", "PENDING")}
+                {status === 'APPROVED' && t("platformResidents.approved", "APPROVED")}
+                {status === 'REJECTED' && t("platformResidents.rejected", "REJECTED")} ({getStatusCounts(status)})
               </button>
             ))}
           </div>
@@ -267,7 +267,7 @@ export default function DocumentVerificationPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t("common.search", "Search by name, email, phone...")}
+              placeholder={t("platformResidents.searchDocsPlaceholder", "Search by name, email, phone...")}
               className="w-full rounded-xl border border-white/60 bg-white/40 pl-9 pr-4 py-2 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
             />
           </div>
@@ -277,12 +277,12 @@ export default function DocumentVerificationPage() {
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>{t("common.loading", "Loading resident documents...")}</span>
+            <span>{t("platformResidents.loadingDocs", "Loading resident documents...")}</span>
           </div>
         ) : filteredStudents.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
             <FileText className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">{t("common.systemNormal", "No resident document folders found.")}</p>
+            <p className="text-sm font-medium">{t("platformResidents.noDocFolders", "No resident document folders found.")}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -310,9 +310,9 @@ export default function DocumentVerificationPage() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-stone-800 text-base">{user.fullName || t("student.studentPortal", "Resident")}</span>
+                          <span className="font-semibold text-stone-800 text-base">{user.fullName || t("platformDashboard.residentFallback", "Resident")}</span>
                           <span className="text-[10px] text-stone-500 bg-white/60 px-2 py-0.5 rounded border">
-                            {docs.length} {t("student.contractInfo", "files")}
+                            {docs.length} {t("platformResidents.filesCount", "files")}
                           </span>
                         </div>
                         <p className="text-xs text-stone-500 mt-0.5">{user.email} • {user.phoneNumber || '---'}</p>
@@ -326,9 +326,9 @@ export default function DocumentVerificationPage() {
                         hasPending && 'bg-amber-100 text-amber-800 border-amber-200',
                         hasRejected && 'bg-rose-100 text-rose-800 border-rose-200'
                       )}>
-                        {allApproved && t("common.completed", "COMPLETED")}
-                        {hasPending && t("common.pending", "PENDING")}
-                        {hasRejected && t("common.urgent", "REJECTED")}
+                        {allApproved && t("platformResidents.approved", "APPROVED")}
+                        {hasPending && t("platformResidents.pending", "PENDING")}
+                        {hasRejected && t("platformResidents.rejected", "REJECTED")}
                       </span>
 
                       {isExpanded ? <ChevronDown className="h-5 w-5 text-stone-400" /> : <ChevronRight className="h-5 w-5 text-stone-400" />}
@@ -357,7 +357,7 @@ export default function DocumentVerificationPage() {
                               </div>
                               {doc.rejectReason && (
                                 <p className="text-xs text-rose-600 mt-1 pl-6">
-                                  <strong>{t("common.urgent", "Rejection reason")}:</strong> {doc.rejectReason}
+                                  <strong>{t("platformResidents.rejectionReasonLabel", "Rejection reason")}:</strong> {doc.rejectReason}
                                 </p>
                               )}
                             </div>
@@ -369,7 +369,7 @@ export default function DocumentVerificationPage() {
                                 doc.status === 'REJECTED' && 'bg-rose-100 text-rose-800 border-rose-200',
                                 doc.status === 'PENDING' && 'bg-amber-100 text-amber-800 border-amber-200'
                               )}>
-                                {doc.status === 'APPROVED' ? t("common.completed", "APPROVED") : doc.status === 'REJECTED' ? t("common.urgent", "REJECTED") : t("common.pending", "PENDING")}
+                                {doc.status === 'APPROVED' ? t("platformResidents.approved", "APPROVED") : doc.status === 'REJECTED' ? t("platformResidents.rejected", "REJECTED") : t("platformResidents.pending", "PENDING")}
                               </span>
 
                               <button
@@ -381,7 +381,7 @@ export default function DocumentVerificationPage() {
                                 className="flex items-center gap-1 rounded bg-white border border-stone-300 px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-stone-50 transition"
                               >
                                 <Eye className="h-3 w-3" />
-                                {t("common.viewAll", "View")}
+                                {t("platformResidents.view", "View")}
                               </button>
 
                               {doc.status === 'PENDING' && (
@@ -392,7 +392,7 @@ export default function DocumentVerificationPage() {
                                     disabled={isProcessing}
                                     className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 transition"
                                   >
-                                    {t("common.confirm", "Approve")}
+                                    {t("platformResidents.approve", "Approve")}
                                   </button>
                                   <button
                                     type="button"
@@ -400,7 +400,7 @@ export default function DocumentVerificationPage() {
                                     disabled={isProcessing}
                                     className="rounded bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 transition"
                                   >
-                                    {t("common.cancel", "Reject")}
+                                    {t("platformResidents.reject", "Reject")}
                                   </button>
                                 </div>
                               )}
@@ -447,7 +447,7 @@ export default function DocumentVerificationPage() {
                 <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 flex items-start gap-2">
                   <AlertCircle className="h-4.5 w-4.5 shrink-0 text-rose-500 mt-0.5" />
                   <div>
-                    <span className="font-bold">{t("common.urgent", "Previous rejection reason")}: </span>
+                    <span className="font-bold">{t("platformResidents.prevRejectionReasonLabel", "Previous rejection reason")}: </span>
                     <span>{selectedPreviewDoc.rejectReason}</span>
                   </div>
                 </div>
@@ -457,7 +457,7 @@ export default function DocumentVerificationPage() {
                 {isPreviewLoading ? (
                   <div className="flex flex-col items-center gap-2 text-stone-500">
                     <Loader2 className="h-8 w-8 animate-spin text-[#c3a26c]" />
-                    <span className="text-xs">{t("common.loading", "Loading secure file...")}</span>
+                    <span className="text-xs">{t("platformResidents.loadingSecureFile", "Loading secure file...")}</span>
                   </div>
                 ) : previewBlobUrl ? (
                   <img
@@ -466,7 +466,7 @@ export default function DocumentVerificationPage() {
                     className="max-h-full max-w-full object-contain"
                   />
                 ) : (
-                  <p className="text-sm text-stone-400">{t("common.systemNormal", "No preview image available")}</p>
+                  <p className="text-sm text-stone-400">{t("platformResidents.noPreviewImage", "No preview image available")}</p>
                 )}
               </div>
 
@@ -476,7 +476,7 @@ export default function DocumentVerificationPage() {
                   onClick={() => setSelectedPreviewDoc(null)}
                   className="rounded-xl border border-stone-300 px-6 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
                 >
-                  {t("common.cancel", "Close")}
+                  {t("common.close", "Close")}
                 </button>
               </div>
             </motion.div>
@@ -496,10 +496,10 @@ export default function DocumentVerificationPage() {
             >
               <h3 className="font-bold text-base text-stone-800 flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                {t("common.confirm", "Confirm Document Approval")}
+                {t("platformResidents.confirmDocApprovalTitle", "Confirm Document Approval")}
               </h3>
               <p className="text-sm text-stone-600">
-                {t("landing.heroSubtitle", "Are you sure you want to approve document")} <strong>{confirmApproveDoc.documentType}</strong>?
+                {t("platformResidents.confirmDocApprovalDesc", "Are you sure you want to approve document")} <strong>{confirmApproveDoc.documentType}</strong>?
               </p>
               <div className="flex justify-end gap-2">
                 <button
@@ -517,7 +517,7 @@ export default function DocumentVerificationPage() {
                   className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition flex items-center gap-1.5"
                 >
                   {isProcessing && <Loader2 className="h-3 w-3 animate-spin" />}
-                  {t("common.confirm", "Approve")}
+                  {t("platformResidents.approve", "Approve")}
                 </button>
               </div>
             </motion.div>
@@ -537,16 +537,16 @@ export default function DocumentVerificationPage() {
             >
               <h3 className="font-bold text-base text-[#26231f] flex items-center gap-2">
                 <XCircle className="h-5 w-5 text-rose-600" />
-                {t("common.cancel", "Reject Document")}
+                {t("platformResidents.rejectDocTitle", "Reject Document")}
               </h3>
               <p className="text-sm text-stone-600">
-                {t("student.reportIssue", "Enter reason for rejecting document")} <strong>{rejectingDoc.documentType}</strong>.
+                {t("platformResidents.rejectDocDesc", "Enter reason for rejecting document")} <strong>{rejectingDoc.documentType}</strong>.
               </p>
               <textarea
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder={t("student.reportIssue", "Enter reason (e.g. blurry image, mismatched info, expired ID)...")}
+                placeholder={t("platformResidents.rejectDocPlaceholder", "Enter reason (e.g. blurry image, mismatched info, expired ID)...")}
                 className="w-full rounded-xl border border-stone-300 p-3 text-sm focus:border-rose-500 focus:outline-none"
               />
               <div className="flex justify-end gap-2">
@@ -568,7 +568,7 @@ export default function DocumentVerificationPage() {
                   className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 transition flex items-center gap-1.5"
                 >
                   {isProcessing && <Loader2 className="h-3 w-3 animate-spin" />}
-                  {t("common.confirm", "Reject")}
+                  {t("platformResidents.reject", "Reject")}
                 </button>
               </div>
             </motion.div>

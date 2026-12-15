@@ -460,7 +460,7 @@ export function RoomsTab() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              {filteredRooms.length} of {rooms.length} Rooms
+              {filteredRooms.length} {t('platformSettings.roomsCountOf', 'of')} {rooms.length} {t('platformSettings.roomsColLabel', 'Rooms')}
             </span>
             {isLoading && <Loader2 className="h-4 w-4 animate-spin text-[#c3a26c]" />}
           </div>
@@ -470,7 +470,7 @@ export function RoomsTab() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              Sync API
+              {t('platformSettings.syncApi', 'Sync API')}
             </button>
             {isAdmin && (
               <button
@@ -478,7 +478,7 @@ export function RoomsTab() {
                 className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
               >
                 <Plus className="h-4 w-4" />
-                Add Room
+                {t('platformSettings.addRoomBtn', 'Add Room')}
               </button>
             )}
           </div>
@@ -492,10 +492,10 @@ export function RoomsTab() {
               value={selectedBlock}
               onChange={setSelectedBlock}
               options={[
-                { value: 'all', label: 'All Blocks' },
+                { value: 'all', label: t('platformSettings.allBlocksOpt', 'All Blocks') },
                 ...blocks.map((b) => ({ value: b.id, label: b.name })),
               ]}
-              placeholder="Select Block"
+              placeholder={t('platformSettings.selectBlockPlaceholder', 'Select Block')}
               icon={Building2}
               width="w-48"
             />
@@ -505,13 +505,13 @@ export function RoomsTab() {
               value={selectedFloor}
               onChange={setSelectedFloor}
               options={[
-                { value: 'all', label: 'All Floors' },
+                { value: 'all', label: t('platformSettings.allFloorsOpt', 'All Floors') },
                 ...getAvailableFloors().map((f) => ({
                   value: f.id,
-                  label: `${f.blockName} - Floor ${f.level}`,
+                  label: `${f.blockName} - ${t('platformSettings.floorPrefix', 'Floor')} ${f.level}`,
                 })),
               ]}
-              placeholder="Select Floor"
+              placeholder={t('platformSettings.selectFloorPlaceholder', 'Select Floor')}
               icon={Layers}
               width="w-56"
             />
@@ -524,7 +524,7 @@ export function RoomsTab() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                placeholder="Search room number (e.g. A101)..."
+                placeholder={t('platformSettings.searchRoomNumberPlaceholder', 'Search room number (e.g. A101)...')}
                 className="w-full rounded-xl border border-white/60 bg-white/40 pl-9 pr-8 py-2.5 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
               />
               {searchInput && (
@@ -543,7 +543,7 @@ export function RoomsTab() {
               className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
             >
               <Search className="h-4 w-4" />
-              Search
+              {t('platformSettings.searchBtn', 'Search')}
             </button>
 
             {hasSearched && (
@@ -552,7 +552,7 @@ export function RoomsTab() {
                 className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white/60 px-3.5 py-2.5 text-sm text-stone-600 hover:bg-white transition"
               >
                 <X className="h-4 w-4" />
-                Reset
+                {t('platformSettings.resetBtn', 'Reset')}
               </button>
             )}
           </div>
@@ -562,13 +562,13 @@ export function RoomsTab() {
         {isLoading ? (
           <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>Loading rooms inventory and assignments from API...</span>
+            <span>{t('platformSettings.loadingRooms', 'Loading rooms inventory and assignments from API...')}</span>
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
             <DoorClosed className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">No rooms found in API matching criteria.</p>
-            <p className="text-xs text-stone-400 mt-1">Click &quot;Add Room&quot; to configure rooms inside your floors.</p>
+            <p className="text-sm font-medium">{t('platformSettings.noRoomsFound', 'No rooms found in API matching criteria.')}</p>
+            <p className="text-xs text-stone-400 mt-1">{t('platformSettings.noRoomsHint', 'Click "Add Room" to configure rooms inside your floors.')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -583,9 +583,9 @@ export function RoomsTab() {
                     <DoorClosed className="h-5 w-5 text-[#c3a26c] group-hover:scale-110 transition-transform" />
                     <div>
                       <h4 className="font-semibold text-stone-800 group-hover:text-[#8f6d38] transition">
-                        {t('student.myRoom', 'Room')} {room.roomNumber}
+                        {t('platformSettings.roomPrefix', 'Room')} {room.roomNumber}
                       </h4>
-                      <span className="text-xs text-stone-500">{room.blockName} • {t('platform.byBlock', 'Floor')} {room.floorLevel}</span>
+                      <span className="text-xs text-stone-500">{room.blockName} • {t('platformSettings.floorPrefix', 'Floor')} {room.floorLevel}</span>
                     </div>
                   </div>
                   <span
@@ -600,13 +600,13 @@ export function RoomsTab() {
 
                 <div className="space-y-1.5 text-xs text-stone-600 pt-1">
                   <div className="flex justify-between">
-                    <span>{t('platform.totalRooms', 'Room Type')}:</span>
+                    <span>{t('platformSettings.roomTypeLabel', 'Room Type')}:</span>
                     <span className="font-medium text-stone-800">{room.roomTypeName}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="flex items-center gap-1">
                       <Users className="h-3.5 w-3.5 text-stone-400" />
-                      {t('platform.occupancyRate', 'Occupants')}:
+                      {t('platformSettings.occupantsLabel', 'Occupants')}:
                     </span>
                     <span className={cn(
                       "font-bold px-2 py-0.5 rounded-md",
@@ -620,20 +620,20 @@ export function RoomsTab() {
                 <div className="flex justify-between items-center pt-2.5 border-t border-white/40">
                   <span className="text-[11px] text-[#8f6d38] font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Eye className="h-3 w-3" />
-                    {t('platform.residents', 'View Residents')} ({room.occupants?.length || 0})
+                    {t('platformSettings.viewResidentsBtn', 'View Residents')} ({room.occupants?.length || 0})
                   </span>
                   {isAdmin && (
                     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => handleEdit(room)}
-                        title={t('common.edit', 'Edit Room')}
+                        title={t('platformSettings.editRoomTooltip', 'Edit Room')}
                         className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-white/80 transition"
                       >
                         <Edit className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteClick(room.id)}
-                        title={t('common.delete', 'Delete Room')}
+                        title={t('platformSettings.deleteRoomTooltip', 'Delete Room')}
                         className="p-1.5 rounded-lg text-stone-500 hover:text-red-600 hover:bg-white/80 transition"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -668,8 +668,8 @@ export function RoomsTab() {
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleDeleteConfirm}
-        title="Delete Room"
-        message="Are you sure you want to delete this room?"
+        title={t('platformSettings.deleteRoomTitle', 'Delete Room')}
+        message={t('platformSettings.deleteRoomMsg', 'Are you sure you want to delete this room?')}
       />
     </>
   );

@@ -138,13 +138,13 @@ export function BlocksTab() {
     if (deletingId) {
       try {
         await buildingService.deleteNode(deletingId);
-        toast.success('Block deleted successfully.');
+        toast.success(t('platformSettings.blockDeletedSuccess', 'Block deleted successfully.'));
         setBlocks((prev) => prev.filter((b) => b.id !== deletingId));
       } catch (err: unknown) {
         const msg =
           (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
           (err instanceof Error ? err.message : null) ||
-          'Failed to delete block.';
+          t('platformSettings.blockDeleteFailed', 'Failed to delete block.');
         toast.error(msg);
       } finally {
         setDeletingId(null);
@@ -268,7 +268,7 @@ export function BlocksTab() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              {totalBlocks} {t('platform.buildingOverview', 'Residence Blocks')}
+              {totalBlocks} {t('platformSettings.residenceBlocksUnit', 'Residence Blocks')}
             </span>
             {isLoading && <Loader2 className="h-4 w-4 animate-spin text-[#c3a26c]" />}
           </div>
@@ -278,7 +278,7 @@ export function BlocksTab() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              {t('platform.refreshData', 'Sync API')}
+              {t('platformSettings.syncApi', 'Sync API')}
             </button>
             {isAdmin && (
               <button
@@ -286,7 +286,7 @@ export function BlocksTab() {
                 className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
               >
                 <Plus className="h-4 w-4" />
-                {t('platform.byBlock', 'Add Block')}
+                {t('platformSettings.addBlockBtn', 'Add Block')}
               </button>
             )}
           </div>
@@ -295,19 +295,19 @@ export function BlocksTab() {
         {/* Stats Summary */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="rounded-2xl border border-white/60 bg-white/35 backdrop-blur-sm p-4">
-            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platform.buildingOverview', 'Total Blocks')}</p>
+            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platformSettings.totalBlocksLabel', 'Total Blocks')}</p>
             <p className="text-2xl font-semibold text-stone-800 mt-1">{totalBlocks}</p>
           </div>
           <div className="rounded-2xl border border-white/60 bg-white/35 backdrop-blur-sm p-4">
-            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platform.byBlock', 'Total Floors')}</p>
+            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platformSettings.totalFloorsLabel', 'Total Floors')}</p>
             <p className="text-2xl font-semibold text-stone-800 mt-1">{totalFloors}</p>
           </div>
           <div className="rounded-2xl border border-white/60 bg-white/35 backdrop-blur-sm p-4">
-            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platform.totalRooms', 'Total Rooms')}</p>
+            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platformSettings.totalRoomsLabel', 'Total Rooms')}</p>
             <p className="text-2xl font-semibold text-stone-800 mt-1">{totalRooms}</p>
           </div>
           <div className="rounded-2xl border border-white/60 bg-white/35 backdrop-blur-sm p-4">
-            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platform.occupancyRate', 'Overall Occupancy')}</p>
+            <p className="text-xs uppercase tracking-wider text-stone-500">{t('platformSettings.overallOccupancyLabel', 'Overall Occupancy')}</p>
             <div className="flex items-baseline gap-2 mt-1">
               <p className="text-2xl font-semibold text-[#c3a26c]">
                 {totalOccupancyCount > 0 && totalOccupancy === 0 ? '< 1' : totalOccupancy}%
@@ -323,13 +323,13 @@ export function BlocksTab() {
         {isLoading ? (
           <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>Loading residence blocks from API...</span>
+            <span>{t('platformSettings.loadingBlocks', 'Loading residence blocks from API...')}</span>
           </div>
         ) : blocks.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
             <Building2 className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">No residence blocks found in backend API.</p>
-            <p className="text-xs text-stone-400 mt-1">Click &quot;Add Block&quot; to configure your first building.</p>
+            <p className="text-sm font-medium">{t('platformSettings.noBlocksFound', 'No residence blocks found in backend API.')}</p>
+            <p className="text-xs text-stone-400 mt-1">{t('platformSettings.noBlocksHint', 'Click "Add Block" to configure your first building.')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -361,15 +361,15 @@ export function BlocksTab() {
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/40 text-center">
                   <div>
-                    <p className="text-xs text-stone-500">Floors</p>
+                    <p className="text-xs text-stone-500">{t('platformSettings.floorsColLabel', 'Floors')}</p>
                     <p className="font-semibold text-stone-700">{block.floorCount}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-stone-500">Rooms</p>
+                    <p className="text-xs text-stone-500">{t('platformSettings.roomsColLabel', 'Rooms')}</p>
                     <p className="font-semibold text-stone-700">{block.roomCount}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-stone-500">Occupancy</p>
+                    <p className="text-xs text-stone-500">{t('platformSettings.occupancyColLabel', 'Occupancy')}</p>
                     <p className="font-semibold text-[#c3a26c]">
                       {block.totalCapacity > 0 ? Math.round((block.currentOccupancy / block.totalCapacity) * 100) : 0}%
                     </p>
@@ -379,7 +379,7 @@ export function BlocksTab() {
                 {/* Progress Bar */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs text-stone-500">
-                    <span>Capacity</span>
+                    <span>{t('platformSettings.capacityLabel', 'Capacity')}</span>
                     <span>
                       {block.currentOccupancy}/{block.totalCapacity}
                     </span>
@@ -429,8 +429,8 @@ export function BlocksTab() {
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleDeleteConfirm}
-        title="Delete Block"
-        message="Are you sure you want to delete this block? This will permanently remove all associated floors and rooms."
+        title={t('platformSettings.deleteBlockTitle', 'Delete Block')}
+        message={t('platformSettings.deleteBlockMsg', 'Are you sure you want to delete this block? This will permanently remove all associated floors and rooms.')}
       />
     </>
   );

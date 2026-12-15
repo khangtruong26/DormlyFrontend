@@ -12,6 +12,7 @@ import type { NodeTypeResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useAuth } from '@/app/(auth)/context/auth-context';
 import { getSessionRoleFlags, normalizeRoleNames } from '@/lib/roleUtils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function mapNodeTypeToRoomType(nt: NodeTypeResponseDto): RoomType {
   return {
@@ -29,6 +30,7 @@ function mapNodeTypeToRoomType(nt: NodeTypeResponseDto): RoomType {
 }
 
 export function RoomTypesTab() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const roles = user?.roles?.length
     ? normalizeRoleNames(user.roles)
@@ -231,7 +233,7 @@ export function RoomTypesTab() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              {roomTypes.length} Room Types Configured
+              {roomTypes.length} {t('platformSettings.roomTypesConfiguredUnit', 'Room Types Configured')}
             </span>
             {isLoading && <Loader2 className="h-4 w-4 animate-spin text-[#c3a26c]" />}
           </div>
@@ -241,7 +243,7 @@ export function RoomTypesTab() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              Sync API
+              {t('platformSettings.syncApi', 'Sync API')}
             </button>
             {isAdmin && (
               <button
@@ -249,7 +251,7 @@ export function RoomTypesTab() {
                 className="flex items-center gap-2 rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
               >
                 <Plus className="h-4 w-4" />
-                Add Room Type
+                {t('platformSettings.addRoomTypeBtn', 'Add Room Type')}
               </button>
             )}
           </div>
@@ -259,13 +261,13 @@ export function RoomTypesTab() {
         {isLoading ? (
           <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>Loading node types from API...</span>
+            <span>{t('platformSettings.loadingRoomTypes', 'Loading node types from API...')}</span>
           </div>
         ) : roomTypes.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
             <Tag className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">No node types found in API.</p>
-            <p className="text-xs text-stone-400 mt-1">Click &quot;Add Room Type&quot; to configure your accommodation categories.</p>
+            <p className="text-sm font-medium">{t('platformSettings.noRoomTypesFound', 'No node types found in API.')}</p>
+            <p className="text-xs text-stone-400 mt-1">{t('platformSettings.noRoomTypesHint', 'Click "Add Room Type" to configure your accommodation categories.')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -282,7 +284,7 @@ export function RoomTypesTab() {
                     </div>
                     <div className="flex items-center gap-1.5 mt-1 text-xs text-stone-500">
                       <Bed className="h-3.5 w-3.5" />
-                      <span>{type.capacity} occupants</span>
+                      <span>{type.capacity} {t('platformSettings.occupantsUnit', 'occupants')}</span>
                     </div>
                   </div>
                   <span
@@ -302,13 +304,13 @@ export function RoomTypesTab() {
                   <span className="text-2xl font-bold text-[#c3a26c]">
                     {formatCurrency(type.monthlyFee)}
                   </span>
-                  <span className="text-xs text-stone-500">VND/month</span>
+                  <span className="text-xs text-stone-500">{t('platformSettings.vndPerMonth', 'VND/month')}</span>
                 </div>
 
                 {/* Amenities */}
                 {type.amenities && type.amenities.length > 0 && (
                   <div className="space-y-1.5 pt-1">
-                    <span className="text-xs font-medium text-stone-500">Included Amenities:</span>
+                    <span className="text-xs font-medium text-stone-500">{t('platformSettings.includedAmenities', 'Included Amenities:')}</span>
                     <div className="flex flex-wrap gap-1.5">
                       {type.amenities.map((amenity) => (
                         <span
@@ -357,8 +359,8 @@ export function RoomTypesTab() {
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleDeleteConfirm}
-        title="Delete Room Type"
-        message="Are you sure you want to delete this room type?"
+        title={t('platformSettings.deleteRoomTypeTitle', 'Delete Room Type')}
+        message={t('platformSettings.deleteRoomTypeMsg', 'Are you sure you want to delete this room type?')}
       />
     </>
   );

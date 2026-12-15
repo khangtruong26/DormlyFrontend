@@ -47,10 +47,10 @@ export function ActivityTab({ userId }: { userId?: string }) {
       const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
       
-      if (diffMins < 1) return t('common.justNow', 'Just now');
-      if (diffMins < 60) return language === 'vi' ? `${diffMins} phút trước` : `${diffMins} mins ago`;
-      if (diffHours < 24) return language === 'vi' ? `${diffHours} giờ trước` : `${diffHours} hours ago`;
-      if (diffDays === 1) return t('common.yesterday', 'Yesterday');
+      if (diffMins < 1) return t('platformProfile.justNow', 'Just now');
+      if (diffMins < 60) return `${diffMins} ${t('platformProfile.minsAgoSuffix', 'mins ago')}`;
+      if (diffHours < 24) return `${diffHours} ${t('platformProfile.hoursAgoSuffix', 'hours ago')}`;
+      if (diffDays === 1) return t('platformProfile.yesterday', 'Yesterday');
       return date.toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
     } catch {
       return timestamp;
@@ -58,11 +58,11 @@ export function ActivityTab({ userId }: { userId?: string }) {
   };
 
   const fallbackActivities: ActivityItem[] = [
-    { id: '1', action: t('platform.loginSuccess', 'Successful Login'), description: t('platform.loginDesc', 'Logged into platform from admin workstation'), timestamp: new Date().toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-    { id: '2', action: t('platform.roomUpdate', 'Room Assignment Update'), description: t('platform.roomUpdateDesc', 'Assigned student room allocation on platform'), timestamp: new Date(Date.now() - 3600000 * 3).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-    { id: '3', action: t('platform.supportResolved', 'Support Ticket Handled'), description: t('platform.supportResolvedDesc', 'Updated maintenance ticket status to completed'), timestamp: new Date(Date.now() - 3600000 * 8).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-    { id: '4', action: t('platform.changePass', 'Password Change'), description: t('platform.changePassDesc', 'Updated administrator account security password'), timestamp: new Date(Date.now() - 3600000 * 24).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
-    { id: '5', action: t('platform.buildingUpdate', 'Building Info Update'), description: t('platform.buildingUpdateDesc', 'Edited policy and room amenities for Block A'), timestamp: new Date(Date.now() - 3600000 * 48).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
+    { id: '1', action: t('platformProfile.actLoginSuccess', 'Successful Login'), description: t('platformProfile.actLoginDesc', 'Logged into platform from admin workstation'), timestamp: new Date().toISOString(), ipAddress: '192.168.1.1', status: 'success' },
+    { id: '2', action: t('platformProfile.actRoomUpdate', 'Room Assignment Update'), description: t('platformProfile.actRoomUpdateDesc', 'Assigned student room allocation on platform'), timestamp: new Date(Date.now() - 3600000 * 3).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
+    { id: '3', action: t('platformProfile.actSupportResolved', 'Support Ticket Handled'), description: t('platformProfile.actSupportResolvedDesc', 'Updated maintenance ticket status to completed'), timestamp: new Date(Date.now() - 3600000 * 8).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
+    { id: '4', action: t('platformProfile.actChangePass', 'Password Change'), description: t('platformProfile.actChangePassDesc', 'Updated administrator account security password'), timestamp: new Date(Date.now() - 3600000 * 24).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
+    { id: '5', action: t('platformProfile.actBuildingUpdate', 'Building Info Update'), description: t('platformProfile.actBuildingUpdateDesc', 'Edited policy and room amenities for Block A'), timestamp: new Date(Date.now() - 3600000 * 48).toISOString(), ipAddress: '192.168.1.1', status: 'success' },
   ];
 
   const loadActivities = useCallback(async () => {
@@ -77,8 +77,8 @@ export function ActivityTab({ userId }: { userId?: string }) {
       if (res?.content && res.content.length > 0) {
         const mapped: ActivityItem[] = res.content.map((log) => ({
           id: log.id,
-          action: log.action || t('platform.systemAction', 'System Action'),
-          description: log.entityType ? `${log.action} on ${log.entityType} (${log.entityId || ''})` : t('platform.adminActivity', 'Admin Activity'),
+          action: log.action || t('platformProfile.systemActionFallback', 'System Action'),
+          description: log.entityType ? `${log.action} on ${log.entityType} (${log.entityId || ''})` : t('platformProfile.adminActivityFallback', 'Admin Activity'),
           timestamp: log.createdAt || new Date().toISOString(),
           ipAddress: log.ipAddress || '192.168.1.1',
           status: 'success',
@@ -110,7 +110,7 @@ export function ActivityTab({ userId }: { userId?: string }) {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-stone-800">{t('platform.activityLogs', 'Activity Log')}</h3>
-            <p className="text-sm text-stone-500">{t('platform.trackEvents', 'Track key account security events and system actions')}</p>
+            <p className="text-sm text-stone-500">{t('platformProfile.trackEvents', 'Track key account security events and system actions')}</p>
           </div>
         </div>
         <button
@@ -125,7 +125,7 @@ export function ActivityTab({ userId }: { userId?: string }) {
       {isLoading ? (
         <div className="flex items-center justify-center py-16 text-stone-500 gap-2">
           <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-          <span>{t('common.loadingData', 'Loading activity log...')}</span>
+          <span>{t('platformProfile.loadingActivity', 'Loading activity log...')}</span>
         </div>
       ) : (
         <div className="divide-y divide-stone-200/60">
@@ -147,7 +147,7 @@ export function ActivityTab({ userId }: { userId?: string }) {
                         "text-xs font-medium",
                         activity.status === 'success' ? "text-emerald-600" : "text-red-600"
                       )}>
-                        {activity.status === 'success' ? t('common.success', 'Success') : t('common.failed', 'Failed')}
+                        {activity.status === 'success' ? t('platformProfile.statusSuccess', 'Success') : t('platformProfile.statusFailed', 'Failed')}
                       </span>
                     </div>
                   </div>
@@ -176,7 +176,7 @@ export function ActivityTab({ userId }: { userId?: string }) {
             onClick={() => setShowAll(true)}
             className="text-sm font-medium text-[#c3a26c] hover:underline inline-flex items-center gap-1"
           >
-            {t('common.viewAll', 'View all')} {activities.length} {t('platform.activityLogs', 'activities')}
+            {t('common.viewAll', 'View all')} {activities.length} {t('platformProfile.activitiesSuffix', 'activities')}
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -188,7 +188,7 @@ export function ActivityTab({ userId }: { userId?: string }) {
             onClick={() => setShowAll(false)}
             className="text-sm text-stone-500 hover:text-stone-700"
           >
-            {t('common.collapse', 'Collapse')}
+            {t('platformProfile.collapseBtn', 'Collapse')}
           </button>
         </div>
       )}

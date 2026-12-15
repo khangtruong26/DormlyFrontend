@@ -17,10 +17,10 @@ export function ProfileTabs({ activeTab, onTabChange, showActivity = true }: Pro
   const { t } = useLanguage();
 
   const tabs = [
-    { id: 'info' as const, label: t('platform.personalInfo', 'Personal Info'), icon: User },
-    { id: 'security' as const, label: t('platform.security', 'Security'), icon: Shield },
+    { id: 'info' as const, label: t('platformProfile.tabPersonalInfo', 'Personal Info'), icon: User },
+    { id: 'security' as const, label: t('platformProfile.tabSecurity', 'Security'), icon: Shield },
     ...(showActivity
-      ? [{ id: 'activity' as const, label: t('platform.activityLogs', 'Activity Log'), icon: Activity }]
+      ? [{ id: 'activity' as const, label: t('platformProfile.tabActivityLog', 'Activity Log'), icon: Activity }]
       : []),
   ];
 

@@ -30,7 +30,7 @@ export default function ProfilePage() {
     location: 'Hồ Chí Minh, Việt Nam',
     role: 'System Administrator',
     joinDate: language === 'vi' ? 'Tháng 8, 2026' : 'August 2026',
-    bio: t('platform.adminBio', 'Dormly Residence Operational Management Team.'),
+    bio: t('platformProfile.adminBio', 'Dormly Residence Operational Management Team.'),
     avatar: '',
   });
 
@@ -108,7 +108,7 @@ export default function ProfilePage() {
         location: 'Hồ Chí Minh, Việt Nam',
         role: fullRoleStr,
         joinDate,
-        bio: t('platform.adminBio', 'Dormly Residence Operational Management Team.'),
+        bio: t('platformProfile.adminBio', 'Dormly Residence Operational Management Team.'),
         avatar,
         gender: userData?.gender || sessionObj?.gender,
         dateOfBirth: userData?.dateOfBirth || sessionObj?.dateOfBirth,
@@ -155,13 +155,13 @@ export default function ProfilePage() {
         avatar: updatedProfile.avatar,
       };
       localStorage.setItem('session.user', JSON.stringify(updated));
-      setFeedbackMessage({ type: 'success', text: t('platform.profileUpdateSuccess', 'Profile updated successfully!') });
+      setFeedbackMessage({ type: 'success', text: t('platformProfile.profileUpdateSuccess', 'Profile updated successfully!') });
       setTimeout(() => setFeedbackMessage(null), 3500);
     } catch (err: any) {
       console.warn('Could not update admin user:', err);
       setFeedbackMessage({ 
         type: 'error', 
-        text: err?.response?.data?.message || t('platform.profileUpdateError', 'Failed to save changes to server. Updated locally.') 
+        text: err?.response?.data?.message || t('platformProfile.profileUpdateError', 'Failed to save changes to server. Updated locally.') 
       });
       setTimeout(() => setFeedbackMessage(null), 4000);
     }
@@ -208,7 +208,7 @@ export default function ProfilePage() {
         {isLoading ? (
           <div className="flex items-center justify-center py-24 gap-3 text-stone-500">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>{t('common.loadingData', 'Loading account profile...')}</span>
+            <span>{t('platformProfile.loadingProfile', 'Loading account profile...')}</span>
           </div>
         ) : (
           <motion.div
