@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { incidentService } from "@/services/incidentService";
 import { buildingService } from "@/services/buildingService";
 import { mapIncidentErrorMessage } from "@/lib/incidentErrors";
@@ -13,6 +14,7 @@ import type {
 } from "@/types/incident";
 
 export function useIncidents(enabled: boolean) {
+  const { language, t } = useLanguage();
   const [filters, setFilters] = useState<IncidentListParams>({
     page: 0,
     size: 20,
@@ -40,14 +42,15 @@ export function useIncidents(enabled: boolean) {
     } catch (err) {
       const msg = mapIncidentErrorMessage(
         err,
-        "Không thể tải danh sách sự cố."
+        t("opsIncidents.loadListError", "Không thể tải danh sách sự cố."),
+        language
       );
       setError(msg);
       toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }, [enabled, filters]);
+  }, [enabled, filters, language, t]);
 
   const fetchMeta = useCallback(async () => {
     if (!enabled) return;

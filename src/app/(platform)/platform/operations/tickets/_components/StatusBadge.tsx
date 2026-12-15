@@ -3,12 +3,14 @@
 
 import { TicketPriority, TicketStatus } from './types';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { AlertCircle, AlertTriangle, Archive, CheckCircle, Clock, UserCheck, Wrench, XCircle } from 'lucide-react';
 
 // Priority badges - màu đậm hơn nữa
 const priorityConfig = {
   high: {
-    label: 'High',
+    labelKey: 'opsTickets.priorityHigh',
+    defaultLabel: 'High',
     icon: AlertCircle,
     bgColor: 'bg-red-300',
     textColor: 'text-red-900',
@@ -16,7 +18,8 @@ const priorityConfig = {
     borderColor: 'border-red-400',
   },
   medium: {
-    label: 'Medium',
+    labelKey: 'opsTickets.priorityMedium',
+    defaultLabel: 'Medium',
     icon: AlertTriangle,
     bgColor: 'bg-amber-300',
     textColor: 'text-amber-900',
@@ -24,7 +27,8 @@ const priorityConfig = {
     borderColor: 'border-amber-400',
   },
   low: {
-    label: 'Low',
+    labelKey: 'opsTickets.priorityLow',
+    defaultLabel: 'Low',
     icon: CheckCircle,
     bgColor: 'bg-emerald-300',
     textColor: 'text-emerald-900',
@@ -36,7 +40,8 @@ const priorityConfig = {
 // Status badges - màu đậm hơn nữa
 const statusConfig = {
   pending: {
-    label: 'Pending',
+    labelKey: 'opsTickets.badgePending',
+    defaultLabel: 'Pending',
     icon: Clock,
     bgColor: 'bg-amber-300',
     textColor: 'text-amber-900',
@@ -44,7 +49,8 @@ const statusConfig = {
     borderColor: 'border-amber-400',
   },
   assigned: {
-    label: 'Assigned',
+    labelKey: 'opsTickets.badgeAssigned',
+    defaultLabel: 'Assigned',
     icon: UserCheck,
     bgColor: 'bg-blue-300',
     textColor: 'text-blue-900',
@@ -52,7 +58,8 @@ const statusConfig = {
     borderColor: 'border-blue-400',
   },
   in_progress: {
-    label: 'In Progress',
+    labelKey: 'opsTickets.badgeInProgress',
+    defaultLabel: 'In Progress',
     icon: Wrench,
     bgColor: 'bg-purple-300',
     textColor: 'text-purple-900',
@@ -60,7 +67,8 @@ const statusConfig = {
     borderColor: 'border-purple-400',
   },
   done: {
-    label: 'Resolved',
+    labelKey: 'opsTickets.badgeResolved',
+    defaultLabel: 'Resolved',
     icon: CheckCircle,
     bgColor: 'bg-emerald-200',
     textColor: 'text-emerald-900',
@@ -68,7 +76,8 @@ const statusConfig = {
     borderColor: 'border-emerald-300',
   },
   closed: {
-    label: 'Closed',
+    labelKey: 'opsTickets.badgeClosed',
+    defaultLabel: 'Closed',
     icon: Archive,
     bgColor: 'bg-stone-200',
     textColor: 'text-stone-800',
@@ -76,7 +85,8 @@ const statusConfig = {
     borderColor: 'border-stone-300',
   },
   rejected: {
-    label: 'Rejected',
+    labelKey: 'opsTickets.badgeRejected',
+    defaultLabel: 'Rejected',
     icon: XCircle,
     bgColor: 'bg-red-200',
     textColor: 'text-red-900',
@@ -94,6 +104,7 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ type, value, size = 'md', showIcon = true, className }: StatusBadgeProps) {
+  const { t } = useLanguage();
   const config = type === 'priority' 
     ? priorityConfig[value as TicketPriority] 
     : statusConfig[value as TicketStatus];
@@ -118,13 +129,14 @@ export function StatusBadge({ type, value, size = 'md', showIcon = true, classNa
       )}
     >
       {showIcon && <Icon className={cn("h-3 w-3", config.iconColor)} />}
-      {config.label}
+      {t(config.labelKey, config.defaultLabel)}
     </span>
   );
 }
 
 // Compact version without icon
 export function CompactStatusBadge({ type, value }: { type: 'priority' | 'status'; value: TicketPriority | TicketStatus }) {
+  const { t } = useLanguage();
   const config = type === 'priority' 
     ? priorityConfig[value as TicketPriority] 
     : statusConfig[value as TicketStatus];
@@ -140,7 +152,7 @@ export function CompactStatusBadge({ type, value }: { type: 'priority' | 'status
         config.borderColor
       )}
     >
-      {config.label}
+      {t(config.labelKey, config.defaultLabel)}
     </span>
   );
 }

@@ -36,7 +36,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 type NavigationView = "blocks" | "floors" | "rooms" | "roomDetail";
 
 export default function RoomsPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [currentView, setCurrentView] = useState<NavigationView>("blocks");
   const [selectedBlock, setSelectedBlock] = useState<Block | null>(null);
   const [selectedFloor, setSelectedFloor] = useState<Floor | null>(null);
@@ -362,11 +362,11 @@ export default function RoomsPage() {
         startDate: new Date().toISOString(),
         notes: `Transfer student from room ${currentRoom.number}`,
       });
-      toast.success(t("common.completed", `Transferred resident ${selectedStudentForTransfer.name} successfully!`));
+      toast.success(`${t("opsRooms.transferSuccessPrefix", "Transferred resident")} ${selectedStudentForTransfer.name} ${t("opsRooms.transferSuccessSuffix", "successfully!")}`);
       await loadTree();
     } catch (e: unknown) {
       console.error('Failed to transfer student:', e);
-      toast.error(extractPlacementError(e, t("common.cancel", "Transfer resident failed")).message);
+      toast.error(extractPlacementError(e, t("opsRooms.transferFailed", "Transfer resident failed"), language).message);
     } finally {
       setSelectedStudentForTransfer(null);
       setShowTransferModal(false);
@@ -378,11 +378,11 @@ export default function RoomsPage() {
 
     try {
       await roomAssignmentService.moveOut(selectedStudentForMoveOut.id);
-      toast.success(t("common.completed", `Moved out resident ${selectedStudentForMoveOut.name} successfully!`));
+      toast.success(`${t("opsRooms.moveOutSuccessPrefix", "Moved out resident")} ${selectedStudentForMoveOut.name} ${t("opsRooms.moveOutSuccessSuffix", "successfully!")}`);
       await loadTree();
     } catch (e: unknown) {
       console.error('Failed to move out student:', e);
-      toast.error(extractPlacementError(e, t("common.cancel", "Move out failed")).message);
+      toast.error(extractPlacementError(e, t("opsRooms.moveOutFailed", "Move out failed"), language).message);
     } finally {
       setSelectedStudentForMoveOut(null);
       setShowMoveOutModal(false);
@@ -452,13 +452,13 @@ export default function RoomsPage() {
             <div>
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
                 <Building2 className="h-3.5 w-3.5 text-[#c3a26c]" />
-                {t("platform.buildingOverview", "Building Map & Inventory")}
+                {t("opsRooms.badge", "Building Map & Inventory")}
               </div>
               <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-                {t("platform.buildingOverview", "Rooms & Beds")}
+                {t("opsRooms.title", "Rooms & Beds")}
               </h1>
               <p className="mt-2 text-sm text-stone-600">
-                {t("landing.heroSubtitle", "Explore building structures, inspect room occupancy, and manage assignments directly from API.")}
+                {t("opsRooms.subtitle", "Explore building structures, inspect room occupancy, and manage assignments directly from API.")}
               </p>
             </div>
 
@@ -471,7 +471,7 @@ export default function RoomsPage() {
                 <RefreshCw
                   className={cn("h-3.5 w-3.5", isLoading && "animate-spin")}
                 />
-                {t("common.loading", "Sync API")}
+                {t("opsRooms.syncApi", "Sync API")}
               </button>
             </div>
           </div>
@@ -482,7 +482,7 @@ export default function RoomsPage() {
               <Search className="absolute left-4 h-4 w-4 text-stone-400" />
               <Input
                 type="text"
-                placeholder={t("common.search", "Search by room number, type, or resident name...")}
+                placeholder={t("opsRooms.searchPlaceholder", "Search by room number, type, or resident name...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -505,7 +505,7 @@ export default function RoomsPage() {
                 onClick={handleSearch}
                 className="absolute right-2 rounded-xl bg-[#c3a26c] px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#b08f5a] transition"
               >
-                {t("common.search", "Search")}
+                {t("opsRooms.searchBtn", "Search")}
               </button>
             </div>
 
@@ -514,14 +514,14 @@ export default function RoomsPage() {
               <div className="absolute top-full left-0 right-0 z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-white/60 bg-white/95 p-3 shadow-xl backdrop-blur-md">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-200">
                   <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-                    {t("common.search", "Search Results")} ({searchResults.length})
+                    {t("opsRooms.searchResults", "Search Results")} ({searchResults.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowSearchResults(false)}
                     className="text-xs text-stone-400 hover:text-stone-600"
                   >
-                    {t("common.cancel", "Close")}
+                    {t("opsRooms.closeBtn", "Close")}
                   </button>
                 </div>
                 {searchResults.length > 0 ? (
@@ -535,10 +535,10 @@ export default function RoomsPage() {
                       >
                         <div>
                           <div className="font-semibold text-stone-800">
-                            {t("student.myRoom", "Room")} {result.room.number}
+                            {t("opsRooms.roomPrefix", "Room")} {result.room.number}
                           </div>
                           <div className="text-xs text-stone-500">
-                            {result.block.name} • {t("platform.buildingOverview", "Floor")} {result.floor.level} •{" "}
+                            {result.block.name} • {t("opsRooms.floorPrefix", "Floor")} {result.floor.level} •{" "}
                             {result.room.type.toUpperCase()}
                           </div>
                         </div>
@@ -548,7 +548,7 @@ export default function RoomsPage() {
                   </div>
                 ) : (
                   <div className="py-6 text-center text-sm text-stone-500">
-                    {t("common.systemNormal", "No matching rooms or residents found.")}
+                    {t("opsRooms.noMatchingResults", "No matching rooms or residents found.")}
                   </div>
                 )}
               </div>
@@ -570,7 +570,7 @@ export default function RoomsPage() {
                 currentView === "blocks" && "font-bold text-[#c3a26c]",
               )}
             >
-              {t("platform.buildingOverview", "All Blocks")}
+              {t("opsRooms.allBlocks", "All Blocks")}
             </button>
 
             {selectedBlock && (
@@ -607,7 +607,7 @@ export default function RoomsPage() {
                     currentView === "rooms" && "font-bold text-[#c3a26c]",
                   )}
                 >
-                  {t("platform.buildingOverview", "Floor")} {selectedFloor.level}
+                  {t("opsRooms.floorPrefix", "Floor")} {selectedFloor.level}
                 </button>
               </>
             )}
@@ -616,7 +616,7 @@ export default function RoomsPage() {
               <>
                 <ChevronRight className="h-4 w-4 text-stone-400" />
                 <span className="font-bold text-[#c3a26c]">
-                  {t("student.myRoom", "Room")} {selectedRoom.number}
+                  {t("opsRooms.roomPrefix", "Room")} {selectedRoom.number}
                 </span>
               </>
             )}
@@ -626,13 +626,13 @@ export default function RoomsPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-20 text-stone-500 gap-2">
               <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-              <span>{t("common.loading", "Fetching building nodes and inventory...")}</span>
+              <span>{t("opsRooms.loading", "Fetching building nodes and inventory...")}</span>
             </div>
           ) : roomsData.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
               <Building2 className="mx-auto h-8 w-8 text-stone-400 mb-2" />
               <p className="text-sm font-medium">
-                {t("common.systemNormal", "No residence blocks found in backend API.")}
+                {t("opsRooms.noBlocksFound", "No residence blocks found in backend API.")}
               </p>
             </div>
           ) : (

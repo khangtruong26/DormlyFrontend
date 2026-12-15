@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   formatDurationMinutes,
   formatPercentRate,
@@ -56,78 +57,100 @@ interface TicketMetricsViewProps {
 
 const METRIC_OPTIONS: {
   value: TicketMetricType;
-  label: string;
-  description: string;
+  labelKey: string;
+  defaultLabel: string;
+  descKey: string;
+  defaultDesc: string;
 }[] = [
   {
     value: 'FIRST_RESPONSE',
-    label: 'Phản hồi đầu',
-    description: 'Trung vị từ lúc tạo phiếu đến phản hồi công khai đầu tiên',
+    labelKey: 'opsTickets.metricFirstResponse',
+    defaultLabel: 'Phản hồi đầu',
+    descKey: 'opsTickets.metricFirstResponseDesc',
+    defaultDesc: 'Trung vị từ lúc tạo phiếu đến phản hồi công khai đầu tiên',
   },
   {
     value: 'FIRST_RESOLUTION',
-    label: 'Xử lý đầu tiên',
-    description: 'Trung vị thời gian hoàn tất xử lý lần đầu',
+    labelKey: 'opsTickets.metricFirstResolution',
+    defaultLabel: 'Xử lý đầu tiên',
+    descKey: 'opsTickets.metricFirstResolutionDesc',
+    defaultDesc: 'Trung vị thời gian hoàn tất xử lý lần đầu',
   },
   {
     value: 'LATEST_RESOLUTION',
-    label: 'Xử lý gần nhất',
-    description: 'Trung vị thời gian đến lần xử lý gần nhất',
+    labelKey: 'opsTickets.metricLatestResolution',
+    defaultLabel: 'Xử lý gần nhất',
+    descKey: 'opsTickets.metricLatestResolutionDesc',
+    defaultDesc: 'Trung vị thời gian đến lần xử lý gần nhất',
   },
   {
     value: 'RESPONSE_SLA',
-    label: 'SLA phản hồi',
-    description: 'Nghĩa vụ phản hồi theo từng phiếu',
+    labelKey: 'opsTickets.metricResponseSla',
+    defaultLabel: 'SLA phản hồi',
+    descKey: 'opsTickets.metricResponseSlaDesc',
+    defaultDesc: 'Nghĩa vụ phản hồi theo từng phiếu',
   },
   {
     value: 'RESOLUTION_SLA',
-    label: 'SLA xử lý',
-    description: 'Nghĩa vụ xử lý theo từng chu kỳ',
+    labelKey: 'opsTickets.metricResolutionSla',
+    defaultLabel: 'SLA xử lý',
+    descKey: 'opsTickets.metricResolutionSlaDesc',
+    defaultDesc: 'Nghĩa vụ xử lý theo từng chu kỳ',
   },
   {
     value: 'TICKET_SLA',
-    label: 'SLA tổng thể',
-    description: 'Tổng hợp vi phạm SLA theo từng phiếu',
+    labelKey: 'opsTickets.metricTicketSla',
+    defaultLabel: 'SLA tổng thể',
+    descKey: 'opsTickets.metricTicketSlaDesc',
+    defaultDesc: 'Tổng hợp vi phạm SLA theo từng phiếu',
   },
   {
     value: 'REWORK',
-    label: 'Làm lại (72h)',
-    description: 'Yêu cầu làm lại trong cửa sổ 72 giờ sau xử lý đầu',
+    labelKey: 'opsTickets.metricRework',
+    defaultLabel: 'Làm lại (72h)',
+    descKey: 'opsTickets.metricReworkDesc',
+    defaultDesc: 'Yêu cầu làm lại trong cửa sổ 72 giờ sau xử lý đầu',
   },
   {
     value: 'CLOSED_REOPEN',
-    label: 'Mở lại (168h)',
-    description: 'Yêu cầu mở lại trong cửa sổ 168 giờ sau khi đóng',
+    labelKey: 'opsTickets.metricClosedReopen',
+    defaultLabel: 'Mở lại (168h)',
+    descKey: 'opsTickets.metricClosedReopenDesc',
+    defaultDesc: 'Yêu cầu mở lại trong cửa sổ 168 giờ sau khi đóng',
   },
   {
     value: 'CLOSURE',
-    label: 'Đóng phiếu',
-    description: 'Phân loại nguyên nhân đóng phiếu theo chu kỳ',
+    labelKey: 'opsTickets.metricClosure',
+    defaultLabel: 'Đóng phiếu',
+    descKey: 'opsTickets.metricClosureDesc',
+    defaultDesc: 'Phân loại nguyên nhân đóng phiếu theo chu kỳ',
   },
   {
     value: 'BACKLOG',
-    label: 'Tồn đọng (Backlog)',
-    description: 'Phiếu đang mở hoặc đang xử lý tại mốc cutoff',
+    labelKey: 'opsTickets.metricBacklog',
+    defaultLabel: 'Tồn đọng (Backlog)',
+    descKey: 'opsTickets.metricBacklogDesc',
+    defaultDesc: 'Phiếu đang mở hoặc đang xử lý tại mốc cutoff',
   },
 ];
 
-const CATEGORY_OPTIONS: { value: '' | TicketCategory; label: string }[] = [
-  { value: '', label: 'Tất cả danh mục' },
-  { value: 'MAINTENANCE', label: 'Bảo trì' },
-  { value: 'FACILITY', label: 'Cơ sở vật chất' },
-  { value: 'ROOMMATE', label: 'Bạn cùng phòng' },
-  { value: 'TRANSFER', label: 'Chuyển phòng' },
-  { value: 'SECURITY', label: 'An ninh' },
-  { value: 'BILLING', label: 'Hóa đơn' },
-  { value: 'OTHER', label: 'Khác' },
+const CATEGORY_OPTIONS: { value: '' | TicketCategory; labelKey: string; defaultLabel: string }[] = [
+  { value: '', labelKey: 'opsTickets.allCategories', defaultLabel: 'Tất cả danh mục' },
+  { value: 'MAINTENANCE', labelKey: 'opsTickets.catMaintenance', defaultLabel: 'Bảo trì' },
+  { value: 'FACILITY', labelKey: 'opsTickets.catFacility', defaultLabel: 'Cơ sở vật chất' },
+  { value: 'ROOMMATE', labelKey: 'opsTickets.catRoommate', defaultLabel: 'Bạn cùng phòng' },
+  { value: 'TRANSFER', labelKey: 'opsTickets.catTransfer', defaultLabel: 'Chuyển phòng' },
+  { value: 'SECURITY', labelKey: 'opsTickets.catSecurity', defaultLabel: 'An ninh' },
+  { value: 'BILLING', labelKey: 'opsTickets.catBilling', defaultLabel: 'Hóa đơn' },
+  { value: 'OTHER', labelKey: 'opsTickets.catOther', defaultLabel: 'Khác' },
 ];
 
-const PRIORITY_OPTIONS: { value: '' | TicketPriority; label: string }[] = [
-  { value: '', label: 'Tất cả ưu tiên' },
-  { value: 'URGENT', label: 'Khẩn cấp' },
-  { value: 'HIGH', label: 'Cao' },
-  { value: 'MEDIUM', label: 'Trung bình' },
-  { value: 'LOW', label: 'Thấp' },
+const PRIORITY_OPTIONS: { value: '' | TicketPriority; labelKey: string; defaultLabel: string }[] = [
+  { value: '', labelKey: 'opsTickets.allPriorities', defaultLabel: 'Tất cả ưu tiên' },
+  { value: 'URGENT', labelKey: 'opsTickets.priorityUrgent', defaultLabel: 'Khẩn cấp' },
+  { value: 'HIGH', labelKey: 'opsTickets.priorityHigh', defaultLabel: 'Cao' },
+  { value: 'MEDIUM', labelKey: 'opsTickets.priorityMedium', defaultLabel: 'Trung bình' },
+  { value: 'LOW', labelKey: 'opsTickets.priorityLow', defaultLabel: 'Thấp' },
 ];
 
 function toHoChiMinhDateInput(iso?: string, isExclusiveEnd = false): string {
@@ -159,6 +182,7 @@ export function TicketMetricsView({
   onRefresh,
   onTicketClick,
 }: TicketMetricsViewProps) {
+  const { language, t } = useLanguage();
   const [nodes, setNodes] = useState<BuildingNodeResponseDto[]>([]);
 
   useEffect(() => {
@@ -188,12 +212,12 @@ export function TicketMetricsView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">
-              Chỉ số SLA & Hiệu suất vận hành phiếu hỗ trợ
+              {t('opsTickets.metricsTitle', 'Chỉ số SLA & Hiệu suất vận hành phiếu hỗ trợ')}
             </h2>
             <p className="text-xs text-stone-500 mt-0.5">
               {metrics?.asOf
-                ? `Mốc cutoff: ${formatTicketDateTime(metrics.asOf)} (Asia/Ho_Chi_Minh)`
-                : 'Theo dõi thời gian phản hồi, xử lý, tỷ lệ làm lại, mở lại và tuân thủ SLA.'}
+                ? `${t('opsTickets.metricsCutoffPrefix', 'Mốc cutoff:')} ${formatTicketDateTime(metrics.asOf)} (Asia/Ho_Chi_Minh)`
+                : t('opsTickets.metricsDefaultSubtitle', 'Theo dõi thời gian phản hồi, xử lý, tỷ lệ làm lại, mở lại và tuân thủ SLA.')}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -226,7 +250,7 @@ export function TicketMetricsView({
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              Cập nhật số liệu
+              {t('opsTickets.refreshMetrics', 'Cập nhật số liệu')}
             </button>
           </div>
         </div>
@@ -248,7 +272,7 @@ export function TicketMetricsView({
                       : 'border-stone-300/70 bg-white/70 text-stone-700 hover:bg-white'
                   )}
                 >
-                  {opt.label}
+                  {t(opt.labelKey, opt.defaultLabel)}
                 </button>
               );
             })}
@@ -259,7 +283,7 @@ export function TicketMetricsView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-stone-200/60">
           <div>
             <label className="block text-[11px] font-medium text-stone-500 mb-1">
-              Từ ngày (UTC+7)
+              {t('opsTickets.fromDateUtc7', 'Từ ngày (UTC+7)')}
             </label>
             <input
               type="date"
@@ -274,7 +298,7 @@ export function TicketMetricsView({
           </div>
           <div>
             <label className="block text-[11px] font-medium text-stone-500 mb-1">
-              Đến ngày (UTC+7)
+              {t('opsTickets.toDateUtc7', 'Đến ngày (UTC+7)')}
             </label>
             <input
               type="date"
@@ -289,7 +313,7 @@ export function TicketMetricsView({
           </div>
           <div>
             <label className="block text-[11px] font-medium text-stone-500 mb-1">
-              Mốc cutoff (asOf)
+              {t('opsTickets.cutoffLabel', 'Mốc cutoff (asOf)')}
             </label>
             <input
               type="datetime-local"
@@ -310,7 +334,7 @@ export function TicketMetricsView({
           </div>
           <div>
             <label className="block text-[11px] font-medium text-stone-500 mb-1">
-              Danh mục
+              {t('opsTickets.labelCategory', 'Danh mục')}
             </label>
             <select
               value={params.category ?? ''}
@@ -325,14 +349,14 @@ export function TicketMetricsView({
             >
               {CATEGORY_OPTIONS.map((opt) => (
                 <option key={opt.value || 'all'} value={opt.value}>
-                  {opt.label}
+                  {t(opt.labelKey, opt.defaultLabel)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-[11px] font-medium text-stone-500 mb-1">
-              Mức ưu tiên
+              {t('opsTickets.labelPriority', 'Mức ưu tiên')}
             </label>
             <select
               value={params.priority ?? ''}
@@ -347,7 +371,7 @@ export function TicketMetricsView({
             >
               {PRIORITY_OPTIONS.map((opt) => (
                 <option key={opt.value || 'all'} value={opt.value}>
-                  {opt.label}
+                  {t(opt.labelKey, opt.defaultLabel)}
                 </option>
               ))}
             </select>
@@ -356,7 +380,7 @@ export function TicketMetricsView({
             <>
               <div>
                 <label className="block text-[11px] font-medium text-stone-500 mb-1">
-                  Khu vực / Tòa nhà
+                  {t('opsTickets.areaLabel', 'Khu vực / Tòa nhà')}
                 </label>
                 <select
                   value={params.buildingNodeId ?? ''}
@@ -367,7 +391,7 @@ export function TicketMetricsView({
                   }
                   className="w-full rounded-lg border border-stone-300/80 bg-white/80 px-2.5 py-1.5 text-xs text-stone-800 focus:border-[#9d7443] focus:outline-none"
                 >
-                  <option value="">Tất cả khu vực</option>
+                  <option value="">{t('opsTickets.allAreas', 'Tất cả khu vực')}</option>
                   {nodes.map((n) => (
                     <option key={n.id} value={n.id}>
                       {n.name}
@@ -389,7 +413,7 @@ export function TicketMetricsView({
                       })
                     }
                   />
-                  Chỉ phiếu chưa gán
+                  {t('opsTickets.onlyUnassigned', 'Chỉ phiếu chưa gán')}
                 </label>
               </div>
             </>
@@ -418,42 +442,42 @@ export function TicketMetricsView({
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#9d7443]" />
                   <h3 className="text-sm font-semibold text-stone-900">
-                    Tuân thủ SLA tổng thể
+                    {t('opsTickets.overallSlaCompliance', 'Tuân thủ SLA tổng thể')}
                   </h3>
                 </div>
                 <span className="font-mono text-xs text-stone-500">
                   {metrics.ticketSla?.breachedTicketCount ?? 0} /{' '}
-                  {metrics.ticketSla?.eligibleTicketCount ?? 0} phiếu vi phạm
+                  {metrics.ticketSla?.eligibleTicketCount ?? 0} {t('opsTickets.breachedTicketsSuffix', 'phiếu vi phạm')}
                 </span>
               </div>
               <div className="flex items-baseline gap-3">
                 <p className="text-3xl font-semibold tracking-tight text-stone-950 font-mono">
-                  {formatPercentRate(metrics.ticketSla?.breachRate)}
+                  {formatPercentRate(metrics.ticketSla?.breachRate, language)}
                 </p>
                 <span className="text-xs text-stone-500">
                   ({metrics.ticketSla?.breachedObligationCount ?? 0} /{' '}
-                  {metrics.ticketSla?.obligationCount ?? 0} nghĩa vụ)
+                  {metrics.ticketSla?.obligationCount ?? 0} {t('opsTickets.obligationsSuffix', 'nghĩa vụ')})
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-stone-200/70">
                 <div>
-                  <p className="text-[11px] text-stone-500">Vi phạm phản hồi</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.responseBreach', 'Vi phạm phản hồi')}</p>
                   <p className="text-base font-semibold font-mono text-stone-900">
-                    {formatPercentRate(metrics.responseSla?.breachRate)}
+                    {formatPercentRate(metrics.responseSla?.breachRate, language)}
                   </p>
                   <p className="text-[11px] text-stone-400">
                     {metrics.responseSla?.breachedCount ?? 0} /{' '}
-                    {metrics.responseSla?.eligibleCount ?? 0} phiếu
+                    {metrics.responseSla?.eligibleCount ?? 0} {t('opsTickets.ticketsUnit', 'phiếu')}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-stone-500">Vi phạm xử lý</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.resolutionBreach', 'Vi phạm xử lý')}</p>
                   <p className="text-base font-semibold font-mono text-stone-900">
-                    {formatPercentRate(metrics.resolutionSla?.breachRate)}
+                    {formatPercentRate(metrics.resolutionSla?.breachRate, language)}
                   </p>
                   <p className="text-[11px] text-stone-400">
                     {metrics.resolutionSla?.breachedCount ?? 0} /{' '}
-                    {metrics.resolutionSla?.eligibleCount ?? 0} chu kỳ
+                    {metrics.resolutionSla?.eligibleCount ?? 0} {t('opsTickets.cyclesUnit', 'chu kỳ')}
                   </p>
                 </div>
               </div>
@@ -463,22 +487,22 @@ export function TicketMetricsView({
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-sky-700" />
                 <h3 className="text-sm font-semibold text-stone-900">
-                  Phản hồi đầu tiên
+                  {t('opsTickets.firstResponseTitle', 'Phản hồi đầu tiên')}
                 </h3>
               </div>
               <div className="my-3">
                 <p className="text-2xl font-semibold tracking-tight text-stone-950 font-mono">
-                  {formatDurationMinutes(metrics.firstResponse?.medianMinutes)}
+                  {formatDurationMinutes(metrics.firstResponse?.medianMinutes, language)}
                 </p>
                 <p className="text-xs text-stone-500 mt-1">
-                  Trung vị ({metrics.firstResponse?.sampleCount ?? 0} mẫu)
+                  {t('opsTickets.medianLabel', 'Trung vị')} ({metrics.firstResponse?.sampleCount ?? 0} {t('opsTickets.samplesUnit', 'mẫu')})
                 </p>
               </div>
               <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-200/70">
                 <span>
-                  Đã phản hồi: {metrics.firstResponse?.respondedCount ?? 0}
+                  {t('opsTickets.respondedLabel', 'Đã phản hồi:')} {metrics.firstResponse?.respondedCount ?? 0}
                 </span>
-                <span>Chưa: {metrics.firstResponse?.unrespondedCount ?? 0}</span>
+                <span>{t('opsTickets.unrespondedLabel', 'Chưa:')} {metrics.firstResponse?.unrespondedCount ?? 0}</span>
               </div>
             </div>
 
@@ -486,27 +510,28 @@ export function TicketMetricsView({
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-emerald-700" />
                 <h3 className="text-sm font-semibold text-stone-900">
-                  Thời gian xử lý
+                  {t('opsTickets.resolutionTimeTitle', 'Thời gian xử lý')}
                 </h3>
               </div>
               <div className="my-3">
                 <p className="text-2xl font-semibold tracking-tight text-stone-950 font-mono">
-                  {formatDurationMinutes(metrics.firstResolution?.medianMinutes)}
+                  {formatDurationMinutes(metrics.firstResolution?.medianMinutes, language)}
                 </p>
                 <p className="text-xs text-stone-500 mt-1">
-                  Xử lý đầu ({metrics.firstResolution?.sampleCount ?? 0} mẫu)
+                  {t('opsTickets.firstResolutionLabel', 'Xử lý đầu')} ({metrics.firstResolution?.sampleCount ?? 0} {t('opsTickets.samplesUnit', 'mẫu')})
                 </p>
               </div>
               <div className="flex items-center justify-between text-xs text-stone-500 pt-3 border-t border-stone-200/70">
                 <span>
-                  Lần cuối:{' '}
+                  {t('opsTickets.latestLabel', 'Lần cuối:')}{' '}
                   <strong className="text-stone-800 font-mono">
                     {formatDurationMinutes(
-                      metrics.latestResolution?.medianMinutes
+                      metrics.latestResolution?.medianMinutes,
+                      language
                     )}
                   </strong>
                 </span>
-                <span>{metrics.latestResolution?.sampleCount ?? 0} mẫu</span>
+                <span>{metrics.latestResolution?.sampleCount ?? 0} {t('opsTickets.samplesUnit', 'mẫu')}</span>
               </div>
             </div>
           </div>
@@ -517,29 +542,29 @@ export function TicketMetricsView({
               <div className="flex items-center gap-2">
                 <RotateCcw className="h-4 w-4 text-amber-700" />
                 <h3 className="text-sm font-semibold text-stone-900">
-                  Làm lại & Mở lại
+                  {t('opsTickets.reworkReopenTitle', 'Làm lại & Mở lại')}
                 </h3>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/70 p-3 border border-white/60">
-                  <p className="text-[11px] text-stone-500">Tỷ lệ làm lại</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.reworkRateLabel', 'Tỷ lệ làm lại')}</p>
                   <p className="text-xl font-semibold font-mono text-stone-950 mt-0.5">
-                    {formatPercentRate(metrics.rework?.reworkRate)}
+                    {formatPercentRate(metrics.rework?.reworkRate, language)}
                   </p>
                   <p className="text-[11px] text-stone-400 mt-0.5">
                     {metrics.rework?.reworkTicketCount ?? 0} /{' '}
-                    {metrics.rework?.eligibleTicketCount ?? 0} phiếu
+                    {metrics.rework?.eligibleTicketCount ?? 0} {t('opsTickets.ticketsUnit', 'phiếu')}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/70 p-3 border border-white/60">
-                  <p className="text-[11px] text-stone-500">Tỷ lệ mở lại</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.reopenRateLabel', 'Tỷ lệ mở lại')}</p>
                   <p className="text-xl font-semibold font-mono text-stone-950 mt-0.5">
-                    {formatPercentRate(metrics.closedReopen?.reopenRate)}
+                    {formatPercentRate(metrics.closedReopen?.reopenRate, language)}
                   </p>
                   <p className="text-[11px] text-stone-400 mt-0.5">
                     {metrics.closedReopen?.requestedTicketCount ?? 0} /{' '}
-                    {metrics.closedReopen?.eligibleTicketCount ?? 0} phiếu (duyệt:{' '}
-                    {formatPercentRate(metrics.closedReopen?.approvedReopenRate)})
+                    {metrics.closedReopen?.eligibleTicketCount ?? 0} {t('opsTickets.ticketsUnit', 'phiếu')} ({t('opsTickets.approvedShort', 'duyệt:')}{' '}
+                    {formatPercentRate(metrics.closedReopen?.approvedReopenRate, language)})
                   </p>
                 </div>
               </div>
@@ -550,16 +575,16 @@ export function TicketMetricsView({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-700" />
                   <h3 className="text-sm font-semibold text-stone-900">
-                    Đóng phiếu & Tự động đóng
+                    {t('opsTickets.closureAutoCloseTitle', 'Đóng phiếu & Tự động đóng')}
                   </h3>
                 </div>
                 <span className="font-mono text-xs text-stone-500">
-                  {metrics.closure?.totalClosures ?? 0} lượt đóng
+                  {metrics.closure?.totalClosures ?? 0} {t('opsTickets.closuresUnit', 'lượt đóng')}
                 </span>
               </div>
               <div className="flex items-baseline gap-2.5">
                 <p className="text-2xl font-semibold font-mono text-stone-950">
-                  {formatPercentRate(autoCloseRate)}
+                  {formatPercentRate(autoCloseRate, language)}
                 </p>
                 <span className="text-xs text-stone-500">
                   ({metrics.closure?.autoClosedCount ?? 0} /{' '}
@@ -571,25 +596,25 @@ export function TicketMetricsView({
                   <p className="text-sm font-semibold font-mono text-stone-900">
                     {metrics.closure?.studentConfirmedCount ?? 0}
                   </p>
-                  <p className="text-[10px] text-stone-500">SV xác nhận</p>
+                  <p className="text-[10px] text-stone-500">{t('opsTickets.studentConfirmedShort', 'SV xác nhận')}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold font-mono text-stone-900">
                     {metrics.closure?.autoClosedCount ?? 0}
                   </p>
-                  <p className="text-[10px] text-stone-500">Tự đóng</p>
+                  <p className="text-[10px] text-stone-500">{t('opsTickets.autoClosedShort', 'Tự đóng')}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold font-mono text-stone-900">
                     {metrics.closure?.adminClosedCount ?? 0}
                   </p>
-                  <p className="text-[10px] text-stone-500">Admin đóng</p>
+                  <p className="text-[10px] text-stone-500">{t('opsTickets.adminClosedShort', 'Admin đóng')}</p>
                 </div>
                 <div>
                   <p className="text-sm font-semibold font-mono text-stone-900">
                     {metrics.closure?.unknownCount ?? 0}
                   </p>
-                  <p className="text-[10px] text-stone-500">Không rõ</p>
+                  <p className="text-[10px] text-stone-500">{t('opsTickets.unknownShort', 'Không rõ')}</p>
                 </div>
               </div>
             </div>
@@ -598,37 +623,37 @@ export function TicketMetricsView({
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-stone-700" />
                 <h3 className="text-sm font-semibold text-stone-900">
-                  Tồn đọng hiện tại (Backlog)
+                  {t('opsTickets.backlogTitle', 'Tồn đọng hiện tại (Backlog)')}
                 </h3>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div className="rounded-xl bg-white/70 p-2.5 border border-white/60">
-                  <p className="text-[11px] text-stone-500">Mở mới</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.backlogOpen', 'Mở mới')}</p>
                   <p className="text-lg font-semibold font-mono text-stone-900">
                     {metrics.backlog?.openCount ?? 0}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/70 p-2.5 border border-white/60">
-                  <p className="text-[11px] text-stone-500">Đang xử lý</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.backlogInProgress', 'Đang xử lý')}</p>
                   <p className="text-lg font-semibold font-mono text-stone-900">
                     {metrics.backlog?.inProgressCount ?? 0}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/70 p-2.5 border border-white/60">
-                  <p className="text-[11px] text-stone-500">Chưa gán</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.backlogUnassigned', 'Chưa gán')}</p>
                   <p className="text-lg font-semibold font-mono text-amber-800">
                     {metrics.backlog?.unassignedCount ?? 0}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/70 p-2.5 border border-white/60">
-                  <p className="text-[11px] text-stone-500">Chờ SV xác nhận</p>
+                  <p className="text-[11px] text-stone-500">{t('opsTickets.backlogAwaitingConfirm', 'Chờ SV xác nhận')}</p>
                   <p className="text-lg font-semibold font-mono text-emerald-800">
                     {metrics.backlog?.resolvedAwaitingConfirmationCount ?? 0}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/70 p-2.5 border border-white/60 col-span-1 sm:col-span-2">
                   <p className="text-[11px] text-stone-500">
-                    Chờ Admin duyệt mở lại
+                    {t('opsTickets.backlogAwaitingReopen', 'Chờ Admin duyệt mở lại')}
                   </p>
                   <p className="text-lg font-semibold font-mono text-amber-900">
                     {metrics.backlog?.closedAwaitingReviewCount ?? 0}
@@ -642,7 +667,7 @@ export function TicketMetricsView({
                       key={bucket}
                       className="rounded-md bg-white/80 px-2 py-0.5 border border-stone-200"
                     >
-                      {bucket} ngày: <strong>{cnt}</strong>
+                      {bucket} {t('opsTickets.daysSuffix', 'ngày:')} <strong>{cnt}</strong>
                     </span>
                   ))}
                 </div>
@@ -658,20 +683,23 @@ export function TicketMetricsView({
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-stone-200/70">
             <div>
               <h3 className="text-sm font-semibold text-stone-900">
-                Chi tiết bản ghi —{' '}
-                {METRIC_OPTIONS.find((m) => m.value === selectedMetric)?.label}
+                {t('opsTickets.drilldownTitlePrefix', 'Chi tiết bản ghi —')}{' '}
+                {(() => {
+                  const found = METRIC_OPTIONS.find((m) => m.value === selectedMetric);
+                  return found ? t(found.labelKey, found.defaultLabel) : '';
+                })()}
               </h3>
               <p className="text-xs text-stone-500">
-                {
-                  METRIC_OPTIONS.find((m) => m.value === selectedMetric)
-                    ?.description
-                }
+                {(() => {
+                  const found = METRIC_OPTIONS.find((m) => m.value === selectedMetric);
+                  return found ? t(found.descKey, found.defaultDesc) : '';
+                })()}
               </p>
             </div>
             {recordsLoading && (
               <span className="inline-flex items-center gap-1.5 text-xs text-stone-500">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Đang tải bản ghi...
+                {t('opsTickets.loadingRecords', 'Đang tải bản ghi...')}
               </span>
             )}
           </div>
@@ -679,20 +707,20 @@ export function TicketMetricsView({
           <div className="overflow-x-auto">
             {records.length === 0 && !recordsLoading ? (
               <div className="px-5 py-10 text-center text-sm text-stone-400">
-                Chưa có bản ghi chi tiết cho bộ lọc hiện tại.
+                {t('opsTickets.emptyRecords', 'Chưa có bản ghi chi tiết cho bộ lọc hiện tại.')}
               </div>
             ) : (
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-stone-200/70 bg-stone-100/60 text-stone-500">
-                    <th className="px-4 py-2.5 font-semibold">Mã phiếu</th>
-                    <th className="px-4 py-2.5 font-semibold">Chu kỳ / Đóng</th>
-                    <th className="px-4 py-2.5 font-semibold">Tạo lúc</th>
+                    <th className="px-4 py-2.5 font-semibold">{t('opsTickets.colTicketCode', 'Mã phiếu')}</th>
+                    <th className="px-4 py-2.5 font-semibold">{t('opsTickets.colCycleClosure', 'Chu kỳ / Đóng')}</th>
+                    <th className="px-4 py-2.5 font-semibold">{t('opsTickets.colCreatedAt', 'Tạo lúc')}</th>
                     <th className="px-4 py-2.5 font-semibold">
-                      Phản hồi / Xử lý
+                      {t('opsTickets.colRespondedResolved', 'Phản hồi / Xử lý')}
                     </th>
-                    <th className="px-4 py-2.5 font-semibold">Giá trị đo</th>
-                    <th className="px-4 py-2.5 font-semibold">Đánh giá</th>
+                    <th className="px-4 py-2.5 font-semibold">{t('opsTickets.colMeasuredValue', 'Giá trị đo')}</th>
+                    <th className="px-4 py-2.5 font-semibold">{t('opsTickets.colAssessment', 'Đánh giá')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-200/60">
@@ -735,25 +763,25 @@ export function TicketMetricsView({
                       <td className="px-4 py-2.5 font-mono font-semibold text-stone-900">
                         {rec.calculatedValue === null ||
                         rec.calculatedValue === undefined
-                          ? 'Chưa đủ dữ liệu.'
+                          ? t('opsTickets.insufficientData', 'Chưa đủ dữ liệu.')
                           : isDurationMetric
-                          ? formatDurationMinutes(rec.calculatedValue)
+                          ? formatDurationMinutes(rec.calculatedValue, language)
                           : rec.calculatedValue}
                       </td>
                       <td className="px-4 py-2.5">
                         {!rec.included ? (
                           <span className="inline-flex rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                            {rec.exclusionReason || 'Loại trừ'}
+                            {rec.exclusionReason || t('opsTickets.excludedLabel', 'Loại trừ')}
                           </span>
                         ) : rec.breached ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">
                             <AlertTriangle className="h-3 w-3" />
-                            Vi phạm SLA
+                            {t('opsTickets.slaBreachedLabel', 'Vi phạm SLA')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3 w-3" />
-                            Đạt chuẩn
+                            {t('opsTickets.slaCompliantLabel', 'Đạt chuẩn')}
                           </span>
                         )}
                       </td>
@@ -772,10 +800,10 @@ export function TicketMetricsView({
                 onClick={() => onRecordsPageChange(Math.max(0, recordsPage - 1))}
                 className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 disabled:opacity-40"
               >
-                Trang trước
+                {t('opsTickets.prevPage', 'Trang trước')}
               </button>
               <span>
-                Trang {recordsPage + 1}/{recordsTotalPages}
+                {t('opsTickets.pageLabel', 'Trang')} {recordsPage + 1}/{recordsTotalPages}
               </span>
               <button
                 type="button"
@@ -783,7 +811,7 @@ export function TicketMetricsView({
                 onClick={() => onRecordsPageChange(recordsPage + 1)}
                 className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 disabled:opacity-40"
               >
-                Trang sau
+                {t('opsTickets.nextPage', 'Trang sau')}
               </button>
             </div>
           )}

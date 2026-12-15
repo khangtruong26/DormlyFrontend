@@ -6,6 +6,7 @@ import type {
   IncidentStatus,
   IncidentType,
 } from "@/types/incident";
+import type { LanguageCode } from "@/i18n/types";
 
 export const INCIDENT_TYPE_LABEL: Record<IncidentType, string> = {
   ELECTRICITY: "Điện",
@@ -13,11 +14,31 @@ export const INCIDENT_TYPE_LABEL: Record<IncidentType, string> = {
   WIFI: "Wi-Fi",
 };
 
+export const INCIDENT_TYPE_LABEL_EN: Record<IncidentType, string> = {
+  ELECTRICITY: "Electricity",
+  WATER: "Water",
+  WIFI: "Wi-Fi",
+};
+
+export function getIncidentTypeLabel(type: IncidentType, language: LanguageCode = "vi"): string {
+  return (language === "en" ? INCIDENT_TYPE_LABEL_EN : INCIDENT_TYPE_LABEL)[type] ?? type;
+}
+
 export const INCIDENT_SEVERITY_LABEL: Record<IncidentSeverity, string> = {
   LOW: "Thấp",
   MEDIUM: "Trung bình",
   HIGH: "Cao",
 };
+
+export const INCIDENT_SEVERITY_LABEL_EN: Record<IncidentSeverity, string> = {
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
+};
+
+export function getIncidentSeverityLabel(severity: IncidentSeverity, language: LanguageCode = "vi"): string {
+  return (language === "en" ? INCIDENT_SEVERITY_LABEL_EN : INCIDENT_SEVERITY_LABEL)[severity] ?? severity;
+}
 
 export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = {
   INVESTIGATING: "Đang kiểm tra",
@@ -25,6 +46,17 @@ export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = {
   RESTORED: "Đã khôi phục",
   CANCELLED: "Đã hủy",
 };
+
+export const INCIDENT_STATUS_LABEL_EN: Record<IncidentStatus, string> = {
+  INVESTIGATING: "Investigating",
+  IN_PROGRESS: "In Progress",
+  RESTORED: "Restored",
+  CANCELLED: "Cancelled",
+};
+
+export function getIncidentStatusLabel(status: IncidentStatus, language: LanguageCode = "vi"): string {
+  return (language === "en" ? INCIDENT_STATUS_LABEL_EN : INCIDENT_STATUS_LABEL)[status] ?? status;
+}
 
 export const INCIDENT_KIND_LABEL: Record<IncidentKind, string> = {
   OPENED: "Khởi tạo sự cố",
@@ -38,6 +70,22 @@ export const INCIDENT_KIND_LABEL: Record<IncidentKind, string> = {
   INTERNAL_NOTE: "Ghi chú nội bộ",
 };
 
+export const INCIDENT_KIND_LABEL_EN: Record<IncidentKind, string> = {
+  OPENED: "Incident Opened",
+  PROGRESS: "Progress Update",
+  STATUS_CHANGED: "Status Changed",
+  AREA_CHANGED: "Area Updated",
+  RESTORED: "Restored",
+  REOPENED: "Incident Reopened",
+  CANCELLED: "Incident Cancelled",
+  DETAILS_CHANGED: "Details Updated",
+  INTERNAL_NOTE: "Internal Note",
+};
+
+export function getIncidentKindLabel(kind: IncidentKind, language: LanguageCode = "vi"): string {
+  return (language === "en" ? INCIDENT_KIND_LABEL_EN : INCIDENT_KIND_LABEL)[kind] ?? kind;
+}
+
 export const INCIDENT_DELIVERY_CHANNEL_LABEL: Record<
   IncidentDeliveryChannel,
   string
@@ -45,6 +93,21 @@ export const INCIDENT_DELIVERY_CHANNEL_LABEL: Record<
   IN_APP: "Trong ứng dụng",
   EMAIL: "Email",
 };
+
+export const INCIDENT_DELIVERY_CHANNEL_LABEL_EN: Record<
+  IncidentDeliveryChannel,
+  string
+> = {
+  IN_APP: "In-App",
+  EMAIL: "Email",
+};
+
+export function getIncidentDeliveryChannelLabel(
+  channel: IncidentDeliveryChannel,
+  language: LanguageCode = "vi"
+): string {
+  return (language === "en" ? INCIDENT_DELIVERY_CHANNEL_LABEL_EN : INCIDENT_DELIVERY_CHANNEL_LABEL)[channel] ?? channel;
+}
 
 export const INCIDENT_DELIVERY_STATUS_LABEL: Record<
   IncidentDeliveryStatus,
@@ -57,6 +120,25 @@ export const INCIDENT_DELIVERY_STATUS_LABEL: Record<
   FAILED: "Thất bại",
   SKIPPED: "Bỏ qua",
 };
+
+export const INCIDENT_DELIVERY_STATUS_LABEL_EN: Record<
+  IncidentDeliveryStatus,
+  string
+> = {
+  PENDING: "Pending",
+  SENDING: "Sending",
+  SENT: "Sent",
+  RETRY_SCHEDULED: "Retry Scheduled",
+  FAILED: "Failed",
+  SKIPPED: "Skipped",
+};
+
+export function getIncidentDeliveryStatusLabel(
+  status: IncidentDeliveryStatus,
+  language: LanguageCode = "vi"
+): string {
+  return (language === "en" ? INCIDENT_DELIVERY_STATUS_LABEL_EN : INCIDENT_DELIVERY_STATUS_LABEL)[status] ?? status;
+}
 
 export const INCIDENT_STATUS_BADGE: Record<IncidentStatus, string> = {
   INVESTIGATING: "border-amber-200 bg-amber-50 text-amber-800",
@@ -72,21 +154,31 @@ export const INCIDENT_SEVERITY_BADGE: Record<IncidentSeverity, string> = {
 };
 
 /**
- * Formats elapsed seconds into human-readable Vietnamese duration, or "Chưa đủ dữ liệu." when null.
+ * Formats elapsed seconds into human-readable duration, or insufficient data label when null.
  */
-export function formatDurationSeconds(seconds?: number | null): string {
+export function formatDurationSeconds(
+  seconds?: number | null,
+  language: LanguageCode = "vi"
+): string {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) {
-    return "Chưa đủ dữ liệu.";
+    return language === "en" ? "Insufficient data." : "Chưa đủ dữ liệu.";
   }
   if (seconds < 60) {
-    return `${Math.round(seconds)} giây`;
+    return language === "en"
+      ? `${Math.round(seconds)} seconds`
+      : `${Math.round(seconds)} giây`;
   }
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) {
-    return `${minutes} phút`;
+    return language === "en" ? `${minutes} minutes` : `${minutes} phút`;
   }
   const hours = Math.floor(minutes / 60);
   const remMinutes = minutes % 60;
+  if (language === "en") {
+    return remMinutes > 0
+      ? `${hours} hours ${remMinutes} minutes`
+      : `${hours} hours`;
+  }
   return remMinutes > 0 ? `${hours} giờ ${remMinutes} phút` : `${hours} giờ`;
 }
 

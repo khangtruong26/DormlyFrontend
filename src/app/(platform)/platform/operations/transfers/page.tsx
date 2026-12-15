@@ -25,7 +25,7 @@ import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function AdminTransfersPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [requests, setRequests] = useState<TransferRequestResponseDto[]>([]);
   const [users, setUsers] = useState<ResidentResponseDto[]>([]);
   const [rooms, setRooms] = useState<BuildingNodeResponseDto[]>([]);
@@ -65,7 +65,7 @@ export default function AdminTransfersPage() {
       }
     } catch (e) {
       console.error('Failed to load transfers:', e);
-      toast.error(t("common.cancel", "Could not load transfer requests."));
+      toast.error(t("opsTransfers.loadError", "Không thể tải danh sách yêu cầu chuyển phòng."));
     } finally {
       setIsLoading(false);
     }
@@ -78,22 +78,22 @@ export default function AdminTransfersPage() {
   const notifyTransferResult = (result: TransferRequestResponseDto, fallbackRoomName?: string) => {
     if (result.executionStatus === 'MOVED') {
       toast.success(
-        `Đã duyệt và chuyển sinh viên sang phòng ${fallbackRoomName || result.toRoomId || 'mới'} thành công!`
+        `${t("opsTransfers.movedSuccessPrefix", "Đã duyệt và chuyển sinh viên sang phòng")} ${fallbackRoomName || result.toRoomId || t("opsTransfers.newRoomFallback", "mới")} ${t("opsTransfers.movedSuccessSuffix", "thành công!")}`
       );
     } else if (result.executionStatus === 'WAITING') {
-      toast.info('Đã duyệt yêu cầu. Đang chờ xếp phòng đích (sinh viên vẫn ở phòng cũ).');
+      toast.info(t("opsTransfers.waitingInfo", "Đã duyệt yêu cầu. Đang chờ xếp phòng đích (sinh viên vẫn ở phòng cũ)."));
     } else if (result.executionStatus === 'FAILED') {
-      const reason = getPlacementFailureMessage(result.failureCode, result.failureReason);
-      toast.error(`Đã duyệt nhưng thực thi chuyển phòng thất bại: ${reason}`);
+      const reason = getPlacementFailureMessage(result.failureCode, result.failureReason, language);
+      toast.error(`${t("opsTransfers.failedReasonPrefix", "Đã duyệt nhưng thực thi chuyển phòng thất bại:")} ${reason}`);
     } else {
-      toast.success('Đã cập nhật trạng thái yêu cầu chuyển phòng.');
+      toast.success(t("opsTransfers.statusUpdatedSuccess", "Đã cập nhật trạng thái yêu cầu chuyển phòng."));
     }
   };
 
   // Manual Assign
   const handleApproveAndAssignManual = async (req: TransferRequestResponseDto) => {
     if (!targetRoomNodeId) {
-      toast.error(t("platform.allocateRoom", "Please select target room!"));
+      toast.error(t("opsTransfers.selectTargetRoomError", "Vui lòng chọn phòng đích!"));
       return;
     }
     const targetRoom = rooms.find(r => r.id === targetRoomNodeId);
@@ -112,7 +112,7 @@ export default function AdminTransfersPage() {
       setManualModalReq(null);
     } catch (e: unknown) {
       console.error('Failed to approve transfer:', e);
-      const parsed = extractPlacementError(e, 'Không thể duyệt yêu cầu chuyển phòng.');
+      const parsed = extractPlacementError(e, t("opsTransfers.approveError", "Không thể duyệt yêu cầu chuyển phòng."), language);
       toast.error(parsed.message);
       if (parsed.isConflict) {
         await loadData();
@@ -130,7 +130,7 @@ export default function AdminTransfersPage() {
     const selectedRoom = rooms.find(r => r.id === selectedRoomId);
 
     if (!selectedRoomId) {
-      toast.error(t("common.cancel", "No suitable room found for auto assignment!"));
+      toast.error(t("opsTransfers.noAutoRoomError", "Không tìm thấy phòng phù hợp để xếp tự động!"));
       setConfirmAutoReq(null);
       return;
     }
@@ -150,7 +150,7 @@ export default function AdminTransfersPage() {
       setConfirmAutoReq(null);
     } catch (e: unknown) {
       console.error('Failed to auto assign transfer:', e);
-      const parsed = extractPlacementError(e, 'Không thể duyệt tự động yêu cầu chuyển phòng.');
+      const parsed = extractPlacementError(e, t("opsTransfers.autoApproveError", "Không thể duyệt tự động yêu cầu chuyển phòng."), language);
       toast.error(parsed.message);
       if (parsed.isConflict) {
         await loadData();
@@ -165,7 +165,7 @@ export default function AdminTransfersPage() {
   const handleExecuteTransfer = async (req: TransferRequestResponseDto, roomId?: string) => {
     const effectiveRoomId = roomId || req.toRoomId || undefined;
     if (!effectiveRoomId) {
-      toast.error('Vui lòng chọn phòng đích để thực thi chuyển phòng.');
+      toast.error(t("opsTransfers.selectExecuteRoomError", "Vui lòng chọn phòng đích để thực thi chuyển phòng."));
       return;
     }
     const targetRoom = rooms.find(r => r.id === effectiveRoomId);
@@ -178,18 +178,18 @@ export default function AdminTransfersPage() {
         prev.map((r) => (r.id === req.id ? result : r))
       );
       if (result.executionStatus === 'MOVED') {
-        toast.success(`Đã thực thi chuyển phòng sang ${targetRoom?.name || effectiveRoomId} thành công!`);
+        toast.success(`${t("opsTransfers.executeSuccessPrefix", "Đã thực thi chuyển phòng sang")} ${targetRoom?.name || effectiveRoomId} ${t("opsTransfers.executeSuccessSuffix", "thành công!")}`);
       } else if (result.executionStatus === 'FAILED') {
         toast.error(
-          `Thực thi chuyển phòng thất bại: ${getPlacementFailureMessage(result.failureCode, result.failureReason)}`
+          `${t("opsTransfers.executeFailedPrefix", "Thực thi chuyển phòng thất bại:")} ${getPlacementFailureMessage(result.failureCode, result.failureReason, language)}`
         );
       } else {
-        toast.info('Đã cập nhật trạng thái thực thi chuyển phòng.');
+        toast.info(t("opsTransfers.executeUpdatedInfo", "Đã cập nhật trạng thái thực thi chuyển phòng."));
       }
       setExecuteModalReq(null);
     } catch (e: unknown) {
       console.error('Failed to execute transfer:', e);
-      const parsed = extractPlacementError(e, 'Không thể thực thi chuyển phòng.');
+      const parsed = extractPlacementError(e, t("opsTransfers.executeError", "Không thể thực thi chuyển phòng."), language);
       toast.error(parsed.message);
       if (parsed.isConflict) {
         await loadData();
@@ -211,11 +211,11 @@ export default function AdminTransfersPage() {
       setRequests((prev) =>
         prev.map((r) => (r.id === id ? result : r))
       );
-      toast.success(t("common.completed", "Transfer request rejected."));
+      toast.success(t("opsTransfers.rejectSuccess", "Đã từ chối yêu cầu chuyển phòng."));
       setConfirmRejectId(null);
     } catch (e: unknown) {
       console.error('Failed to reject transfer:', e);
-      const parsed = extractPlacementError(e, 'Từ chối yêu cầu thất bại.');
+      const parsed = extractPlacementError(e, t("opsTransfers.rejectError", "Từ chối yêu cầu thất bại."), language);
       toast.error(parsed.message);
       if (parsed.isConflict) {
         await loadData();
@@ -258,13 +258,13 @@ export default function AdminTransfersPage() {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <ArrowLeftRight className="h-3.5 w-3.5" />
-              {t("platform.buildingOverview", "Room Management")}
+              {t("opsTransfers.badge", "Quản lý phòng")}
             </div>
             <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-              {t("student.reportIssue", "Room Transfer Requests")}
+              {t("opsTransfers.title", "Yêu cầu chuyển phòng")}
             </h1>
             <p className="mt-2 text-sm text-stone-600">
-              {t("landing.heroSubtitle", "Review student room transfer applications and allocate suitable placements.")}
+              {t("opsTransfers.subtitle", "Xét duyệt đơn xin chuyển phòng của sinh viên và phân bổ phòng phù hợp.")}
             </p>
           </div>
 
@@ -275,7 +275,7 @@ export default function AdminTransfersPage() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition shadow-sm"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              {t("common.loading", "Sync API")}
+              {t("opsTransfers.syncApi", "Đồng bộ API")}
             </button>
           </div>
         </div>
@@ -295,7 +295,13 @@ export default function AdminTransfersPage() {
                     : 'bg-white/40 text-stone-600 hover:bg-white/70'
                 )}
               >
-                {status === 'ALL' ? t("common.all", "ALL") : status === 'PENDING' ? t("common.pending", "PENDING") : status === 'APPROVED' ? t("common.completed", "APPROVED") : t("common.urgent", "REJECTED")} ({requests.filter((r) => status === 'ALL' || r.status === status).length})
+                {status === 'ALL'
+                  ? t("opsTransfers.filterAll", "TẤT CẢ")
+                  : status === 'PENDING'
+                  ? t("opsTransfers.filterPending", "CHỜ DUYỆT")
+                  : status === 'APPROVED'
+                  ? t("opsTransfers.filterApproved", "ĐÃ DUYỆT")
+                  : t("opsTransfers.filterRejected", "TỪ CHỐI")} ({requests.filter((r) => status === 'ALL' || r.status === status).length})
               </button>
             ))}
           </div>
@@ -306,7 +312,7 @@ export default function AdminTransfersPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t("common.search", "Search resident, reason...")}
+              placeholder={t("opsTransfers.searchPlaceholder", "Tìm cư dân, lý do...")}
               className="w-full rounded-xl border border-white/60 bg-white/40 pl-9 pr-4 py-2 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
             />
           </div>
@@ -316,12 +322,12 @@ export default function AdminTransfersPage() {
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>{t("common.loading", "Loading transfer requests...")}</span>
+            <span>{t("opsTransfers.loading", "Đang tải yêu cầu chuyển phòng...")}</span>
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center text-stone-500 bg-white/20">
             <ArrowLeftRight className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-            <p className="text-sm font-medium">{t("common.systemNormal", "No transfer requests found.")}</p>
+            <p className="text-sm font-medium">{t("opsTransfers.empty", "Không có yêu cầu chuyển phòng nào.")}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -348,7 +354,7 @@ export default function AdminTransfersPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-stone-800 text-base">
-                          {u?.fullName || `Cư dân không xác định (${req.userId.slice(0, 8)})`}
+                          {u?.fullName || `${t("opsTransfers.unknownResident", "Cư dân không xác định")} (${req.userId.slice(0, 8)})`}
                         </span>
                         <span
                           className={cn(
@@ -358,7 +364,11 @@ export default function AdminTransfersPage() {
                             req.status === 'PENDING' && 'bg-amber-100 text-amber-800'
                           )}
                         >
-                          {req.status === 'APPROVED' ? t("common.completed", "APPROVED") : req.status === 'REJECTED' ? t("common.urgent", "REJECTED") : t("common.pending", "PENDING")}
+                          {req.status === 'APPROVED'
+                            ? t("opsTransfers.filterApproved", "ĐÃ DUYỆT")
+                            : req.status === 'REJECTED'
+                            ? t("opsTransfers.filterRejected", "TỪ CHỐI")
+                            : t("opsTransfers.filterPending", "CHỜ DUYỆT")}
                         </span>
                         {isApproved && (
                           <span
@@ -370,10 +380,10 @@ export default function AdminTransfersPage() {
                             )}
                           >
                             {req.executionStatus === 'MOVED'
-                              ? 'Đã chuyển phòng'
+                              ? t("opsTransfers.execMoved", "Đã chuyển phòng")
                               : req.executionStatus === 'FAILED'
-                              ? 'Thực thi thất bại (vẫn ở phòng cũ)'
-                              : 'Chờ thực thi (vẫn ở phòng cũ)'}
+                              ? t("opsTransfers.execFailed", "Thực thi thất bại (vẫn ở phòng cũ)")
+                              : t("opsTransfers.execWaiting", "Chờ thực thi (vẫn ở phòng cũ)")}
                           </span>
                         )}
                       </div>
@@ -381,18 +391,18 @@ export default function AdminTransfersPage() {
                       {/* Preferred Room display */}
                       <div className="flex items-center gap-2 text-xs font-medium text-[#c3a26c]">
                         <Home className="h-3.5 w-3.5" />
-                        <span>{t("student.myRoom", "Target Room")}: <strong className="text-stone-900">{preferredRoom ? `${t("student.myRoom", "Room")} ${preferredRoom}` : 'Chưa chọn phòng đích'}</strong></span>
+                        <span>{t("opsTransfers.targetRoomLabel", "Phòng đích:")} <strong className="text-stone-900">{preferredRoom ? `${t("opsTransfers.roomPrefix", "Phòng")} ${preferredRoom}` : t("opsTransfers.noTargetRoom", "Chưa chọn phòng đích")}</strong></span>
                       </div>
 
                       <p className="text-xs text-stone-600 max-w-xl">
-                        {t("student.reportIssue", "Reason")}: <span className="text-stone-800 font-medium">{req.reason || t("common.operationalUpdates", "No specific reason provided")}</span>
+                        {t("opsTransfers.reasonLabel", "Lý do:")} <span className="text-stone-800 font-medium">{req.reason || t("opsTransfers.noReason", "Không có lý do cụ thể")}</span>
                       </p>
 
                       {req.executionStatus === 'FAILED' && (req.failureReason || req.failureCode) && (
                         <div className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50/90 px-2.5 py-1.5 text-xs text-rose-800">
                           <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-rose-600" />
                           <span>
-                            {getPlacementFailureMessage(req.failureCode, req.failureReason)}
+                            {getPlacementFailureMessage(req.failureCode, req.failureReason, language)}
                           </span>
                         </div>
                       )}
@@ -409,7 +419,7 @@ export default function AdminTransfersPage() {
                           className="flex items-center gap-1.5 rounded-xl border border-[#c3a26c] bg-[#c3a26c]/15 px-3 py-2 text-xs font-semibold text-[#8b6935] hover:bg-[#c3a26c]/25 transition"
                         >
                           <Wand2 className="h-3.5 w-3.5" />
-                          {t("platform.allocateRoom", "Auto Assign")}
+                          {t("opsTransfers.autoAssignBtn", "Xếp tự động")}
                         </button>
 
                         {/* Manual Assign Button */}
@@ -419,7 +429,7 @@ export default function AdminTransfersPage() {
                           className="flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#b08f5a] shadow-sm transition"
                         >
                           <DoorClosed className="h-3.5 w-3.5" />
-                          {t("platform.allocateRoom", "Manual Assign")}
+                          {t("opsTransfers.manualAssignBtn", "Xếp thủ công")}
                         </button>
 
                         {/* Reject Button */}
@@ -429,7 +439,7 @@ export default function AdminTransfersPage() {
                           className="flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
                         >
                           <XCircle className="h-3.5 w-3.5" />
-                          {t("common.cancel", "Reject")}
+                          {t("opsTransfers.rejectBtn", "Từ chối")}
                         </button>
                       </>
                     )}
@@ -443,7 +453,7 @@ export default function AdminTransfersPage() {
                         className="flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 shadow-sm transition"
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
-                        {req.executionStatus === 'FAILED' ? 'Thử lại' : 'Thực thi chuyển phòng'}
+                        {req.executionStatus === 'FAILED' ? t("opsTransfers.retryBtn", "Thử lại") : t("opsTransfers.executeBtn", "Thực thi chuyển phòng")}
                       </button>
                     )}
                   </div>
@@ -459,15 +469,15 @@ export default function AdminTransfersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="border-b pb-3">
-              <h3 className="font-bold text-lg text-stone-800">{t("platform.allocateRoom", "Manual Room Assignment")}</h3>
+              <h3 className="font-bold text-lg text-stone-800">{t("opsTransfers.manualModalTitle", "Xếp phòng thủ công")}</h3>
               <p className="text-xs text-stone-500 mt-0.5">
-                {t("platform.allocateRoom", "Select target room for student placement.")}
+                {t("opsTransfers.manualModalSubtitle", "Chọn phòng đích để phân bổ sinh viên.")}
               </p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">{t("platform.allocateRoom", "Target Room")}</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">{t("opsTransfers.targetRoomField", "Phòng đích")}</label>
                 <select
                   value={targetRoomNodeId}
                   onChange={(e) => setTargetRoomNodeId(e.target.value)}
@@ -475,7 +485,7 @@ export default function AdminTransfersPage() {
                 >
                   {rooms.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {t("student.myRoom", "Room")} {r.name} ({t("platform.availableRooms", "Available beds")}: {(r.maxCapacity || 4) - (r.currentOccupancy || 0)} / {r.maxCapacity || 4})
+                      {t("opsTransfers.roomPrefix", "Phòng")} {r.name} ({t("opsTransfers.availableBeds", "Giường trống")}: {(r.maxCapacity || 4) - (r.currentOccupancy || 0)} / {r.maxCapacity || 4})
                     </option>
                   ))}
                 </select>
@@ -488,7 +498,7 @@ export default function AdminTransfersPage() {
                 onClick={() => setManualModalReq(null)}
                 className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
               >
-                {t("common.cancel", "Cancel")}
+                {t("common.cancel", "Hủy")}
               </button>
               <button
                 type="button"
@@ -497,7 +507,7 @@ export default function AdminTransfersPage() {
                 className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 shadow-sm"
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                {t("common.confirm", "Confirm Assignment")}
+                {t("opsTransfers.confirmAssignment", "Xác nhận xếp phòng")}
               </button>
             </div>
           </div>
@@ -511,13 +521,13 @@ export default function AdminTransfersPage() {
             <div className="flex items-center gap-3 border-b pb-3 text-stone-800">
               <Wand2 className="h-6 w-6 text-[#c3a26c]" />
               <div>
-                <h3 className="font-bold text-lg">{t("platform.allocateRoom", "Confirm Auto Assignment")}</h3>
-                <p className="text-xs text-stone-500">{t("platform.allocateRoom", "Auto-match suitable vacant room")}</p>
+                <h3 className="font-bold text-lg">{t("opsTransfers.autoModalTitle", "Xác nhận xếp tự động")}</h3>
+                <p className="text-xs text-stone-500">{t("opsTransfers.autoModalSubtitle", "Tự động ghép phòng trống phù hợp")}</p>
               </div>
             </div>
 
             <p className="text-sm text-stone-600">
-              {t("landing.heroSubtitle", "The system will automatically select an available room for placement. Proceed?")}
+              {t("opsTransfers.autoModalBody", "Hệ thống sẽ tự động chọn một phòng còn trống để xếp cho sinh viên. Tiếp tục?")}
             </p>
 
             <div className="flex justify-end gap-2 pt-2 border-t">
@@ -526,7 +536,7 @@ export default function AdminTransfersPage() {
                 onClick={() => setConfirmAutoReq(null)}
                 className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
               >
-                {t("common.cancel", "Cancel")}
+                {t("common.cancel", "Hủy")}
               </button>
               <button
                 type="button"
@@ -535,7 +545,7 @@ export default function AdminTransfersPage() {
                 className="flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-5 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a] shadow-sm"
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-                {t("common.confirm", "Confirm Auto Assign")}
+                {t("opsTransfers.confirmAutoAssign", "Xác nhận xếp tự động")}
               </button>
             </div>
           </div>
@@ -549,18 +559,18 @@ export default function AdminTransfersPage() {
             <div className="border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">
                 {executeModalReq.executionStatus === 'FAILED'
-                  ? 'Thử lại thực thi chuyển phòng'
-                  : 'Thực thi chuyển phòng'}
+                  ? t("opsTransfers.executeModalRetryTitle", "Thử lại thực thi chuyển phòng")
+                  : t("opsTransfers.executeModalTitle", "Thực thi chuyển phòng")}
               </h3>
               <p className="text-xs text-stone-500 mt-0.5">
-                Chọn phòng đích để thực hiện chuyển sinh viên sang phòng mới.
+                {t("opsTransfers.executeModalSubtitle", "Chọn phòng đích để thực hiện chuyển sinh viên sang phòng mới.")}
               </p>
             </div>
 
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-stone-600 mb-1">
-                  Phòng đích
+                  {t("opsTransfers.targetRoomField", "Phòng đích")}
                 </label>
                 <select
                   value={targetRoomNodeId}
@@ -569,7 +579,7 @@ export default function AdminTransfersPage() {
                 >
                   {rooms.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {t("student.myRoom", "Room")} {r.name} ({t("platform.availableRooms", "Available beds")}: {(r.maxCapacity || 4) - (r.currentOccupancy || 0)} / {r.maxCapacity || 4})
+                      {t("opsTransfers.roomPrefix", "Phòng")} {r.name} ({t("opsTransfers.availableBeds", "Giường trống")}: {(r.maxCapacity || 4) - (r.currentOccupancy || 0)} / {r.maxCapacity || 4})
                     </option>
                   ))}
                 </select>
@@ -582,7 +592,7 @@ export default function AdminTransfersPage() {
                 onClick={() => setExecuteModalReq(null)}
                 className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
               >
-                {t("common.cancel", "Cancel")}
+                {t("common.cancel", "Hủy")}
               </button>
               <button
                 type="button"
@@ -591,7 +601,7 @@ export default function AdminTransfersPage() {
                 className="flex items-center gap-1.5 rounded-xl bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-700 shadow-sm"
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                {executeModalReq.executionStatus === 'FAILED' ? 'Thử lại' : 'Thực thi'}
+                {executeModalReq.executionStatus === 'FAILED' ? t("opsTransfers.retryBtn", "Thử lại") : t("opsTransfers.executeConfirmBtn", "Thực thi")}
               </button>
             </div>
           </div>
@@ -605,13 +615,13 @@ export default function AdminTransfersPage() {
             <div className="flex items-center gap-3 border-b pb-3 text-rose-600">
               <AlertCircle className="h-6 w-6" />
               <div>
-                <h3 className="font-bold text-lg text-stone-800">{t("common.cancel", "Reject Room Transfer")}</h3>
-                <p className="text-xs text-stone-500">{t("common.urgent", "Confirm request rejection")}</p>
+                <h3 className="font-bold text-lg text-stone-800">{t("opsTransfers.rejectModalTitle", "Từ chối yêu cầu chuyển phòng")}</h3>
+                <p className="text-xs text-stone-500">{t("opsTransfers.rejectModalSubtitle", "Xác nhận từ chối yêu cầu")}</p>
               </div>
             </div>
 
             <p className="text-sm text-stone-600">
-              {t("auth.registerSubtitle", "Are you sure you want to reject this room transfer application?")}
+              {t("opsTransfers.rejectModalBody", "Bạn có chắc chắn muốn từ chối đơn xin chuyển phòng này không?")}
             </p>
 
             <div className="flex justify-end gap-2 pt-2 border-t">
@@ -620,7 +630,7 @@ export default function AdminTransfersPage() {
                 onClick={() => setConfirmRejectId(null)}
                 className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
               >
-                {t("common.cancel", "Cancel")}
+                {t("common.cancel", "Hủy")}
               </button>
               <button
                 type="button"
@@ -629,7 +639,7 @@ export default function AdminTransfersPage() {
                 className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 shadow-sm"
               >
                 {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
-                {t("common.confirm", "Confirm Rejection")}
+                {t("opsTransfers.confirmRejection", "Xác nhận từ chối")}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, X, ChevronDown, SlidersHorizontal, Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { FilterOptions, TicketCategory, TicketPriority, TicketStatus } from './types';
 import { blocksList } from './mockData';
 
@@ -109,6 +110,7 @@ function CustomDatePicker({ value, onChange, placeholder }: {
   onChange: (value: string) => void;
   placeholder: string;
 }) {
+  const { language, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [tempDate, setTempDate] = useState(value);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -126,7 +128,7 @@ function CustomDatePicker({ value, onChange, placeholder }: {
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString(language === 'en' ? 'en-US' : 'vi-VN', { month: 'short', day: 'numeric', year: 'numeric' });
   };
   
   const handleConfirm = () => {
@@ -165,12 +167,12 @@ function CustomDatePicker({ value, onChange, placeholder }: {
         <div className="absolute top-full left-0 right-0 mt-1 z-20 rounded-lg border border-stone-200 bg-white shadow-lg p-4 w-72">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-stone-700">Select Date</span>
+              <span className="text-sm font-medium text-stone-700">{t('opsTickets.selectDateTitle', 'Chọn ngày')}</span>
               <button
                 onClick={handleClear}
                 className="text-xs text-stone-400 hover:text-stone-600"
               >
-                Clear
+                {t('opsTickets.clearBtn', 'Xóa')}
               </button>
             </div>
             <input
@@ -185,13 +187,13 @@ function CustomDatePicker({ value, onChange, placeholder }: {
                 onClick={handleConfirm}
                 className="flex-1 rounded-lg bg-[#c3a26c] py-1.5 text-sm font-medium text-white hover:bg-[#b08f5a] transition"
               >
-                Apply
+                {t('opsTickets.applyBtn', 'Áp dụng')}
               </button>
               <button
                 onClick={() => setIsOpen(false)}
                 className="flex-1 rounded-lg border border-stone-300 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-50 transition"
               >
-                Cancel
+                {t('opsTickets.cancelBtn', 'Hủy')}
               </button>
             </div>
           </div>
@@ -202,8 +204,33 @@ function CustomDatePicker({ value, onChange, placeholder }: {
 }
 
 export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: FilterBarProps) {
+  const { language, t } = useLanguage();
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [localSearch, setLocalSearch] = useState(searchQuery);
+
+  const categoryOptions: { value: TicketCategory; label: string }[] = [
+    { value: 'maintenance', label: t('opsTickets.catMaintenance', 'Bảo trì') },
+    { value: 'facility', label: t('opsTickets.catFacility', 'Cơ sở vật chất') },
+    { value: 'roommate', label: t('opsTickets.catRoommate', 'Bạn cùng phòng') },
+    { value: 'security', label: t('opsTickets.catSecurity', 'An ninh') },
+    { value: 'billing', label: t('opsTickets.catBilling', 'Hóa đơn') },
+    { value: 'other', label: t('opsTickets.catOther', 'Khác') },
+  ];
+
+  const priorityOptions: { value: TicketPriority; label: string }[] = [
+    { value: 'high', label: t('opsTickets.priorityHigh', 'Cao') },
+    { value: 'medium', label: t('opsTickets.priorityMedium', 'Trung bình') },
+    { value: 'low', label: t('opsTickets.priorityLow', 'Thấp') },
+  ];
+
+  const statusOptions: { value: TicketStatus; label: string }[] = [
+    { value: 'pending', label: t('opsTickets.statusOpenUnassigned', 'Mở mới (Chưa gán)') },
+    { value: 'assigned', label: t('opsTickets.statusOpenAssigned', 'Mở mới (Đã gán)') },
+    { value: 'in_progress', label: t('opsTickets.badgeInProgress', 'Đang xử lý') },
+    { value: 'done', label: t('opsTickets.badgeResolved', 'Đã xử lý') },
+    { value: 'closed', label: t('opsTickets.badgeClosed', 'Đã đóng') },
+    { value: 'rejected', label: t('opsTickets.badgeRejected', 'Từ chối') },
+  ];
   
   const handleSearch = () => {
     onSearch(localSearch);
@@ -248,7 +275,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Search by ticket ID, title, student name, or room..."
+            placeholder={t('opsTickets.searchPlaceholder', 'Tìm theo mã phiếu, tiêu đề, tên sinh viên hoặc phòng...')}
             className="w-full rounded-lg border border-stone-200 bg-stone-100/80 py-2 pl-9 pr-3 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
           />
         </div>
@@ -257,7 +284,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
           className="rounded-lg bg-[#c3a26c] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#b08f5a] flex items-center gap-1.5"
         >
           <Search className="h-4 w-4" />
-          Search
+          {t('opsTickets.searchBtn', 'Tìm kiếm')}
         </button>
         <button
           onClick={() => setShowAdvanced(!showAdvanced)}
@@ -269,7 +296,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
           )}
         >
           <SlidersHorizontal className="h-4 w-4" />
-          Filters
+          {t('opsTickets.filtersBtn', 'Bộ lọc')}
           {activeFilterCount > 0 && (
             <span className="ml-1 rounded-full bg-[#c3a26c] px-1.5 py-0.5 text-xs text-white">
               {activeFilterCount}
@@ -282,7 +309,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
             className="rounded-lg border border-stone-300 bg-stone-100/80 px-4 py-2 text-sm text-stone-600 transition hover:bg-stone-100 flex items-center gap-1.5"
           >
             <X className="h-4 w-4" />
-            Clear all
+            {t('opsTickets.clearAllBtn', 'Xóa tất cả')}
           </button>
         )}
       </div>
@@ -292,39 +319,39 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
         <div className="rounded-lg border border-stone-200/60 bg-[#e8e2d8]/80 p-4 shadow-sm">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">Block</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelBlock', 'Khu / Tòa')}</label>
               <CustomSelect
                 value={filters.blockId}
                 onChange={(value) => onFilterChange({ ...filters, blockId: value })}
                 options={blocksList.map(b => ({ value: b.id, label: b.name }))}
-                placeholder="All Blocks"
+                placeholder={t('opsTickets.allBlocks', 'Tất cả khu')}
               />
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">Floor</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelFloor', 'Tầng')}</label>
               <CustomSelect
                 value={filters.floorLevel}
                 onChange={(value) => onFilterChange({ ...filters, floorLevel: value })}
                 options={[
-                  { value: '1', label: 'Floor 1' },
-                  { value: '2', label: 'Floor 2' },
-                  { value: '3', label: 'Floor 3' },
-                  { value: '4', label: 'Floor 4' },
-                  { value: '5', label: 'Floor 5' },
+                  { value: '1', label: `${t('opsTickets.floorPrefix', 'Tầng')} 1` },
+                  { value: '2', label: `${t('opsTickets.floorPrefix', 'Tầng')} 2` },
+                  { value: '3', label: `${t('opsTickets.floorPrefix', 'Tầng')} 3` },
+                  { value: '4', label: `${t('opsTickets.floorPrefix', 'Tầng')} 4` },
+                  { value: '5', label: `${t('opsTickets.floorPrefix', 'Tầng')} 5` },
                 ]}
-                placeholder="All Floors"
+                placeholder={t('opsTickets.allFloors', 'Tất cả tầng')}
               />
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">Room Number</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelRoomNumber', 'Số phòng')}</label>
               <div className="relative">
                 <input
                   type="text"
                   value={filters.roomNumber}
                   onChange={(e) => onFilterChange({ ...filters, roomNumber: e.target.value })}
-                  placeholder="e.g., 101"
+                  placeholder={t('opsTickets.roomPlaceholder', 'VD: 101')}
                   className="w-full rounded-lg border border-stone-300 bg-stone-100/80 px-3 py-2 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
                 />
                 {filters.roomNumber && (
@@ -339,50 +366,50 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">Category</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelCategory', 'Danh mục')}</label>
               <CustomSelect
                 value={filters.category}
                 onChange={(value) => onFilterChange({ ...filters, category: value })}
-                options={categories}
-                placeholder="All Categories"
+                options={categoryOptions}
+                placeholder={t('opsTickets.allCategories', 'Tất cả danh mục')}
               />
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">Priority</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelPriority', 'Mức ưu tiên')}</label>
               <CustomSelect
                 value={filters.priority}
                 onChange={(value) => onFilterChange({ ...filters, priority: value })}
-                options={priorities}
-                placeholder="All Priorities"
+                options={priorityOptions}
+                placeholder={t('opsTickets.allPriorities', 'Tất cả ưu tiên')}
               />
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">Status</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelStatus', 'Trạng thái')}</label>
               <CustomSelect
                 value={filters.status}
                 onChange={(value) => onFilterChange({ ...filters, status: value })}
-                options={statuses}
-                placeholder="All Statuses"
+                options={statusOptions}
+                placeholder={t('opsTickets.allStatuses', 'Tất cả trạng thái')}
               />
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">From Date</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelFromDate', 'Từ ngày')}</label>
               <CustomDatePicker
                 value={filters.dateFrom}
                 onChange={(value) => onFilterChange({ ...filters, dateFrom: value })}
-                placeholder="Select start date"
+                placeholder={t('opsTickets.selectStartDate', 'Chọn ngày bắt đầu')}
               />
             </div>
             
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-600">To Date</label>
+              <label className="mb-1 block text-xs font-medium text-stone-600">{t('opsTickets.labelToDate', 'Đến ngày')}</label>
               <CustomDatePicker
                 value={filters.dateTo}
                 onChange={(value) => onFilterChange({ ...filters, dateTo: value })}
-                placeholder="Select end date"
+                placeholder={t('opsTickets.selectEndDate', 'Chọn ngày kết thúc')}
               />
             </div>
           </div>
@@ -390,11 +417,11 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
           {/* Active filters summary */}
           {hasActiveFilters && (
             <div className="mt-3 pt-3 border-t border-stone-200/50 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-stone-500">Active filters:</span>
+              <span className="text-xs text-stone-500">{t('opsTickets.activeFiltersLabel', 'Bộ lọc đang bật:')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {filters.blockId && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    Block: {blocksList.find(b => b.id === filters.blockId)?.name}
+                    {t('opsTickets.labelBlock', 'Khu')}: {blocksList.find(b => b.id === filters.blockId)?.name}
                     <button onClick={() => clearSingleFilter('blockId')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -402,7 +429,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.floorLevel && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    Floor {filters.floorLevel}
+                    {t('opsTickets.floorPrefix', 'Tầng')} {filters.floorLevel}
                     <button onClick={() => clearSingleFilter('floorLevel')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -410,7 +437,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.roomNumber && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    Room: {filters.roomNumber}
+                    {t('opsTickets.roomChipPrefix', 'Phòng:')} {filters.roomNumber}
                     <button onClick={() => clearSingleFilter('roomNumber')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -418,7 +445,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.category && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    Category: {categories.find(c => c.value === filters.category)?.label}
+                    {t('opsTickets.categoryChipPrefix', 'Danh mục:')} {categoryOptions.find(c => c.value === filters.category)?.label}
                     <button onClick={() => clearSingleFilter('category')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -426,7 +453,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.priority && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    Priority: {priorities.find(p => p.value === filters.priority)?.label}
+                    {t('opsTickets.priorityChipPrefix', 'Ưu tiên:')} {priorityOptions.find(p => p.value === filters.priority)?.label}
                     <button onClick={() => clearSingleFilter('priority')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -434,7 +461,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.status && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    Status: {statuses.find(s => s.value === filters.status)?.label}
+                    {t('opsTickets.statusChipPrefix', 'Trạng thái:')} {statusOptions.find(s => s.value === filters.status)?.label}
                     <button onClick={() => clearSingleFilter('status')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -442,7 +469,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.dateFrom && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    From: {new Date(filters.dateFrom).toLocaleDateString()}
+                    {t('opsTickets.fromChipPrefix', 'Từ:')} {new Date(filters.dateFrom).toLocaleDateString(language === 'en' ? 'en-US' : 'vi-VN')}
                     <button onClick={() => clearSingleFilter('dateFrom')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -450,7 +477,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 )}
                 {filters.dateTo && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                    To: {new Date(filters.dateTo).toLocaleDateString()}
+                    {t('opsTickets.toChipPrefix', 'Đến:')} {new Date(filters.dateTo).toLocaleDateString(language === 'en' ? 'en-US' : 'vi-VN')}
                     <button onClick={() => clearSingleFilter('dateTo')} className="hover:text-stone-900">
                       <X className="h-3 w-3" />
                     </button>
@@ -461,7 +488,7 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
                 onClick={clearAllFilters}
                 className="text-xs text-[#c3a26c] hover:underline ml-2"
               >
-                Clear all
+                {t('opsTickets.clearAllBtn', 'Xóa tất cả')}
               </button>
             </div>
           )}

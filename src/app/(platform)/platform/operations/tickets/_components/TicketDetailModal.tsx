@@ -32,6 +32,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { fileServeService } from '@/services/fileServeService';
 import {
   formatCloseReason,
@@ -93,10 +94,10 @@ interface TicketDetailModalProps {
   assignableUsers?: UserResponseDto[];
 }
 
-const priorityOptions: { value: TicketPriority; label: string; color: string }[] = [
-  { value: 'high', label: 'Cao', color: 'text-red-700 bg-red-100 border-red-200' },
-  { value: 'medium', label: 'Trung bình', color: 'text-amber-700 bg-amber-100 border-amber-200' },
-  { value: 'low', label: 'Thấp', color: 'text-emerald-700 bg-emerald-100 border-emerald-200' },
+const priorityOptions: { value: TicketPriority; labelKey: string; defaultLabel: string; color: string }[] = [
+  { value: 'high', labelKey: 'opsTickets.priorityHigh', defaultLabel: 'Cao', color: 'text-red-700 bg-red-100 border-red-200' },
+  { value: 'medium', labelKey: 'opsTickets.priorityMedium', defaultLabel: 'Trung bình', color: 'text-amber-700 bg-amber-100 border-amber-200' },
+  { value: 'low', labelKey: 'opsTickets.priorityLow', defaultLabel: 'Thấp', color: 'text-emerald-700 bg-emerald-100 border-emerald-200' },
 ];
 
 // Secure Authenticated Image Component
@@ -109,6 +110,7 @@ function SecureImage({
   alt: string;
   className?: string;
 }) {
+  const { t } = useLanguage();
   const [loaded, setLoaded] = useState<{ src: string; url: string; failed: boolean }>({
     src: '',
     url: '',
@@ -158,7 +160,7 @@ function SecureImage({
   if (!objectUrl) {
     return (
       <div className="flex items-center justify-center bg-stone-100/50 w-full h-full min-h-[80px] text-xs text-stone-400">
-        Không tải được ảnh
+        {t('opsTickets.imageLoadError', 'Không tải được ảnh')}
       </div>
     );
   }
@@ -177,6 +179,7 @@ function AttachmentViewer({
   attachment: Attachment | null;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   if (!attachment) return null;
 
   const isImage = attachment.fileType === 'image';
@@ -239,7 +242,7 @@ function AttachmentViewer({
             className="flex items-center gap-2 rounded-lg bg-[#c3a26c] px-4 py-2 text-sm text-white hover:bg-[#b08f5a] transition"
           >
             <Download className="h-4 w-4" />
-            Tải xuống
+            {t('opsTickets.downloadBtn', 'Tải xuống')}
           </a>
         </div>
       </motion.div>
@@ -255,10 +258,11 @@ function AttachmentGallery({
   attachments: Attachment[];
   onView: (attachment: Attachment) => void;
 }) {
+  const { t } = useLanguage();
   if (attachments.length === 0) {
     return (
       <div className="text-center py-6 text-stone-400 text-sm border border-dashed border-stone-300 rounded-lg bg-white/20">
-        Chưa có tệp đính kèm
+        {t('opsTickets.noAttachments', 'Chưa có tệp đính kèm')}
       </div>
     );
   }
@@ -306,7 +310,7 @@ function AttachmentGallery({
           )}
           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
             <Eye className="h-5 w-5 text-white" />
-            <span className="text-xs text-white">Xem</span>
+            <span className="text-xs text-white">{t('opsTickets.viewBtn', 'Xem')}</span>
           </div>
           <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1">
             <p className="text-[10px] text-white truncate">{att.fileName}</p>
@@ -320,6 +324,7 @@ function AttachmentGallery({
 
 // Timeline Item
 function TimelineItem({ event, isLast }: { event: TicketTimeline; isLast: boolean }) {
+  const { t } = useLanguage();
   const getIcon = (iconName?: string) => {
     switch (iconName) {
       case 'FileText':
@@ -353,7 +358,7 @@ function TimelineItem({ event, isLast }: { event: TicketTimeline; isLast: boolea
           </span>
         </div>
         <p className="text-sm text-stone-600 mt-0.5 leading-relaxed">{event.description}</p>
-        <p className="text-xs text-stone-400 mt-1">bởi {event.author}</p>
+        <p className="text-xs text-stone-400 mt-1">{t('opsTickets.byAuthorPrefix', 'bởi')} {event.author}</p>
       </div>
     </div>
   );
@@ -361,6 +366,7 @@ function TimelineItem({ event, isLast }: { event: TicketTimeline; isLast: boolea
 
 // Comment Item
 function CommentItem({ comment }: { comment: TicketComment }) {
+  const { t } = useLanguage();
   return (
     <div
       className={cn(
@@ -381,7 +387,7 @@ function CommentItem({ comment }: { comment: TicketComment }) {
           {comment.internal && (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
               <Lock className="h-2.5 w-2.5" />
-              Nội bộ
+              {t('opsTickets.internalBadge', 'Nội bộ')}
             </span>
           )}
         </div>
@@ -408,6 +414,7 @@ function AssignManagerDropdown({
   selectedId: string;
   managersList: { id: string; name: string; role: string; avatar: string; department: string }[];
 }) {
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredManagers = managersList.filter(
@@ -425,7 +432,7 @@ function AssignManagerDropdown({
         <div className="p-2 border-b border-white/40 bg-[#ebe4d8]">
           <input
             type="text"
-            placeholder="Tìm nhân viên..."
+            placeholder={t('opsTickets.searchStaffPlaceholder', 'Tìm nhân viên...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full rounded-md border border-white/55 bg-white/60 px-2.5 py-1.5 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-[#c3a26c]/40"
@@ -460,7 +467,7 @@ function AssignManagerDropdown({
           ))}
           {filteredManagers.length === 0 && (
             <div className="px-3 py-8 text-center text-sm text-stone-400">
-              Không tìm thấy nhân viên phù hợp
+              {t('opsTickets.noStaffFound', 'Không tìm thấy nhân viên phù hợp')}
             </div>
           )}
         </div>
@@ -485,6 +492,7 @@ export function TicketDetailModal({
   currentUser,
   assignableUsers,
 }: TicketDetailModalProps) {
+  const { language, t } = useLanguage();
   const [newComment, setNewComment] = useState('');
   const [isInternalComment, setIsInternalComment] = useState(false);
   const [isSendingComment, setIsSendingComment] = useState(false);
@@ -550,11 +558,11 @@ export function TicketDetailModal({
                 .slice(0, 2)
                 .toUpperCase()
             : 'ST',
-          department: 'Vận hành KTX',
+          department: t('opsTickets.deptDormOps', 'Vận hành KTX'),
         }));
     }
     return [];
-  }, [assignableUsers]);
+  }, [assignableUsers, t]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -659,7 +667,7 @@ export function TicketDetailModal({
   };
 
   const handleRejectConfirm = async () => {
-    const err = validateTicketNote(rejectReason);
+    const err = validateTicketNote(rejectReason, language);
     if (err) {
       setRejectError(err);
       return;
@@ -723,19 +731,19 @@ export function TicketDetailModal({
                         {ticket.cycleNo && ticket.cycleNo > 1 && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
                             <RefreshCw className="h-3 w-3" />
-                            Chu kỳ #{ticket.cycleNo}
+                            {t('opsTickets.cyclePrefix', 'Chu kỳ #')}{ticket.cycleNo}
                           </span>
                         )}
                         {ticket.pendingReopenRequest && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
                             <RotateCcw className="h-3 w-3" />
-                            Chờ duyệt mở lại
+                            {t('opsTickets.pendingReopenBadge', 'Chờ duyệt mở lại')}
                           </span>
                         )}
                         {isOverdue && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-semibold border border-red-200">
                             <AlertTriangle className="h-3 w-3" />
-                            Quá hạn SLA
+                            {t('opsTickets.statusOverdue', 'Quá hạn SLA')}
                           </span>
                         )}
                       </div>
@@ -759,7 +767,7 @@ export function TicketDetailModal({
                         ) : (
                           <UserCheck className="h-4 w-4" />
                         )}
-                        Nhận việc
+                        {t('opsTickets.claimBtn', 'Nhận việc')}
                       </button>
                     )}
 
@@ -771,7 +779,7 @@ export function TicketDetailModal({
                         className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition flex items-center gap-2 whitespace-nowrap disabled:opacity-50"
                       >
                         <Play className="h-4 w-4" />
-                        Bắt đầu xử lý
+                        {t('opsTickets.startWorkBtn', 'Bắt đầu xử lý')}
                       </button>
                     )}
 
@@ -783,7 +791,7 @@ export function TicketDetailModal({
                         className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition flex items-center gap-2 whitespace-nowrap disabled:opacity-50"
                       >
                         <CheckCircle className="h-4 w-4" />
-                        Hoàn tất xử lý
+                        {t('opsTickets.resolveBtn', 'Hoàn tất xử lý')}
                       </button>
                     )}
 
@@ -799,7 +807,7 @@ export function TicketDetailModal({
                         className="rounded-xl border border-red-300 bg-white/50 px-3.5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 transition flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                       >
                         <XCircle className="h-4 w-4" />
-                        Từ chối
+                        {t('opsTickets.rejectBtn', 'Từ chối')}
                       </button>
                     )}
                   </div>
@@ -811,7 +819,7 @@ export function TicketDetailModal({
                 {isDetailLoading ? (
                   <div className="flex items-center justify-center py-20 gap-2 text-stone-500">
                     <Loader2 className="h-5 w-5 animate-spin text-[#9d7443]" />
-                    <span className="text-sm">Đang tải chi tiết phiếu...</span>
+                    <span className="text-sm">{t('opsTickets.loadingDetail', 'Đang tải chi tiết phiếu...')}</span>
                   </div>
                 ) : (
                   <div className="p-6 space-y-5">
@@ -834,13 +842,13 @@ export function TicketDetailModal({
                     {/* Phase 3 SLA & Lifecycle Metadata Strip */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-xl border border-white/50 bg-white/40 p-4">
                       <div>
-                        <p className="text-xs text-stone-500">Hạn phản hồi (SLA)</p>
+                        <p className="text-xs text-stone-500">{t('opsTickets.slaResponseDue', 'Hạn phản hồi (SLA)')}</p>
                         <p className="mt-0.5 text-sm font-semibold text-stone-900">
                           {formatTicketDateTime(ticket.responseDueAt)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-stone-500">Hạn xử lý (SLA)</p>
+                        <p className="text-xs text-stone-500">{t('opsTickets.slaResolutionDue', 'Hạn xử lý (SLA)')}</p>
                         <p
                           className={cn(
                             'mt-0.5 text-sm font-semibold',
@@ -853,26 +861,26 @@ export function TicketDetailModal({
                       <div>
                         <p className="text-xs text-stone-500">
                           {ticket.backendStatus === 'RESOLVED'
-                            ? 'Tự động đóng sau'
+                            ? t('opsTickets.autoCloseAfter', 'Tự động đóng sau')
                             : ticket.backendStatus === 'CLOSED'
-                            ? 'Mở lại đến trước'
-                            : 'Chu kỳ xử lý'}
+                            ? t('opsTickets.reopenUntil', 'Mở lại đến trước')
+                            : t('opsTickets.processingCycle', 'Chu kỳ xử lý')}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold text-stone-900">
                           {ticket.backendStatus === 'RESOLVED'
                             ? formatTicketDateTime(ticket.confirmationDueAt)
                             : ticket.backendStatus === 'CLOSED'
                             ? formatTicketDateTime(ticket.reopenEligibleUntil)
-                            : `Chu kỳ #${ticket.cycleNo ?? 1}`}
+                            : `${t('opsTickets.cyclePrefix', 'Chu kỳ #')}${ticket.cycleNo ?? 1}`}
                         </p>
                       </div>
                       <div>
                         <p className="text-xs text-stone-500">
-                          {ticket.closeReason ? 'Lý do đóng phiếu' : 'Cập nhật lúc'}
+                          {ticket.closeReason ? t('opsTickets.closeReasonLabel', 'Lý do đóng phiếu') : t('opsTickets.updatedAtLabel', 'Cập nhật lúc')}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold text-stone-900">
                           {ticket.closeReason
-                            ? formatCloseReason(ticket.closeReason)
+                            ? formatCloseReason(ticket.closeReason, language)
                             : formatTicketDateTime(ticket.updatedAt)}
                         </p>
                       </div>
@@ -885,23 +893,23 @@ export function TicketDetailModal({
                         <div className="rounded-xl border border-white/40 bg-white/35 p-4">
                           <div className="flex items-center gap-2 mb-3">
                             <MapPin className="h-4 w-4 text-stone-500" />
-                            <h3 className="text-sm font-semibold text-stone-700">Vị trí</h3>
+                            <h3 className="text-sm font-semibold text-stone-700">{t('opsTickets.locationTitle', 'Vị trí')}</h3>
                           </div>
                           <div className="grid grid-cols-3 gap-3 pl-6">
                             <div className="text-sm text-stone-600">
-                              Khu:{' '}
+                              {t('opsTickets.blockLabel', 'Khu:')}{' '}
                               <span className="font-medium text-stone-800">
                                 {ticket.blockName}
                               </span>
                             </div>
                             <div className="text-sm text-stone-600">
-                              Tầng:{' '}
+                              {t('opsTickets.floorLabel', 'Tầng:')}{' '}
                               <span className="font-medium text-stone-800">
                                 {ticket.floorLevel}
                               </span>
                             </div>
                             <div className="text-sm text-stone-600">
-                              Phòng:{' '}
+                              {t('opsTickets.roomLabel', 'Phòng:')}{' '}
                               <span className="font-medium text-stone-800">
                                 {ticket.roomNumber}
                               </span>
@@ -914,17 +922,17 @@ export function TicketDetailModal({
                           <div className="flex items-center gap-2 mb-3">
                             <FileText className="h-4 w-4 text-stone-500" />
                             <h3 className="text-sm font-semibold text-stone-700">
-                              Mô tả sự cố
+                              {t('opsTickets.descriptionTitle', 'Mô tả sự cố')}
                             </h3>
                           </div>
                           <div className="pl-6 space-y-3">
                             <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">
-                              {ticket.description || 'Không có mô tả chi tiết.'}
+                              {ticket.description || t('opsTickets.noDescription', 'Không có mô tả chi tiết.')}
                             </p>
                             {ticket.resolutionNote && ticket.backendStatus !== 'REJECTED' && (
                               <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 p-3">
                                 <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">
-                                  Ghi chú kết quả xử lý
+                                  {t('opsTickets.resolutionNoteTitle', 'Ghi chú kết quả xử lý')}
                                 </p>
                                 <p className="mt-1 text-sm text-emerald-950">
                                   {ticket.resolutionNote}
@@ -939,7 +947,7 @@ export function TicketDetailModal({
                           <div className="flex items-center gap-2 mb-3">
                             <User className="h-4 w-4 text-stone-500" />
                             <h3 className="text-sm font-semibold text-stone-700">
-                              Người báo cáo
+                              {t('opsTickets.reportedByTitle', 'Người báo cáo')}
                             </h3>
                           </div>
                           <div className="pl-6 flex items-center gap-3">
@@ -955,7 +963,7 @@ export function TicketDetailModal({
                               </p>
                             </div>
                             <div className="ml-auto text-right">
-                              <p className="text-xs text-stone-500">Tạo lúc</p>
+                              <p className="text-xs text-stone-500">{t('opsTickets.createdAtLabel', 'Tạo lúc')}</p>
                               <p className="text-sm font-medium text-stone-700">
                                 {formatTicketDateTime(ticket.createdAt)}
                               </p>
@@ -968,7 +976,7 @@ export function TicketDetailModal({
                           <div className="flex items-center gap-2 mb-3">
                             <Paperclip className="h-4 w-4 text-stone-500" />
                             <h3 className="text-sm font-semibold text-stone-700">
-                              Tệp đính kèm & minh chứng ({ticket.attachments.length})
+                              {t('opsTickets.attachmentsTitle', 'Tệp đính kèm & minh chứng')} ({ticket.attachments.length})
                             </h3>
                           </div>
                           <div className="pl-6">
@@ -989,7 +997,7 @@ export function TicketDetailModal({
                               <div className="flex items-center gap-2">
                                 <UserCheck className="h-4 w-4 text-stone-500" />
                                 <h3 className="text-sm font-semibold text-stone-700">
-                                  Phân công & Mức ưu tiên (Admin)
+                                  {t('opsTickets.assignPriorityAdminTitle', 'Phân công & Mức ưu tiên (Admin)')}
                                 </h3>
                               </div>
                               <button
@@ -1003,14 +1011,14 @@ export function TicketDetailModal({
                                 ) : (
                                   <Save className="h-3.5 w-3.5" />
                                 )}
-                                Lưu thay đổi
+                                {t('opsTickets.saveChangesBtn', 'Lưu thay đổi')}
                               </button>
                             </div>
 
                             {/* Priority Selection */}
                             <div>
                               <label className="text-xs font-semibold text-stone-600 block mb-1.5">
-                                Mức ưu tiên
+                                {t('opsTickets.labelPriority', 'Mức ưu tiên')}
                               </label>
                               <div className="grid grid-cols-3 gap-2">
                                 {priorityOptions.map((opt) => (
@@ -1025,7 +1033,7 @@ export function TicketDetailModal({
                                         : 'bg-white/50 text-stone-600 border-white/60 hover:bg-white/80'
                                     )}
                                   >
-                                    {opt.label}
+                                    {t(opt.labelKey, opt.defaultLabel)}
                                   </button>
                                 ))}
                               </div>
@@ -1034,7 +1042,7 @@ export function TicketDetailModal({
                             {/* Assign Manager */}
                             <div className="relative" ref={assignButtonRef}>
                               <label className="text-xs font-semibold text-stone-600 block mb-1.5">
-                                Nhân viên phụ trách
+                                {t('opsTickets.assignedStaffLabel', 'Nhân viên phụ trách')}
                               </label>
                               <button
                                 type="button"
@@ -1044,7 +1052,7 @@ export function TicketDetailModal({
                                 <span className="truncate">
                                   {selectedManager?.name ||
                                     ticket.assignedTo?.name ||
-                                    'Chọn nhân viên phụ trách'}
+                                    t('opsTickets.selectStaffPlaceholder', 'Chọn nhân viên phụ trách')}
                                 </span>
                                 <ChevronDown
                                   className={cn(
@@ -1065,7 +1073,7 @@ export function TicketDetailModal({
                             {/* Deadline */}
                             <div>
                               <label className="text-xs font-semibold text-stone-600 block mb-1.5">
-                                Hạn xử lý (Due Date)
+                                {t('opsTickets.dueDateLabel', 'Hạn xử lý (Due Date)')}
                               </label>
                               <input
                                 type="date"
@@ -1080,7 +1088,7 @@ export function TicketDetailModal({
                             <div className="flex items-center gap-2 mb-3">
                               <UserCheck className="h-4 w-4 text-stone-500" />
                               <h3 className="text-sm font-semibold text-stone-700">
-                                Phân công xử lý
+                                {t('opsTickets.assignmentSectionTitle', 'Phân công xử lý')}
                               </h3>
                             </div>
                             <div className="pl-6 space-y-2.5">
@@ -1107,13 +1115,13 @@ export function TicketDetailModal({
                                 </div>
                               ) : (
                                 <p className="text-sm text-stone-500">
-                                  Chưa có nhân viên nhận xử lý.
+                                  {t('opsTickets.noAssigneeYet', 'Chưa có nhân viên nhận xử lý.')}
                                 </p>
                               )}
                               {ticket.priority && (
                                 <div className="flex items-center gap-2 pt-1">
                                   <Flag className="h-4 w-4 text-stone-400" />
-                                  <span className="text-xs text-stone-600">Ưu tiên:</span>
+                                  <span className="text-xs text-stone-600">{t('opsTickets.priorityShortLabel', 'Ưu tiên:')}</span>
                                   <StatusBadge type="priority" value={ticket.priority} size="sm" />
                                 </div>
                               )}
@@ -1126,7 +1134,7 @@ export function TicketDetailModal({
                           <div className="flex items-center gap-2 mb-3">
                             <Clock className="h-4 w-4 text-stone-500" />
                             <h3 className="text-sm font-semibold text-stone-700">
-                              Lịch sử xử lý
+                              {t('opsTickets.timelineTitle', 'Lịch sử xử lý')}
                             </h3>
                           </div>
                           <div className="max-h-[220px] overflow-y-auto pr-2 space-y-0 overscroll-contain">
@@ -1145,7 +1153,7 @@ export function TicketDetailModal({
                           <div className="flex items-center gap-2 mb-3">
                             <MessageCircle className="h-4 w-4 text-stone-500" />
                             <h3 className="text-sm font-semibold text-stone-700">
-                              Trao đổi & Ghi chú ({ticket.comments.length})
+                              {t('opsTickets.commentsTitle', 'Trao đổi & Ghi chú')} ({ticket.comments.length})
                             </h3>
                           </div>
                           <div className="space-y-3 flex-1 overflow-y-auto mb-4 overscroll-contain max-h-[240px]">
@@ -1154,7 +1162,7 @@ export function TicketDetailModal({
                             ))}
                             {ticket.comments.length === 0 && (
                               <p className="text-sm text-stone-400 text-center py-4">
-                                Chưa có bình luận nào.
+                                {t('opsTickets.noCommentsYet', 'Chưa có bình luận nào.')}
                               </p>
                             )}
                           </div>
@@ -1169,7 +1177,7 @@ export function TicketDetailModal({
                                   className="rounded border-stone-300 text-[#9d7443] focus:ring-[#9d7443]"
                                 />
                                 <Lock className="h-3 w-3 text-amber-700" />
-                                <span>Ghi chú nội bộ (chỉ nhân viên/Admin thấy)</span>
+                                <span>{t('opsTickets.internalCommentLabel', 'Ghi chú nội bộ (chỉ nhân viên/Admin thấy)')}</span>
                               </label>
                               <div className="flex gap-2">
                                 <input
@@ -1184,8 +1192,8 @@ export function TicketDetailModal({
                                   }}
                                   placeholder={
                                     isInternalComment
-                                      ? 'Nhập ghi chú nội bộ...'
-                                      : 'Nhập phản hồi cho sinh viên...'
+                                      ? t('opsTickets.internalCommentPlaceholder', 'Nhập ghi chú nội bộ...')
+                                      : t('opsTickets.publicCommentPlaceholder', 'Nhập phản hồi cho sinh viên...')
                                   }
                                   className="flex-1 rounded-lg border border-white/60 bg-white/60 px-3 py-2 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/40"
                                 />
@@ -1205,7 +1213,7 @@ export function TicketDetailModal({
                             </div>
                           ) : (
                             <p className="pt-3 border-t border-white/40 text-center text-xs text-stone-500">
-                              Phiếu đã đóng hoặc bị từ chối, không thể bình luận thêm.
+                              {t('opsTickets.closedCommentNotice', 'Phiếu đã đóng hoặc bị từ chối, không thể bình luận thêm.')}
                             </p>
                           )}
                         </div>
@@ -1216,7 +1224,7 @@ export function TicketDetailModal({
                             <div className="flex items-center gap-2 mb-1.5">
                               <XCircle className="h-4 w-4 text-red-600" />
                               <h3 className="text-sm font-semibold text-red-800">
-                                Lý do từ chối
+                                {t('opsTickets.rejectionReasonTitle', 'Lý do từ chối')}
                               </h3>
                             </div>
                             <p className="text-sm text-red-700 pl-6">
@@ -1275,16 +1283,16 @@ export function TicketDetailModal({
                 <div className="flex items-center gap-2">
                   <XCircle className="h-5 w-5 text-red-600" />
                   <h2 className="text-base font-semibold text-stone-950">
-                    Từ chối phiếu ({ticket.code})
+                    {t('opsTickets.rejectModalTitle', 'Từ chối phiếu')} ({ticket.code})
                   </h2>
                 </div>
                 <p className="text-xs text-stone-500 mt-1">
-                  Nhập lý do từ chối cụ thể để thông báo cho sinh viên (tối thiểu 10 ký tự)
+                  {t('opsTickets.rejectModalSubtitle', 'Nhập lý do từ chối cụ thể để thông báo cho sinh viên (tối thiểu 10 ký tự)')}
                 </p>
               </div>
               <div className="p-5 space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-stone-700">Lý do từ chối *</span>
+                  <span className="font-medium text-stone-700">{t('opsTickets.rejectReasonLabel', 'Lý do từ chối *')}</span>
                   <span
                     className={cn(
                       rejectTrimmedLen > 0 && !isRejectValid
@@ -1292,7 +1300,7 @@ export function TicketDetailModal({
                         : 'text-stone-500'
                     )}
                   >
-                    {rejectTrimmedLen}/{TICKET_NOTE_MAX_LENGTH} (tối thiểu{' '}
+                    {rejectTrimmedLen}/{TICKET_NOTE_MAX_LENGTH} ({t('opsTickets.minCharsPrefix', 'tối thiểu')}{' '}
                     {TICKET_NOTE_MIN_LENGTH})
                   </span>
                 </div>
@@ -1302,7 +1310,7 @@ export function TicketDetailModal({
                     setRejectReason(e.target.value);
                     if (rejectError) setRejectError(null);
                   }}
-                  placeholder="Nhập lý do từ chối phiếu hỗ trợ..."
+                  placeholder={t('opsTickets.rejectReasonPlaceholder', 'Nhập lý do từ chối phiếu hỗ trợ...')}
                   rows={4}
                   maxLength={TICKET_NOTE_MAX_LENGTH}
                   className="w-full rounded-xl border border-stone-300/80 bg-white/80 px-3.5 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-red-400/40 resize-none"
@@ -1320,7 +1328,7 @@ export function TicketDetailModal({
                     disabled={isActionLoading}
                     className="flex-1 rounded-xl border border-stone-300 bg-white/60 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-white transition"
                   >
-                    Hủy
+                    {t('opsTickets.cancelBtn', 'Hủy')}
                   </button>
                   <button
                     type="button"
@@ -1329,7 +1337,7 @@ export function TicketDetailModal({
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition disabled:opacity-50"
                   >
                     {isActionLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                    Xác nhận từ chối
+                    {t('opsTickets.confirmRejectBtn', 'Xác nhận từ chối')}
                   </button>
                 </div>
               </div>

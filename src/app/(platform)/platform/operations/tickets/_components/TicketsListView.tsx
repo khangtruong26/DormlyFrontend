@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, MapPin, User, Calendar, Paperclip, Image as ImageIcon, Video, ChevronLeft, ChevronsLeft, ChevronsRight, RefreshCw, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatTicketDate } from '@/lib/ticketUtils';
 import { Ticket } from './types';
 import { StatusBadge } from './StatusBadge';
@@ -17,6 +18,7 @@ interface TicketsListViewProps {
 const ITEMS_PER_PAGE = 10;
 
 export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps) {
+  const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
   
   const totalPages = Math.ceil(tickets.length / ITEMS_PER_PAGE);
@@ -51,8 +53,8 @@ export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps
         <div className="mb-3 rounded-full bg-white/30 p-3">
           <Paperclip className="h-6 w-6 text-stone-400" />
         </div>
-        <p className="text-sm font-medium text-stone-500">No tickets found</p>
-        <p className="text-xs text-stone-400 mt-1">Try adjusting your filters or search criteria</p>
+        <p className="text-sm font-medium text-stone-500">{t('opsTickets.noTicketsFound', 'Không tìm thấy phiếu hỗ trợ')}</p>
+        <p className="text-xs text-stone-400 mt-1">{t('opsTickets.noTicketsHint', 'Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm')}</p>
       </div>
     );
   }
@@ -81,19 +83,19 @@ export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps
                   {ticket.cycleNo && ticket.cycleNo > 1 && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 border border-amber-200">
                       <RefreshCw className="h-3 w-3" />
-                      Chu kỳ #{ticket.cycleNo}
+                      {t('opsTickets.cyclePrefix', 'Chu kỳ #')}{ticket.cycleNo}
                     </span>
                   )}
                   {ticket.pendingReopenRequest && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 border border-amber-300">
                       <RotateCcw className="h-3 w-3" />
-                      Chờ duyệt mở lại
+                      {t('opsTickets.pendingReopenBadge', 'Chờ duyệt mở lại')}
                     </span>
                   )}
                   {isOverdue(ticket) && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 border border-red-200">
                       <Calendar className="h-3 w-3" />
-                      Overdue
+                      {t('opsTickets.overdueBadge', 'Quá hạn')}
                     </span>
                   )}
                   {ticket.attachments.length > 0 && (
@@ -139,7 +141,7 @@ export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps
                 {/* Chỉ hiển thị assigned to nếu ticket đã được assign và không phải pending */}
                 {ticket.assignedTo && ticket.status !== 'pending' && (
                   <div className="text-right">
-                    <p className="text-[11px] text-stone-500">Assigned to</p>
+                    <p className="text-[11px] text-stone-500">{t('opsTickets.assignedToLabel', 'Phụ trách:')}</p>
                     <p className="text-xs font-medium text-stone-800">{ticket.assignedTo.name}</p>
                   </div>
                 )}
@@ -154,7 +156,7 @@ export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps
       {totalPages > 1 && (
         <div className="mt-5 flex items-center justify-between border-t border-white/30 pt-4">
           <p className="text-xs text-stone-500">
-            {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, tickets.length)} of {tickets.length}
+            {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, tickets.length)} {t('opsTickets.ofTotal', 'trên')} {tickets.length}
           </p>
           <div className="flex items-center gap-1">
             <button

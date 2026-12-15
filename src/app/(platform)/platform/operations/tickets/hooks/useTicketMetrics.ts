@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { ticketService } from '@/services/ticketService';
 import { mapTicketErrorMessage } from '@/lib/ticketErrors';
 import type {
@@ -20,6 +21,7 @@ export function useTicketMetrics(
   enabled: boolean,
   options?: UseTicketMetricsOptions | TicketMetricsParams
 ) {
+  const { t } = useLanguage();
   const normalizedOpts: UseTicketMetricsOptions =
     options && ('canViewRecords' in options || 'initialParams' in options)
       ? (options as UseTicketMetricsOptions)
@@ -51,7 +53,7 @@ export function useTicketMetrics(
         setMetrics(result);
         return result;
       } catch (err) {
-        const message = mapTicketErrorMessage(err, 'Không tải được chỉ số SLA.');
+        const message = mapTicketErrorMessage(err, t('opsTickets.metricsLoadError', 'Không tải được chỉ số SLA.'));
         setError(message);
         toast.error(message);
         return null;
@@ -59,7 +61,7 @@ export function useTicketMetrics(
         setLoading(false);
       }
     },
-    [params]
+    [params, t]
   );
 
   const fetchRecords = useCallback(
