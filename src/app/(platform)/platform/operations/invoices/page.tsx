@@ -140,14 +140,14 @@ export default function AdminInvoicesPage() {
         feeCategory: invoiceForm.feeCategory as any,
         amount: parsedAmount,
         month: invoiceForm.month,
-        notes: invoiceForm.notes || t('platform.feeCategory', 'Monthly residence fee'),
+        notes: invoiceForm.notes || t('opsInvoices.monthlyFeeNoteFallback', 'Monthly residence fee'),
       });
       toast.success(t('platform.createInvoiceSuccess', 'Invoice created and issued successfully!'));
       setInvoices((prev) => [created, ...prev]);
       setIsCreateModalOpen(false);
     } catch (e: any) {
       console.error('Failed to create invoice:', e);
-      toast.error(e?.response?.data?.message || t('common.cancel', 'Failed to create invoice!'));
+      toast.error(e?.response?.data?.message || t('opsInvoices.createFailedError', 'Failed to create invoice!'));
     } finally {
       setIsSubmitting(false);
     }
@@ -248,7 +248,7 @@ export default function AdminInvoicesPage() {
               {t("platform.invoicesBilling", "Invoices & Billing")}
             </h1>
             <p className="mt-2 text-sm text-stone-600">
-              {t("landing.heroSubtitle", "Manage room fees, utility bills, and payment records for residents.")}
+              {t("opsInvoices.subtitle", "Manage room fees, utility bills, and payment records for residents.")}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -272,21 +272,21 @@ export default function AdminInvoicesPage() {
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/60 bg-white/35 p-4 backdrop-blur-sm">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
-              {t("student.monthlyRent", "Total Billed")}
+              {t("opsInvoices.totalBilled", "Total Billed")}
             </p>
             <p className="mt-1 text-2xl font-bold text-stone-900">{totalAmount.toLocaleString(numFormatLocale)} VND</p>
           </div>
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 backdrop-blur-sm">
             <p className="text-xs font-medium uppercase tracking-wider text-emerald-700">
-              {t("common.completed", "Total Paid")}
+              {t("opsInvoices.totalPaid", "Total Paid")}
             </p>
             <p className="mt-1 text-2xl font-bold text-emerald-900">{paidAmount.toLocaleString(numFormatLocale)} VND</p>
           </div>
           <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 backdrop-blur-sm">
             <p className="text-xs font-medium uppercase tracking-wider text-amber-700">
-              {t("common.pending", "Pending Invoices")}
+              {t("opsInvoices.pendingInvoices", "Pending Invoices")}
             </p>
-            <p className="mt-1 text-2xl font-bold text-amber-900">{pendingCount} {t("common.pending", "Unpaid")}</p>
+            <p className="mt-1 text-2xl font-bold text-amber-900">{pendingCount} {t("opsInvoices.unpaidSuffix", "Unpaid")}</p>
           </div>
         </div>
 
@@ -295,7 +295,7 @@ export default function AdminInvoicesPage() {
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
               type="text"
-              placeholder={t("student.searchRequests", "Search by student name, room, month, notes...")}
+              placeholder={t("opsInvoices.searchPlaceholder", "Search by student name, room, month, notes...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-xl border border-white/60 bg-white/40 pl-9 pr-4 py-2 text-xs backdrop-blur-sm focus:border-[#c3a26c] focus:outline-none"
@@ -304,9 +304,9 @@ export default function AdminInvoicesPage() {
 
           <div className="flex items-center gap-2">
             {[
-              { key: 'ALL', label: t('common.all', 'ALL') },
-              { key: 'UNPAID', label: t('common.pending', 'UNPAID') },
-              { key: 'PAID', label: t('common.completed', 'PAID') },
+              { key: 'ALL', label: t('opsInvoices.filterAll', 'ALL') },
+              { key: 'UNPAID', label: t('opsInvoices.filterUnpaid', 'UNPAID') },
+              { key: 'PAID', label: t('opsInvoices.filterPaid', 'PAID') },
             ].map((st) => (
               <button
                 key={st.key}
@@ -327,11 +327,11 @@ export default function AdminInvoicesPage() {
         {isLoading ? (
           <div className="flex items-center justify-center p-12 text-stone-500">
             <Loader2 className="h-6 w-6 animate-spin mr-2" />
-            {t("common.loading", "Loading invoices...")}
+            {t("opsInvoices.loading", "Loading invoices...")}
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-white/60 bg-white/20 p-12 text-center text-sm text-stone-500">
-            {t("common.systemNormal", "No invoices found.")}
+            {t("opsInvoices.empty", "No invoices found.")}
           </div>
         ) : (
           <div className="space-y-3">
@@ -342,10 +342,10 @@ export default function AdminInvoicesPage() {
               const fNode = rNode?.parentId ? nodeMap.get(rNode.parentId) : null;
               const bNode = fNode?.parentId ? nodeMap.get(fNode.parentId) : null;
 
-              const studentName = inv.studentName || inv.userName || u?.fullName || t('student.studentPortal', 'Student Resident');
-              const roomName = inv.roomName || rNode?.name || t('student.myRoom', 'Dorm Room');
+              const studentName = inv.studentName || inv.userName || u?.fullName || t('opsInvoices.residentFallback', 'Student Resident');
+              const roomName = inv.roomName || rNode?.name || t('opsInvoices.dormRoomFallback', 'Dorm Room');
               const blockName = inv.blockName || bNode?.name || '';
-              const roomDisplay = blockName ? `${t('student.myRoom', 'Room')} ${roomName} (${blockName})` : `${t('student.myRoom', 'Room')} ${roomName}`;
+              const roomDisplay = blockName ? `${t('opsInvoices.roomPrefix', 'Room')} ${roomName} (${blockName})` : `${t('opsInvoices.roomPrefix', 'Room')} ${roomName}`;
 
               const isPaid = inv.status === 'PAID';
 
@@ -366,7 +366,7 @@ export default function AdminInvoicesPage() {
                         {roomDisplay} &bull; {t('platform.residents', 'Resident')}: {studentName} &bull; {inv.month ? `${t('platform.paymentMonth', 'Month')} ${inv.month}` : ''}
                       </h3>
                       <p className="text-xs text-stone-500 mt-0.5">
-                        {t('platform.feeCategory', 'Fee Category')}: {getFeeLabel(inv.feeCategory)} &bull; {inv.notes || t('platform.feeCategory', 'Residence Invoice')}
+                        {t('platform.feeCategory', 'Fee Category')}: {getFeeLabel(inv.feeCategory)} &bull; {inv.notes || t('opsInvoices.residenceInvoiceFallback', 'Residence Invoice')}
                       </p>
                     </div>
                   </div>
@@ -431,14 +431,14 @@ export default function AdminInvoicesPage() {
 
                       return (
                         <option key={asg.id} value={asg.id}>
-                          Room {rNode?.name || 'Dorm'}{locationStr} &bull; Resident: {u?.fullName || 'Student'} ({u?.email || ''})
+                          {t('opsInvoices.roomPrefix', 'Room')} {rNode?.name || 'Dorm'}{locationStr} &bull; {t('opsInvoices.residentLabel', 'Resident')}: {u?.fullName || t('opsInvoices.residentFallback', 'Student')} ({u?.email || ''})
                         </option>
                       );
                     })}
                   </select>
                 ) : (
                   <p className="text-xs text-amber-600 font-medium p-2 bg-amber-50 rounded-xl border border-amber-200">
-                    {t("common.systemNormal", "No active student contracts found to issue invoices.")}
+                    {t("opsInvoices.noContractsNotice", "No active student contracts found to issue invoices.")}
                   </p>
                 )}
               </div>
@@ -490,7 +490,7 @@ export default function AdminInvoicesPage() {
                   rows={2}
                   value={invoiceForm.notes}
                   onChange={(e) => setInvoiceForm({ ...invoiceForm, notes: e.target.value })}
-                  placeholder={t("platform.invoiceNotes", "Enter invoice details...")}
+                  placeholder={t("opsInvoices.notesPlaceholder", "Enter invoice details...")}
                   className="w-full rounded-xl border border-stone-300 p-2.5 text-sm focus:border-[#c3a26c] focus:outline-none"
                 />
               </div>

@@ -38,7 +38,7 @@ export function CreateIncidentModal({
   nodes,
   onCreated,
 }: CreateIncidentModalProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const schema = useMemo(() => createIncidentSchema(t), [t]);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
@@ -110,7 +110,7 @@ export function CreateIncidentModal({
   const handlePreview = async () => {
     const ids = form.getValues("areaNodeIds");
     if (ids.length === 0) {
-      toast.error("Vui lòng chọn ít nhất 1 khu vực để xem trước.");
+      toast.error(t("opsIncidents.previewAreaRequired", "Vui lòng chọn ít nhất 1 khu vực để xem trước."));
       return;
     }
     setPreviewing(true);
@@ -118,7 +118,13 @@ export function CreateIncidentModal({
       const res = await incidentService.previewRecipients({ areaNodeIds: ids });
       setPreview(res);
     } catch (err) {
-      toast.error(mapIncidentErrorMessage(err, "Không thể xem trước phạm vi."));
+      toast.error(
+        mapIncidentErrorMessage(
+          err,
+          t("opsIncidents.previewError", "Không thể xem trước phạm vi."),
+          language
+        )
+      );
     } finally {
       setPreviewing(false);
     }
@@ -146,14 +152,20 @@ export function CreateIncidentModal({
         key
       );
       toast.success(
-        `Đã tạo sự cố ${detail.code} và phát thông báo tới ${detail.lastRecipientCount} cư dân.`
+        `${t("opsIncidents.createSuccessPrefix", "Đã tạo sự cố")} ${detail.code} ${t("opsIncidents.createSuccessMid", "và phát thông báo tới")} ${detail.lastRecipientCount} ${t("opsIncidents.createSuccessSuffix", "cư dân.")}`
       );
       form.reset();
       setPreview(null);
       onCreated();
       onClose();
     } catch (err) {
-      toast.error(mapIncidentErrorMessage(err, "Không thể tạo sự cố mới."));
+      toast.error(
+        mapIncidentErrorMessage(
+          err,
+          t("opsIncidents.createError", "Không thể tạo sự cố mới."),
+          language
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -164,9 +176,11 @@ export function CreateIncidentModal({
       <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/60 bg-[#f6f1e9] p-6 text-stone-900 shadow-2xl">
         <div className="mb-5 flex items-center justify-between border-b border-stone-200 pb-3">
           <div>
-            <h2 className="text-lg font-semibold">Khởi tạo sự cố hệ thống</h2>
+            <h2 className="text-lg font-semibold">
+              {t("opsIncidents.modalCreateTitle", "Khởi tạo sự cố hệ thống")}
+            </h2>
             <p className="text-xs text-stone-500">
-              Hệ thống sẽ phát thông báo mở đầu tới cư dân trong phạm vi sau khi lưu thành công.
+              {t("opsIncidents.modalCreateDesc", "Hệ thống sẽ phát thông báo mở đầu tới cư dân trong phạm vi sau khi lưu thành công.")}
             </p>
           </div>
           <button
@@ -182,39 +196,39 @@ export function CreateIncidentModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
-                Loại sự cố
+                {t("opsIncidents.fieldType", "Loại sự cố")}
               </label>
               <select
                 {...form.register("type")}
                 className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
               >
-                <option value="ELECTRICITY">Điện</option>
-                <option value="WATER">Nước</option>
-                <option value="WIFI">Wi-Fi</option>
+                <option value="ELECTRICITY">{t("opsIncidents.typeElectricity", "Điện")}</option>
+                <option value="WATER">{t("opsIncidents.typeWater", "Nước")}</option>
+                <option value="WIFI">{t("opsIncidents.typeWifi", "Wi-Fi")}</option>
               </select>
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
-                Mức độ nghiêm trọng
+                {t("opsIncidents.fieldSeverity", "Mức độ nghiêm trọng")}
               </label>
               <select
                 {...form.register("severity")}
                 className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
               >
-                <option value="LOW">Thấp</option>
-                <option value="MEDIUM">Trung bình</option>
-                <option value="HIGH">Cao</option>
+                <option value="LOW">{t("opsIncidents.severityLow", "Thấp")}</option>
+                <option value="MEDIUM">{t("opsIncidents.severityMedium", "Trung bình")}</option>
+                <option value="HIGH">{t("opsIncidents.severityHigh", "Cao")}</option>
               </select>
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
-                Người phụ trách
+                {t("opsIncidents.fieldOwner", "Người phụ trách")}
               </label>
               <select
                 {...form.register("ownerId")}
                 className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
               >
-                <option value="">-- Chọn người phụ trách --</option>
+                <option value="">{t("opsIncidents.selectOwnerPlaceholder", "-- Chọn người phụ trách --")}</option>
                 {owners.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.fullName}
@@ -231,11 +245,11 @@ export function CreateIncidentModal({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-stone-700">
-              Tiêu đề sự cố
+              {t("opsIncidents.fieldTitle", "Tiêu đề sự cố")}
             </label>
             <input
               type="text"
-              placeholder="Ví dụ: Mất điện cục bộ tầng 3 tòa A"
+              placeholder={t("opsIncidents.titlePlaceholder", "Ví dụ: Mất điện cục bộ tầng 3 tòa A")}
               {...form.register("title")}
               className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
             />
@@ -250,7 +264,7 @@ export function CreateIncidentModal({
           <div className="rounded-xl border border-stone-200 bg-white/70 p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-semibold text-stone-700">
-                Khu vực ảnh hưởng ({selectedAreaIds.length}/50)
+                {t("opsIncidents.affectedAreasLabel", "Khu vực ảnh hưởng")} ({selectedAreaIds.length}/50)
               </label>
               <button
                 type="button"
@@ -263,7 +277,7 @@ export function CreateIncidentModal({
                 ) : (
                   <Eye className="h-3.5 w-3.5" />
                 )}
-                Xem trước phạm vi ảnh hưởng
+                {t("opsIncidents.previewScopeBtn", "Xem trước phạm vi ảnh hưởng")}
               </button>
             </div>
 
@@ -271,7 +285,7 @@ export function CreateIncidentModal({
               type="text"
               value={areaSearch}
               onChange={(e) => setAreaSearch(e.target.value)}
-              placeholder="Tìm tòa, tầng hoặc phòng..."
+              placeholder={t("opsIncidents.searchAreaPlaceholder", "Tìm tòa, tầng hoặc phòng...")}
               className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs"
             />
 
@@ -309,11 +323,11 @@ export function CreateIncidentModal({
               <div className="flex flex-wrap items-center gap-4 rounded-lg bg-amber-50/90 border border-amber-200 px-3 py-2 text-xs text-amber-900">
                 <span className="inline-flex items-center gap-1 font-medium">
                   <DoorOpen className="h-3.5 w-3.5" />
-                  {preview.roomCount} phòng cấu hình
+                  {preview.roomCount} {t("opsIncidents.previewRoomsSuffix", "phòng cấu hình")}
                 </span>
                 <span className="inline-flex items-center gap-1 font-semibold">
                   <Users className="h-3.5 w-3.5" />
-                  {preview.recipientCount} cư dân dự kiến nhận thông báo
+                  {preview.recipientCount} {t("opsIncidents.previewRecipientsSuffix", "cư dân dự kiến nhận thông báo")}
                 </span>
                 <span className="text-amber-700">
                   ({preview.areas.map((a) => a.name).join(", ")})
@@ -325,7 +339,7 @@ export function CreateIncidentModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
-                Phát hiện lúc (UTC+7)
+                {t("opsIncidents.detectedAtLabel", "Phát hiện lúc (UTC+7)")}
               </label>
               <input
                 type="datetime-local"
@@ -335,7 +349,7 @@ export function CreateIncidentModal({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
-                Hẹn cập nhật kế tiếp *
+                {t("opsIncidents.nextUpdateDueLabel", "Hẹn cập nhật kế tiếp *")}
               </label>
               <input
                 type="datetime-local"
@@ -345,7 +359,7 @@ export function CreateIncidentModal({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
-                Dự kiến khôi phục (tùy chọn)
+                {t("opsIncidents.estimatedRestoreLabel", "Dự kiến khôi phục (tùy chọn)")}
               </label>
               <input
                 type="datetime-local"
@@ -357,11 +371,11 @@ export function CreateIncidentModal({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-stone-700">
-              Thông báo mở đầu gửi cư dân *
+              {t("opsIncidents.initialMessageLabel", "Thông báo mở đầu gửi cư dân *")}
             </label>
             <textarea
               rows={3}
-              placeholder="Mô tả tình trạng sự cố và hướng dẫn ban đầu cho cư dân..."
+              placeholder={t("opsIncidents.initialMessagePlaceholder", "Mô tả tình trạng sự cố và hướng dẫn ban đầu cho cư dân...")}
               {...form.register("message")}
               className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
             />
@@ -374,11 +388,11 @@ export function CreateIncidentModal({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-stone-700">
-              Biện pháp tạm thời / Workaround (tùy chọn)
+              {t("opsIncidents.workaroundLabel", "Biện pháp tạm thời / Workaround (tùy chọn)")}
             </label>
             <input
               type="text"
-              placeholder="Ví dụ: Sử dụng nguồn nước dự phòng tại tầng 1..."
+              placeholder={t("opsIncidents.workaroundPlaceholder", "Ví dụ: Sử dụng nguồn nước dự phòng tại tầng 1...")}
               {...form.register("workaround")}
               className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
             />
@@ -398,7 +412,7 @@ export function CreateIncidentModal({
               className="inline-flex items-center gap-2 rounded-xl bg-[#2f2a24] px-5 py-2 text-sm font-medium text-white hover:bg-[#40382f] disabled:opacity-50"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Tạo sự cố & Phát thông báo
+              {t("opsIncidents.createSubmitBtn", "Tạo sự cố & Phát thông báo")}
             </button>
           </div>
         </form>

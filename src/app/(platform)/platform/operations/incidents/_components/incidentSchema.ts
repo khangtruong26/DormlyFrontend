@@ -11,21 +11,21 @@ export function createIncidentSchema(t: ValidationTranslator) {
     severity: z.enum(["LOW", "MEDIUM", "HIGH"]),
     title: requiredText(t, { min: 3, max: 200 }),
     ownerId: requiredText(t, {
-      requiredMessage: "Vui lòng chọn người phụ trách.",
+      requiredMessage: t("opsIncidents.schemaOwnerRequired", "Vui lòng chọn người phụ trách."),
     }),
     detectedAt: requiredText(t, {
-      requiredMessage: "Vui lòng chọn thời điểm phát hiện.",
+      requiredMessage: t("opsIncidents.schemaDetectedRequired", "Vui lòng chọn thời điểm phát hiện."),
     }),
     nextUpdateDueAt: requiredText(t, {
-      requiredMessage: "Vui lòng chọn thời hạn cập nhật tiếp theo.",
+      requiredMessage: t("opsIncidents.schemaNextDueRequired", "Vui lòng chọn thời hạn cập nhật tiếp theo."),
     }),
     estimatedRestoreAt: optionalText(t, { max: 100 }),
     message: requiredText(t, { min: 5, max: 4000 }),
     workaround: optionalText(t, { max: 2000 }),
     areaNodeIds: z
       .array(z.string())
-      .min(1, "Vui lòng chọn ít nhất 1 khu vực ảnh hưởng.")
-      .max(50, "Chỉ chọn tối đa 50 khu vực."),
+      .min(1, t("opsIncidents.schemaAreaMin", "Vui lòng chọn ít nhất 1 khu vực ảnh hưởng."))
+      .max(50, t("opsIncidents.schemaAreaMax", "Chỉ chọn tối đa 50 khu vực.")),
   });
 }
 
@@ -53,7 +53,7 @@ export function createEditIncidentSchema(t: ValidationTranslator) {
     title: requiredText(t, { min: 3, max: 200 }),
     severity: z.enum(["LOW", "MEDIUM", "HIGH"]),
     ownerId: requiredText(t, {
-      requiredMessage: "Vui lòng chọn người phụ trách.",
+      requiredMessage: t("opsIncidents.schemaOwnerRequired", "Vui lòng chọn người phụ trách."),
     }),
     reason: requiredText(t, { min: 3, max: 4000 }),
   });

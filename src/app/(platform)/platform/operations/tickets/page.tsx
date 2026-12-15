@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { isPastTimestamp } from '@/lib/ticketUtils';
 import { getSessionRoleFlags } from '@/lib/roleUtils';
 import { useAuth } from '@/app/(auth)/context/auth-context';
+import { useLanguage } from '@/i18n/LanguageContext';
 import type { FilterOptions, Ticket } from './_components/types';
 import { FilterBar } from './_components/FilterBar';
 import { StatusCards } from './_components/StatusCards';
@@ -30,16 +31,18 @@ type TicketsViewMode = 'list' | 'board' | 'metrics';
 
 const VIEW_TABS: {
   id: TicketsViewMode;
-  label: string;
+  labelKey: string;
+  defaultLabel: string;
   icon: typeof List;
 }[] = [
-  { id: 'list', label: 'Danh sách', icon: List },
-  { id: 'board', label: 'Bảng Kanban', icon: Kanban },
-  { id: 'metrics', label: 'Chỉ số SLA', icon: BarChart3 },
+  { id: 'list', labelKey: 'opsTickets.viewList', defaultLabel: 'Danh sách', icon: List },
+  { id: 'board', labelKey: 'opsTickets.viewBoard', defaultLabel: 'Bảng Kanban', icon: Kanban },
+  { id: 'metrics', labelKey: 'opsTickets.viewMetrics', defaultLabel: 'Chỉ số SLA', icon: BarChart3 },
 ];
 
 export default function TicketsPage() {
   const { user: authUser } = useAuth();
+  const { t } = useLanguage();
   const isManagerOnly = useMemo(() => {
     if (authUser?.roles?.length) {
       const normalized = authUser.roles.map((r) =>
@@ -136,17 +139,18 @@ export default function TicketsPage() {
   }, [refetchBoard, refetchMetrics]);
 
   const currentUser = useMemo(() => {
-    if (!authUser) return { id: 'staff-1', name: 'Nhân viên', role: 'staff' };
+    const defaultStaff = t('opsTickets.defaultStaffName', 'Nhân viên');
+    if (!authUser) return { id: 'staff-1', name: defaultStaff, role: 'staff' };
     const normalized = (authUser.roles || []).map((r) =>
       r.toLowerCase().replace(/^role_/, '')
     );
     const isAdm = normalized.includes('admin');
     return {
       id: authUser.id,
-      name: authUser.fullname || 'Nhân viên',
+      name: authUser.fullname || defaultStaff,
       role: isAdm ? 'admin' : normalized.includes('staff') ? 'staff' : 'manager',
     };
-  }, [authUser]);
+  }, [authUser, t]);
 
   const handleOpenTicketById = useCallback(
     async (ticketId: string) => {
@@ -271,19 +275,19 @@ export default function TicketsPage() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'Mở mới';
+        return t('opsTickets.statusPending', 'Mở mới');
       case 'assigned':
-        return 'Đã phân công';
+        return t('opsTickets.statusAssigned', 'Đã phân công');
       case 'in_progress':
-        return 'Đang xử lý';
+        return t('opsTickets.statusInProgress', 'Đang xử lý');
       case 'done':
-        return 'Đã xử lý';
+        return t('opsTickets.statusDone', 'Đã xử lý');
       case 'closed':
-        return 'Đã đóng';
+        return t('opsTickets.statusClosed', 'Đã đóng');
       case 'rejected':
-        return 'Từ chối';
+        return t('opsTickets.statusRejected', 'Từ chối');
       case 'overdue':
-        return 'Quá hạn SLA';
+        return t('opsTickets.statusOverdue', 'Quá hạn SLA');
       default:
         return status;
     }
@@ -308,13 +312,13 @@ export default function TicketsPage() {
             <div>
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
                 <AlertCircle className="h-3.5 w-3.5" />
-                Vận hành & Bảo trì SLA
+                {t('opsTickets.badge', 'Vận hành & Bảo trì SLA')}
               </div>
               <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-                Quản lý phiếu hỗ trợ
+                {t('opsTickets.title', 'Quản lý phiếu hỗ trợ')}
               </h1>
               <p className="mt-2 text-sm text-stone-600">
-                Tiếp nhận, xử lý, giám sát SLA và xét duyệt mở lại phiếu bảo trì ký túc xá.
+                {t('opsTickets.subtitle', 'Tiếp nhận, xử lý, giám sát SLA và xét duyệt mở lại phiếu bảo trì ký túc xá.')}
               </p>
             </div>
 
@@ -339,7 +343,7 @@ export default function TicketsPage() {
                     )}
                   >
                     <Icon className="h-4 w-4" />
-                    <span>{tab.label}</span>
+                    <span>{t(tab.labelKey, tab.defaultLabel)}</span>
                   </button>
                 );
               })}
@@ -365,10 +369,12 @@ export default function TicketsPage() {
 
               {hasActiveFilters && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-stone-500">Bộ lọc đang áp dụng:</span>
+                  <span className="text-xs text-stone-500">
+                    {t('opsTickets.activeFiltersPrefix', 'Bộ lọc đang áp dụng:')}
+                  </span>
                   {statusFilter && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2.5 py-0.5 text-xs text-stone-700">
-                      Trạng thái: {getStatusLabel(statusFilter)}
+                      {t('opsTickets.filterStatusPrefix', 'Trạng thái:')} {getStatusLabel(statusFilter)}
                       <button
                         type="button"
                         onClick={() => setStatusFilter('')}
@@ -380,7 +386,7 @@ export default function TicketsPage() {
                   )}
                   {searchQuery && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2.5 py-0.5 text-xs text-stone-700">
-                      Tìm kiếm: {searchQuery}
+                      {t('opsTickets.filterSearchPrefix', 'Tìm kiếm:')} {searchQuery}
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
@@ -395,7 +401,7 @@ export default function TicketsPage() {
                     onClick={clearAllFilters}
                     className="text-xs font-medium text-[#9d7443] hover:underline ml-2"
                   >
-                    Xóa tất cả bộ lọc
+                    {t('opsTickets.clearAllFilters', 'Xóa tất cả bộ lọc')}
                   </button>
                 </div>
               )}
@@ -405,16 +411,18 @@ export default function TicketsPage() {
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-stone-700">
-                        {statusFilter ? getStatusLabel(statusFilter) : 'Tất cả phiếu hỗ trợ'}
+                        {statusFilter
+                          ? getStatusLabel(statusFilter)
+                          : t('opsTickets.allTicketsHeading', 'Tất cả phiếu hỗ trợ')}
                       </span>
                       <span className="text-sm text-stone-500">
-                        ({filteredTickets.length} phiếu)
+                        ({filteredTickets.length} {t('opsTickets.ticketsCountSuffix', 'phiếu')})
                       </span>
                     </div>
                     {isLoading && (
                       <div className="flex items-center gap-2 text-xs text-stone-500">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        Đang cập nhật...
+                        {t('opsTickets.updating', 'Đang cập nhật...')}
                       </div>
                     )}
                   </div>

@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { incidentService } from "@/services/incidentService";
 import {
-  INCIDENT_CONFLICT_RELOAD_MESSAGE,
+  getIncidentConflictReloadMessage,
   isIncidentConflictError,
   mapIncidentErrorMessage,
 } from "@/lib/incidentErrors";
@@ -26,6 +27,7 @@ export function useIncidentDetail(
   incidentId: string | null,
   onMutated?: () => void
 ) {
+  const { language, t } = useLanguage();
   const [detail, setDetail] = useState<IncidentDetailResponseDto | null>(null);
   const [updates, setUpdates] = useState<IncidentUpdateResponseDto[]>([]);
   const [updatesTotalPages, setUpdatesTotalPages] = useState(0);
@@ -73,12 +75,16 @@ export function useIncidentDetail(
       setTicketLinks(linksRes ?? []);
     } catch (err) {
       toast.error(
-        mapIncidentErrorMessage(err, "Không thể tải chi tiết sự cố.")
+        mapIncidentErrorMessage(
+          err,
+          t("opsIncidents.loadDetailError", "Không thể tải chi tiết sự cố."),
+          language
+        )
       );
     } finally {
       setLoading(false);
     }
-  }, [incidentId, updatesPage]);
+  }, [incidentId, updatesPage, language, t]);
 
   const loadDeliveries = useCallback(async () => {
     if (!incidentId) return;
@@ -119,19 +125,19 @@ export function useIncidentDetail(
       } catch (err) {
         if (isIncidentConflictError(err)) {
           toast.error(
-            mapIncidentErrorMessage(err, INCIDENT_CONFLICT_RELOAD_MESSAGE)
+            mapIncidentErrorMessage(err, getIncidentConflictReloadMessage(language), language)
           );
           await loadDetailAndUpdates();
           onMutated?.();
         } else {
-          toast.error(mapIncidentErrorMessage(err));
+          toast.error(mapIncidentErrorMessage(err, undefined, language));
         }
         return null;
       } finally {
         setActionLoading(false);
       }
     },
-    [loadDetailAndUpdates, loadDeliveries, onMutated]
+    [loadDetailAndUpdates, loadDeliveries, onMutated, language]
   );
 
   const postUpdate = useCallback(
@@ -140,11 +146,11 @@ export function useIncidentDetail(
       return runMutation(
         (key) => incidentService.postUpdate(incidentId, payload, key),
         payload.visibility === "PUBLIC"
-          ? "Đã đăng cập nhật công khai và gửi thông báo tới cư dân."
-          : "Đã lưu ghi chú nội bộ."
+          ? t("opsIncidents.postPublicSuccess", "Đã đăng cập nhật công khai và gửi thông báo tới cư dân.")
+          : t("opsIncidents.postInternalSuccess", "Đã lưu ghi chú nội bộ.")
       );
     },
-    [incidentId, runMutation]
+    [incidentId, runMutation, t]
   );
 
   const changeStatus = useCallback(
@@ -152,10 +158,10 @@ export function useIncidentDetail(
       if (!incidentId) return null;
       return runMutation(
         (key) => incidentService.changeStatus(incidentId, payload, key),
-        "Đã cập nhật trạng thái sự cố."
+        t("opsIncidents.statusUpdateSuccess", "Đã cập nhật trạng thái sự cố.")
       );
     },
-    [incidentId, runMutation]
+    [incidentId, runMutation, t]
   );
 
   const changeAreas = useCallback(
@@ -163,10 +169,10 @@ export function useIncidentDetail(
       if (!incidentId) return null;
       return runMutation(
         (key) => incidentService.changeAreas(incidentId, payload, key),
-        "Đã cập nhật khu vực ảnh hưởng."
+        t("opsIncidents.areasUpdateSuccess", "Đã cập nhật khu vực ảnh hưởng.")
       );
     },
-    [incidentId, runMutation]
+    [incidentId, runMutation, t]
   );
 
   const editDetails = useCallback(
@@ -174,10 +180,10 @@ export function useIncidentDetail(
       if (!incidentId) return null;
       return runMutation(
         (key) => incidentService.editDetails(incidentId, payload, key),
-        "Đã cập nhật thông tin sự cố."
+        t("opsIncidents.detailsUpdateSuccess", "Đã cập nhật thông tin sự cố.")
       );
     },
-    [incidentId, runMutation]
+    [incidentId, runMutation, t]
   );
 
   const linkTickets = useCallback(
@@ -185,10 +191,10 @@ export function useIncidentDetail(
       if (!incidentId) return null;
       return runMutation(
         (key) => incidentService.linkTickets(incidentId, { ticketIds }, key),
-        "Đã liên kết phiếu hỗ trợ."
+        t("opsIncidents.linkTicketsSuccess", "Đã liên kết phiếu hỗ trợ.")
       );
     },
-    [incidentId, runMutation]
+    [incidentId, runMutation, t]
   );
 
   const unlinkTicket = useCallback(
@@ -197,10 +203,10 @@ export function useIncidentDetail(
       return runMutation(
         (key) =>
           incidentService.unlinkTicket(incidentId, ticketId, { reason }, key),
-        "Đã hủy liên kết phiếu hỗ trợ."
+        t("opsIncidents.unlinkTicketSuccess", "Đã hủy liên kết phiếu hỗ trợ.")
       );
     },
-    [incidentId, runMutation]
+    [incidentId, runMutation, t]
   );
 
   return {

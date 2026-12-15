@@ -3,6 +3,7 @@
 
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { Ticket } from './types';
 import { Inbox, UserCheck, Wrench, CheckCircle, Clock } from 'lucide-react';
 
@@ -16,7 +17,8 @@ interface StatusCardsProps {
 const statusConfig = [
   { 
     status: 'pending', 
-    label: 'New', 
+    labelKey: 'opsTickets.cardNew',
+    defaultLabel: 'New', 
     icon: Inbox,
     color: 'text-amber-800',
     bgColor: 'bg-amber-100',
@@ -32,7 +34,8 @@ const statusConfig = [
   },
   { 
     status: 'assigned', 
-    label: 'Assigned', 
+    labelKey: 'opsTickets.cardAssigned',
+    defaultLabel: 'Assigned', 
     icon: UserCheck,
     color: 'text-blue-800',
     bgColor: 'bg-blue-100',
@@ -48,7 +51,8 @@ const statusConfig = [
   },
   { 
     status: 'in_progress', 
-    label: 'Working', 
+    labelKey: 'opsTickets.cardWorking',
+    defaultLabel: 'Working', 
     icon: Wrench,
     color: 'text-purple-800',
     bgColor: 'bg-purple-100',
@@ -64,7 +68,8 @@ const statusConfig = [
   },
   { 
     status: 'done', 
-    label: 'Resolved', 
+    labelKey: 'opsTickets.cardResolved',
+    defaultLabel: 'Resolved', 
     icon: CheckCircle,
     color: 'text-emerald-800',
     bgColor: 'bg-emerald-100',
@@ -80,7 +85,8 @@ const statusConfig = [
   },
   { 
     status: 'overdue', 
-    label: 'Overdue', 
+    labelKey: 'opsTickets.cardOverdue',
+    defaultLabel: 'Overdue', 
     icon: Clock,
     color: 'text-red-800',
     bgColor: 'bg-red-100',
@@ -97,6 +103,7 @@ const statusConfig = [
 ];
 
 export function StatusCards({ tickets, selectedStatus, onStatusClick }: StatusCardsProps) {
+  const { t } = useLanguage();
   const getCount = (status: string) => {
     if (status === 'overdue') {
       return tickets.filter(t => 
@@ -142,7 +149,7 @@ export function StatusCards({ tickets, selectedStatus, onStatusClick }: StatusCa
               </span>
             </div>
             <p className={cn("mt-1 text-sm font-semibold", isSelected ? "text-white" : config.color)}>
-              {config.label}
+              {t(config.labelKey, config.defaultLabel)}
             </p>
             {isSelected && (
               <div className="absolute -bottom-1 left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-white shadow-sm" />

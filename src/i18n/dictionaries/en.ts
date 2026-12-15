@@ -1,3 +1,5 @@
+import { platformOpsEn } from "./platformOps.en";
+
 export const enDictionary = {
   common: {
     language: "Language",
@@ -253,5 +255,6 @@ export const enDictionary = {
     cinematicDesignDesc: "Calm, architectural user interfaces tailored specifically for modern universities and premium student housing.",
     getStarted: "Transform Your Residence Operations",
     contactSales: "Request Demo",
-  }
+  },
+  ...platformOpsEn,
 };

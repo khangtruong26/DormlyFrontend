@@ -9,6 +9,7 @@ import {
   AlertCircle, AlertTriangle, CheckCircle, ShieldAlert, XCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { Complaint } from './types';
 import { getCategoryLabel, getCategoryIcon } from './mockData';
 
@@ -21,19 +22,20 @@ const ITEMS_PER_PAGE = 10;
 
 // Priority badge component - CHỈ HIỂN THỊ KHI CÓ PRIORITY VÀ KHÔNG PHẢI PENDING
 function PriorityBadge({ priority, status }: { priority: string; status: string }) {
+  const { t } = useLanguage();
   // Không hiển thị priority nếu đang ở trạng thái pending (chưa xử lý)
   if (status === 'pending') return null;
   
   const getConfig = () => {
     switch(priority) {
       case 'critical':
-        return { icon: AlertCircle, bgColor: 'bg-red-200', textColor: 'text-red-800', borderColor: 'border-red-300', label: 'Critical' };
+        return { icon: AlertCircle, bgColor: 'bg-red-200', textColor: 'text-red-800', borderColor: 'border-red-300', label: t('opsComplaints.priorityCritical', 'Critical') };
       case 'high':
-        return { icon: AlertTriangle, bgColor: 'bg-orange-200', textColor: 'text-orange-800', borderColor: 'border-orange-300', label: 'High' };
+        return { icon: AlertTriangle, bgColor: 'bg-orange-200', textColor: 'text-orange-800', borderColor: 'border-orange-300', label: t('opsComplaints.priorityHigh', 'High') };
       case 'medium':
-        return { icon: AlertTriangle, bgColor: 'bg-amber-200', textColor: 'text-amber-800', borderColor: 'border-amber-300', label: 'Medium' };
+        return { icon: AlertTriangle, bgColor: 'bg-amber-200', textColor: 'text-amber-800', borderColor: 'border-amber-300', label: t('opsComplaints.priorityMedium', 'Medium') };
       case 'low':
-        return { icon: CheckCircle, bgColor: 'bg-emerald-200', textColor: 'text-emerald-800', borderColor: 'border-emerald-300', label: 'Low' };
+        return { icon: CheckCircle, bgColor: 'bg-emerald-200', textColor: 'text-emerald-800', borderColor: 'border-emerald-300', label: t('opsComplaints.priorityLow', 'Low') };
       default:
         return { icon: ShieldAlert, bgColor: 'bg-stone-200', textColor: 'text-stone-800', borderColor: 'border-stone-300', label: priority };
     }
@@ -52,18 +54,19 @@ function PriorityBadge({ priority, status }: { priority: string; status: string 
 
 // Status badge component for complaint
 function ComplaintStatusBadge({ status }: { status: string }) {
+  const { t } = useLanguage();
   const getConfig = () => {
     switch(status) {
       case 'pending':
-        return { bgColor: 'bg-amber-200', textColor: 'text-amber-800', borderColor: 'border-amber-300', label: 'New' };
+        return { bgColor: 'bg-amber-200', textColor: 'text-amber-800', borderColor: 'border-amber-300', label: t('opsComplaints.statusNew', 'New') };
       case 'reviewing':
-        return { bgColor: 'bg-blue-200', textColor: 'text-blue-800', borderColor: 'border-blue-300', label: 'Reviewing' };
+        return { bgColor: 'bg-blue-200', textColor: 'text-blue-800', borderColor: 'border-blue-300', label: t('opsComplaints.statusReviewing', 'Reviewing') };
       case 'investigating':
-        return { bgColor: 'bg-purple-200', textColor: 'text-purple-800', borderColor: 'border-purple-300', label: 'Investigating' };
+        return { bgColor: 'bg-purple-200', textColor: 'text-purple-800', borderColor: 'border-purple-300', label: t('opsComplaints.statusInvestigating', 'Investigating') };
       case 'resolved':
-        return { bgColor: 'bg-emerald-200', textColor: 'text-emerald-800', borderColor: 'border-emerald-300', label: 'Resolved' };
+        return { bgColor: 'bg-emerald-200', textColor: 'text-emerald-800', borderColor: 'border-emerald-300', label: t('opsComplaints.statusResolved', 'Resolved') };
       case 'closed':
-        return { bgColor: 'bg-stone-200', textColor: 'text-stone-800', borderColor: 'border-stone-300', label: 'Closed' };
+        return { bgColor: 'bg-stone-200', textColor: 'text-stone-800', borderColor: 'border-stone-300', label: t('opsComplaints.statusClosed', 'Closed') };
       default:
         return { bgColor: 'bg-stone-200', textColor: 'text-stone-800', borderColor: 'border-stone-300', label: status };
     }
@@ -80,18 +83,19 @@ function ComplaintStatusBadge({ status }: { status: string }) {
 
 // Anonymous/Public badge
 function AnonymousBadge({ isAnonymous }: { isAnonymous: boolean }) {
+  const { t } = useLanguage();
   if (isAnonymous) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-800 border border-stone-300">
         <Lock className="h-3 w-3" />
-        Anonymous
+        {t('opsComplaints.anonymousBadge', 'Anonymous')}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-300">
       <Unlock className="h-3 w-3" />
-      Public
+      {t('opsComplaints.publicBadge', 'Public')}
     </span>
   );
 }
@@ -129,6 +133,7 @@ function CategoryBadge({ category }: { category: string }) {
 }
 
 export function ComplaintsListView({ complaints, onComplaintClick }: ComplaintsListViewProps) {
+  const { language, t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
   
   const totalPages = Math.ceil(complaints.length / ITEMS_PER_PAGE);
@@ -137,7 +142,7 @@ export function ComplaintsListView({ complaints, onComplaintClick }: ComplaintsL
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US', { month: 'short', day: 'numeric' });
   };
   
   const handlePageChange = (page: number) => {
@@ -151,8 +156,8 @@ export function ComplaintsListView({ complaints, onComplaintClick }: ComplaintsL
         <div className="mb-3 rounded-full bg-white/30 p-3">
           <Eye className="h-6 w-6 text-stone-400" />
         </div>
-        <p className="text-sm font-medium text-stone-500">No complaints found</p>
-        <p className="text-xs text-stone-400 mt-1">Try adjusting your filters or search criteria</p>
+        <p className="text-sm font-medium text-stone-500">{t('opsComplaints.noComplaintsFound', 'No complaints found')}</p>
+        <p className="text-xs text-stone-400 mt-1">{t('opsComplaints.noComplaintsHint', 'Try adjusting your filters or search criteria')}</p>
       </div>
     );
   }
@@ -211,7 +216,7 @@ export function ComplaintsListView({ complaints, onComplaintClick }: ComplaintsL
                     ) : (
                       <User className="h-3.5 w-3.5" />
                     )}
-                    {complaint.isAnonymous ? 'Anonymous' : complaint.createdBy?.name}
+                    {complaint.isAnonymous ? t('opsComplaints.anonymousBadge', 'Anonymous') : complaint.createdBy?.name}
                   </span>
                   <span className="flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
@@ -248,7 +253,7 @@ export function ComplaintsListView({ complaints, onComplaintClick }: ComplaintsL
               <div className="flex items-center gap-3 shrink-0">
                 {complaint.assignedTo && (
                   <div className="text-right">
-                    <p className="text-[11px] text-stone-500 font-medium">Assigned to</p>
+                    <p className="text-[11px] text-stone-500 font-medium">{t('opsComplaints.assignedToLabel', 'Assigned to')}</p>
                     <p className="text-xs font-semibold text-stone-800">{complaint.assignedTo.name}</p>
                   </div>
                 )}
@@ -263,7 +268,7 @@ export function ComplaintsListView({ complaints, onComplaintClick }: ComplaintsL
       {totalPages > 1 && (
         <div className="mt-5 flex items-center justify-between border-t border-white/30 pt-4">
           <p className="text-xs font-medium text-stone-500">
-            {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, complaints.length)} of {complaints.length}
+            {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, complaints.length)} {t('opsComplaints.ofTotal', 'of')} {complaints.length}
           </p>
           <div className="flex items-center gap-1">
             <button

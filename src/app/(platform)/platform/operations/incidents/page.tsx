@@ -20,26 +20,26 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { formatTicketDateTime } from "@/lib/ticketUtils";
 import {
   INCIDENT_SEVERITY_BADGE,
-  INCIDENT_SEVERITY_LABEL,
   INCIDENT_STATUS_BADGE,
-  INCIDENT_STATUS_LABEL,
-  INCIDENT_TYPE_LABEL,
+  getIncidentSeverityLabel,
+  getIncidentStatusLabel,
+  getIncidentTypeLabel,
 } from "@/lib/incidentUtils";
 import type { IncidentStatus, IncidentType } from "@/types/incident";
 import { useIncidents } from "./hooks/useIncidents";
 import { CreateIncidentModal } from "./_components/CreateIncidentModal";
 import { IncidentDetailDrawer } from "./_components/IncidentDetailDrawer";
 
-const STATUS_OPTIONS: { value: IncidentStatus; label: string }[] = [
-  { value: "INVESTIGATING", label: "Đang kiểm tra" },
-  { value: "IN_PROGRESS", label: "Đang khắc phục" },
-  { value: "RESTORED", label: "Đã khôi phục" },
-  { value: "CANCELLED", label: "Đã hủy" },
+const STATUS_VALUES: IncidentStatus[] = [
+  "INVESTIGATING",
+  "IN_PROGRESS",
+  "RESTORED",
+  "CANCELLED",
 ];
 
 export default function PlatformIncidentsPage() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const normalizedRoles = useMemo(
     () => (user?.roles || []).map((r) => r.replace(/^ROLE_/i, "").toUpperCase()),
@@ -69,17 +69,17 @@ export default function PlatformIncidentsPage() {
       <div className="rounded-3xl border border-white/60 bg-[#ebe4d8]/80 p-8 text-center text-stone-800 shadow-lg">
         <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
         <h1 className="mt-3 text-xl font-semibold">
-          Không có quyền vận hành sự cố
+          {t("opsIncidents.noPermissionTitle", "Không có quyền vận hành sự cố")}
         </h1>
         <p className="mt-2 text-sm text-stone-600">
-          Vai trò Quản lý (Manager) chỉ được xem tổng hợp KPI sự cố tại trang Phân tích.
+          {t("opsIncidents.noPermissionDesc", "Vai trò Quản lý (Manager) chỉ được xem tổng hợp KPI sự cố tại trang Phân tích.")}
         </p>
         <Link
           href="/platform/analytics/insights?tab=incidents"
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#2f2a24] px-4 py-2 text-xs font-semibold text-white hover:bg-[#40382f]"
         >
           <BarChart3 className="h-4 w-4" />
-          Xem KPI Sự cố
+          {t("opsIncidents.viewIncidentKpi", "Xem KPI Sự cố")}
         </Link>
       </div>
     );
@@ -106,7 +106,7 @@ export default function PlatformIncidentsPage() {
             {t("platform.incidents", "Sự cố hệ thống")}
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Điều phối sự cố Điện, Nước, Wi-Fi theo khu vực và đồng bộ thông báo cư dân.
+            {t("opsIncidents.subtitle", "Điều phối sự cố Điện, Nước, Wi-Fi theo khu vực và đồng bộ thông báo cư dân.")}
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export default function PlatformIncidentsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/70 bg-white/70 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-white transition"
           >
             <BarChart3 className="h-4 w-4 text-[#c3a26c]" />
-            Chỉ số KPI Sự cố
+            {t("opsIncidents.kpiLink", "Chỉ số KPI Sự cố")}
           </Link>
           <button
             type="button"
@@ -124,7 +124,7 @@ export default function PlatformIncidentsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/70 bg-white/70 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-white transition"
           >
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-            Làm mới
+            {t("opsIncidents.refresh", "Làm mới")}
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export default function PlatformIncidentsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2f2a24] px-4 py-2 text-xs font-semibold text-white hover:bg-[#40382f] transition"
           >
             <Plus className="h-4 w-4" />
-            Tạo sự cố mới
+            {t("opsIncidents.createNew", "Tạo sự cố mới")}
           </button>
         </div>
       </div>
@@ -141,15 +141,15 @@ export default function PlatformIncidentsPage() {
       <div className="rounded-2xl border border-white/60 bg-white/55 p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-stone-600 mr-1">
-            Trạng thái:
+            {t("opsIncidents.statusLabel", "Trạng thái:")}
           </span>
-          {STATUS_OPTIONS.map((opt) => {
-            const active = filters.status?.includes(opt.value) ?? false;
+          {STATUS_VALUES.map((statusValue) => {
+            const active = filters.status?.includes(statusValue) ?? false;
             return (
               <button
-                key={opt.value}
+                key={statusValue}
                 type="button"
-                onClick={() => toggleStatusFilter(opt.value)}
+                onClick={() => toggleStatusFilter(statusValue)}
                 className={cn(
                   "rounded-full border px-3 py-1 text-xs font-medium transition",
                   active
@@ -157,7 +157,7 @@ export default function PlatformIncidentsPage() {
                     : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
                 )}
               >
-                {opt.label}
+                {getIncidentStatusLabel(statusValue, language)}
               </button>
             );
           })}
@@ -173,10 +173,10 @@ export default function PlatformIncidentsPage() {
             }
             className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
           >
-            <option value="">Tất cả loại sự cố</option>
-            <option value="ELECTRICITY">Điện</option>
-            <option value="WATER">Nước</option>
-            <option value="WIFI">Wi-Fi</option>
+            <option value="">{t("opsIncidents.allTypes", "Tất cả loại sự cố")}</option>
+            <option value="ELECTRICITY">{t("opsIncidents.typeElectricity", "Điện")}</option>
+            <option value="WATER">{t("opsIncidents.typeWater", "Nước")}</option>
+            <option value="WIFI">{t("opsIncidents.typeWifi", "Wi-Fi")}</option>
           </select>
 
           <select
@@ -186,7 +186,7 @@ export default function PlatformIncidentsPage() {
             }
             className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
           >
-            <option value="">Tất cả khu vực</option>
+            <option value="">{t("opsIncidents.allAreas", "Tất cả khu vực")}</option>
             {nodes.map((n) => (
               <option key={n.id} value={n.id}>
                 {n.name}
@@ -201,7 +201,7 @@ export default function PlatformIncidentsPage() {
             }
             className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
           >
-            <option value="">Tất cả người phụ trách</option>
+            <option value="">{t("opsIncidents.allOwners", "Tất cả người phụ trách")}</option>
             {owners.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.fullName}
@@ -220,7 +220,7 @@ export default function PlatformIncidentsPage() {
               }
               className="accent-red-600"
             />
-            Chỉ hiện sự cố quá hạn cập nhật
+            {t("opsIncidents.onlyOverdue", "Chỉ hiện sự cố quá hạn cập nhật")}
           </label>
         </div>
       </div>
@@ -235,16 +235,16 @@ export default function PlatformIncidentsPage() {
       {loading && incidents.length === 0 ? (
         <div className="flex items-center justify-center rounded-2xl border border-white/60 bg-white/60 py-16 text-sm text-stone-500">
           <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#c3a26c]" />
-          Đang tải danh sách sự cố...
+          {t("opsIncidents.loadingList", "Đang tải danh sách sự cố...")}
         </div>
       ) : incidents.length === 0 ? (
         <div className="rounded-2xl border border-white/60 bg-white/60 py-16 text-center text-sm text-stone-500">
-          Không có sự cố nào phù hợp bộ lọc.
+          {t("opsIncidents.emptyList", "Không có sự cố nào phù hợp bộ lọc.")}
         </div>
       ) : (
         <div className="space-y-3">
           <div className="text-xs font-medium text-stone-600">
-            Tổng cộng {totalElements} sự cố
+            {t("opsIncidents.totalCountPrefix", "Tổng cộng")} {totalElements} {t("opsIncidents.totalCountSuffix", "sự cố")}
           </div>
           {incidents.map((inc) => (
             <button
@@ -260,7 +260,7 @@ export default function PlatformIncidentsPage() {
                       {inc.code}
                     </span>
                     <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">
-                      {INCIDENT_TYPE_LABEL[inc.type]}
+                      {getIncidentTypeLabel(inc.type, language)}
                     </span>
                     <span
                       className={cn(
@@ -268,7 +268,7 @@ export default function PlatformIncidentsPage() {
                         INCIDENT_STATUS_BADGE[inc.status]
                       )}
                     >
-                      {INCIDENT_STATUS_LABEL[inc.status]}
+                      {getIncidentStatusLabel(inc.status, language)}
                     </span>
                     <span
                       className={cn(
@@ -276,12 +276,12 @@ export default function PlatformIncidentsPage() {
                         INCIDENT_SEVERITY_BADGE[inc.severity]
                       )}
                     >
-                      {INCIDENT_SEVERITY_LABEL[inc.severity]}
+                      {getIncidentSeverityLabel(inc.severity, language)}
                     </span>
                     {inc.updateOverdue && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">
                         <AlertTriangle className="h-3 w-3" />
-                        Quá hạn cập nhật
+                        {t("opsIncidents.overdueBadge", "Quá hạn cập nhật")}
                       </span>
                     )}
                   </div>
@@ -296,14 +296,14 @@ export default function PlatformIncidentsPage() {
                       {inc.areas.map((a) => a.name).join(", ") || "—"}
                     </span>
                     <span>
-                      Phụ trách:{" "}
+                      {t("opsIncidents.assigneeLabel", "Phụ trách:")}{" "}
                       <strong className="text-stone-800">
-                        {inc.owner?.fullName || "Chưa gán"}
+                        {inc.owner?.fullName || t("opsIncidents.unassigned", "Chưa gán")}
                       </strong>
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Link2 className="h-3.5 w-3.5 text-stone-400" />
-                      {inc.linkedTicketCount} phiếu liên kết
+                      {inc.linkedTicketCount} {t("opsIncidents.linkedTicketsSuffix", "phiếu liên kết")}
                     </span>
                   </div>
                 </div>
@@ -311,9 +311,9 @@ export default function PlatformIncidentsPage() {
                 <div className="text-right text-xs text-stone-500 space-y-1 shrink-0">
                   <div className="inline-flex items-center gap-1 font-medium text-stone-700">
                     <Clock className="h-3.5 w-3.5 text-stone-400" />
-                    Hẹn cập nhật: {formatTicketDateTime(inc.nextUpdateDueAt)}
+                    {t("opsIncidents.nextUpdateLabel", "Hẹn cập nhật:")} {formatTicketDateTime(inc.nextUpdateDueAt)}
                   </div>
-                  <div>Khởi tạo: {formatTicketDateTime(inc.createdAt)}</div>
+                  <div>{t("opsIncidents.createdAtLabel", "Khởi tạo:")} {formatTicketDateTime(inc.createdAt)}</div>
                 </div>
               </div>
             </button>
@@ -329,10 +329,10 @@ export default function PlatformIncidentsPage() {
                 }
                 className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 disabled:opacity-40"
               >
-                Trang trước
+                {t("opsIncidents.prevPage", "Trang trước")}
               </button>
               <span>
-                Trang {(filters.page ?? 0) + 1}/{totalPages}
+                {t("opsIncidents.pageOf", "Trang")} {(filters.page ?? 0) + 1}/{totalPages}
               </span>
               <button
                 type="button"
@@ -340,7 +340,7 @@ export default function PlatformIncidentsPage() {
                 onClick={() => updateFilters({ page: (filters.page ?? 0) + 1 })}
                 className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 disabled:opacity-40"
               >
-                Trang sau
+                {t("opsIncidents.nextPage", "Trang sau")}
               </button>
             </div>
           )}

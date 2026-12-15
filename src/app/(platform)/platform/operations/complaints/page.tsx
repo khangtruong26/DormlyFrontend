@@ -4,6 +4,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, X, Loader2 } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { Complaint, FilterOptions, ComplaintPriority, ComplaintStatus } from './_components/types';
 import { FilterBar } from './_components/FilterBar';
 import { StatusCards } from './_components/StatusCards';
@@ -64,6 +65,7 @@ function mapTransferRequestToComplaint(tr: TransferRequestResponseDto): Complain
 }
 
 export default function ComplaintsPage() {
+  const { language, t } = useLanguage();
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -155,15 +157,15 @@ export default function ComplaintsPage() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'New';
+        return t('opsComplaints.statusNew', 'New');
       case 'reviewing':
-        return 'Reviewing';
+        return t('opsComplaints.statusReviewing', 'Reviewing');
       case 'investigating':
-        return 'Investigating';
+        return t('opsComplaints.statusInvestigating', 'Investigating');
       case 'resolved':
-        return 'Resolved';
+        return t('opsComplaints.statusResolved', 'Resolved');
       case 'closed':
-        return 'Closed';
+        return t('opsComplaints.statusClosed', 'Closed');
       default:
         return status;
     }
@@ -205,32 +207,33 @@ export default function ComplaintsPage() {
   const handleResolve = async (complaintId: string) => {
     const existing = complaints.find((c) => c.id === complaintId);
     if (existing && (existing.status === 'resolved' || existing.status === 'closed')) {
-      toast.info('Yêu cầu này đã được quyết định trước đó.');
+      toast.info(t('opsComplaints.alreadyDecidedInfo', 'Yêu cầu này đã được quyết định trước đó.'));
       return;
     }
 
     try {
       const res = await transferRequestService.updateStatus(complaintId, { status: 'APPROVED' });
       if (res.executionStatus === 'MOVED') {
-        toast.success('Đã duyệt và chuyển phòng thành công!');
+        toast.success(t('opsComplaints.movedSuccess', 'Đã duyệt và chuyển phòng thành công!'));
       } else if (res.executionStatus === 'WAITING') {
-        toast.info('Đã duyệt yêu cầu. Đang chờ xếp phòng đích (sinh viên vẫn ở phòng cũ).');
+        toast.info(t('opsComplaints.waitingInfo', 'Đã duyệt yêu cầu. Đang chờ xếp phòng đích (sinh viên vẫn ở phòng cũ).'));
       } else if (res.executionStatus === 'FAILED') {
         toast.error(
-          `Đã duyệt nhưng thực thi chuyển phòng thất bại: ${getPlacementFailureMessage(
+          `${t('opsComplaints.failedReasonPrefix', 'Đã duyệt nhưng thực thi chuyển phòng thất bại:')} ${getPlacementFailureMessage(
             res.failureCode,
-            res.failureReason
+            res.failureReason,
+            language
           )}`
         );
       } else {
-        toast.success('Đã duyệt yêu cầu.');
+        toast.success(t('opsComplaints.approvedSuccess', 'Đã duyệt yêu cầu.'));
       }
 
       setComplaints((prev) =>
         prev.map((c) => (c.id === complaintId ? mapTransferRequestToComplaint(res) : c))
       );
     } catch (e: unknown) {
-      const parsed = extractPlacementError(e, 'Không thể duyệt yêu cầu.');
+      const parsed = extractPlacementError(e, t('opsComplaints.approveError', 'Không thể duyệt yêu cầu.'), language);
       toast.error(parsed.message);
       if (parsed.isConflict) {
         await loadComplaints();
@@ -241,18 +244,18 @@ export default function ComplaintsPage() {
   const handleCloseComplaint = async (complaintId: string) => {
     const existing = complaints.find((c) => c.id === complaintId);
     if (existing && (existing.status === 'resolved' || existing.status === 'closed')) {
-      toast.info('Yêu cầu này đã được quyết định trước đó.');
+      toast.info(t('opsComplaints.alreadyDecidedInfo', 'Yêu cầu này đã được quyết định trước đó.'));
       return;
     }
 
     try {
       const res = await transferRequestService.updateStatus(complaintId, { status: 'REJECTED' });
-      toast.success('Đã từ chối yêu cầu.');
+      toast.success(t('opsComplaints.rejectedSuccess', 'Đã từ chối yêu cầu.'));
       setComplaints((prev) =>
         prev.map((c) => (c.id === complaintId ? mapTransferRequestToComplaint(res) : c))
       );
     } catch (e: unknown) {
-      const parsed = extractPlacementError(e, 'Không thể từ chối yêu cầu.');
+      const parsed = extractPlacementError(e, t('opsComplaints.rejectError', 'Không thể từ chối yêu cầu.'), language);
       toast.error(parsed.message);
       if (parsed.isConflict) {
         await loadComplaints();
@@ -302,13 +305,13 @@ export default function ComplaintsPage() {
           <div className="mb-6">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <AlertCircle className="h-3.5 w-3.5" />
-              Resident Relations
+              {t('opsComplaints.badge', 'Resident Relations')}
             </div>
             <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-              Complaints & Grievances
+              {t('opsComplaints.title', 'Complaints & Grievances')}
             </h1>
             <p className="mt-2 text-sm text-stone-600">
-              Manage and resolve resident complaints, conflicts, and disciplinary issues.
+              {t('opsComplaints.subtitle', 'Manage and resolve resident complaints, conflicts, and disciplinary issues.')}
             </p>
           </div>
 
@@ -332,10 +335,10 @@ export default function ComplaintsPage() {
           {/* Active Filters */}
           {hasActiveFilters && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-stone-500">Active filters:</span>
+              <span className="text-xs text-stone-500">{t('opsComplaints.activeFiltersPrefix', 'Active filters:')}</span>
               {statusFilter && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                  Status: {getStatusLabel(statusFilter)}
+                  {t('opsComplaints.statusPrefix', 'Status:')} {getStatusLabel(statusFilter)}
                   <button onClick={() => setStatusFilter('')} className="hover:text-stone-900">
                     <X className="h-3 w-3" />
                   </button>
@@ -343,7 +346,7 @@ export default function ComplaintsPage() {
               )}
               {searchQuery && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-xs text-stone-700">
-                  Search: {searchQuery}
+                  {t('opsComplaints.searchPrefix', 'Search:')} {searchQuery}
                   <button onClick={() => setSearchQuery('')} className="hover:text-stone-900">
                     <X className="h-3 w-3" />
                   </button>
@@ -353,7 +356,7 @@ export default function ComplaintsPage() {
                 onClick={clearAllFilters}
                 className="text-xs text-[#c3a26c] hover:underline ml-2"
               >
-                Clear all filters
+                {t('opsComplaints.clearAllFilters', 'Clear all filters')}
               </button>
             </div>
           )}
@@ -364,14 +367,14 @@ export default function ComplaintsPage() {
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-stone-600">
-                    {statusFilter ? getStatusLabel(statusFilter) : 'All Requests'}
+                    {statusFilter ? getStatusLabel(statusFilter) : t('opsComplaints.allRequests', 'All Requests')}
                   </span>
-                  <span className="text-sm text-stone-500">({filteredComplaints.length} requests)</span>
+                  <span className="text-sm text-stone-500">({filteredComplaints.length} {t('opsComplaints.requestsSuffix', 'requests')})</span>
                 </div>
                 {isLoading && (
                   <div className="flex items-center gap-2 text-xs text-stone-500">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Fetching requests...
+                    {t('opsComplaints.fetchingRequests', 'Fetching requests...')}
                   </div>
                 )}
               </div>

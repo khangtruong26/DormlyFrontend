@@ -1,4 +1,5 @@
 // Shared Phase 3 Ticket protocol utilities: idempotency, validation, and Asia/Ho_Chi_Minh formatting
+import type { LanguageCode } from "@/i18n/types";
 
 export const TICKET_TIMEZONE = "Asia/Ho_Chi_Minh";
 export const TICKET_NOTE_MIN_LENGTH = 10;
@@ -123,10 +124,12 @@ export function isFutureTimestamp(iso?: string | null, nowMs = Date.now()): bool
 /**
  * Validates reason / resolution note length (10..4000 chars) on client side.
  */
-export function validateTicketNote(text: string): string | null {
+export function validateTicketNote(text: string, language: LanguageCode = "vi"): string | null {
   const trimmed = text.trim();
   if (trimmed.length < TICKET_NOTE_MIN_LENGTH || trimmed.length > TICKET_NOTE_MAX_LENGTH) {
-    return "Lý do phải có độ dài từ 10 đến 4000 ký tự.";
+    return language === "en"
+      ? "Note must be between 10 and 4000 characters."
+      : "Lý do phải có độ dài từ 10 đến 4000 ký tự.";
   }
   return null;
 }
@@ -136,10 +139,13 @@ export function validateTicketNote(text: string): string | null {
  */
 export function validateTicketFiles(
   incomingFiles: File[],
-  existingCount = 0
+  existingCount = 0,
+  language: LanguageCode = "vi"
 ): string | null {
   if (existingCount + incomingFiles.length > TICKET_MAX_FILES) {
-    return "Chỉ được đính kèm tối đa 5 tệp tin mỗi lần.";
+    return language === "en"
+      ? "You can attach a maximum of 5 files at a time."
+      : "Chỉ được đính kèm tối đa 5 tệp tin mỗi lần.";
   }
 
   for (const file of incomingFiles) {
@@ -148,46 +154,65 @@ export function validateTicketFiles(
     );
     const isAllowedExt = /\.(png|jpe?g|webp|pdf)$/i.test(file.name);
     if (!isAllowedMime && !isAllowedExt) {
-      return "Định dạng tệp không được hỗ trợ. Chỉ chấp nhận ảnh (PNG, JPG, WEBP) và PDF.";
+      return language === "en"
+        ? "Unsupported file format. Only images (PNG, JPG, WEBP) and PDF are accepted."
+        : "Định dạng tệp không được hỗ trợ. Chỉ chấp nhận ảnh (PNG, JPG, WEBP) và PDF.";
     }
     if (file.size > TICKET_MAX_FILE_SIZE_BYTES) {
-      return "Dung lượng mỗi tệp không được vượt quá 10MB.";
+      return language === "en"
+        ? "Each file must not exceed 10MB."
+        : "Dung lượng mỗi tệp không được vượt quá 10MB.";
     }
   }
 
   return null;
 }
 
-export function formatCloseReason(closeReason?: string | null): string {
+export function formatCloseReason(
+  closeReason?: string | null,
+  language: LanguageCode = "vi"
+): string {
   switch (closeReason) {
     case "STUDENT_CONFIRMED":
-      return "Sinh viên đã xác nhận hoàn thành";
+      return language === "en"
+        ? "Student confirmed completion"
+        : "Sinh viên đã xác nhận hoàn thành";
     case "AUTO_CLOSED":
-      return "Tự động đóng sau 72 giờ chờ xác nhận";
+      return language === "en"
+        ? "Auto-closed after 72 hours awaiting confirmation"
+        : "Tự động đóng sau 72 giờ chờ xác nhận";
     case "ADMIN_CLOSED":
-      return "Ban quản lý đóng phiếu";
+      return language === "en"
+        ? "Closed by management"
+        : "Ban quản lý đóng phiếu";
     default:
       return closeReason || "—";
   }
 }
 
-export function formatDurationMinutes(minutes?: number | null): string {
+export function formatDurationMinutes(
+  minutes?: number | null,
+  language: LanguageCode = "vi"
+): string {
   if (minutes === null || minutes === undefined || Number.isNaN(minutes)) {
-    return "Chưa đủ dữ liệu.";
+    return language === "en" ? "Insufficient data." : "Chưa đủ dữ liệu.";
   }
   if (minutes < 60) {
-    return `${Math.round(minutes)} phút`;
+    return language === "en" ? `${Math.round(minutes)} min` : `${Math.round(minutes)} phút`;
   }
   const hours = minutes / 60;
   if (hours < 24) {
-    return `${hours.toFixed(1)} giờ`;
+    return language === "en" ? `${hours.toFixed(1)} hr` : `${hours.toFixed(1)} giờ`;
   }
-  return `${(hours / 24).toFixed(1)} ngày`;
+  return language === "en" ? `${(hours / 24).toFixed(1)} days` : `${(hours / 24).toFixed(1)} ngày`;
 }
 
-export function formatPercentRate(rate?: number | null): string {
+export function formatPercentRate(
+  rate?: number | null,
+  language: LanguageCode = "vi"
+): string {
   if (rate === null || rate === undefined || Number.isNaN(rate)) {
-    return "Chưa đủ dữ liệu.";
+    return language === "en" ? "Insufficient data." : "Chưa đủ dữ liệu.";
   }
   // Backend expresses rates as 0..1 ratio
   const pct = rate <= 1 ? rate * 100 : rate;

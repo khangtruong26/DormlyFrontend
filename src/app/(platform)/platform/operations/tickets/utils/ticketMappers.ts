@@ -1,6 +1,7 @@
 // Mappers between Phase 3 Backend Ticket DTOs and Platform Operations Ticket view models
 import { ticketService } from '@/services/ticketService';
 import { formatCloseReason, parseIsoUtc } from '@/lib/ticketUtils';
+import type { LanguageCode } from '@/i18n/types';
 import type {
   TicketDetailResponseDto,
   TicketSummaryResponseDto,
@@ -62,7 +63,14 @@ function mapAssignees(
   }));
 }
 
-export function mapSummaryDtoToTicket(dto: TicketSummaryResponseDto): Ticket {
+export type MapperTranslator = (keyPath: string, defaultText?: string) => string;
+
+const defaultMapperT: MapperTranslator = (_k, fallback) => fallback ?? _k;
+
+export function mapSummaryDtoToTicket(
+  dto: TicketSummaryResponseDto,
+  t: MapperTranslator = defaultMapperT
+): Ticket {
   const assignees = mapAssignees(dto.assignees);
   const status = mapBackendStatusToUiStatus(dto.status, assignees.length > 0);
   const priority = mapBackendPriorityToUiPriority(dto.priority);
@@ -71,6 +79,7 @@ export function mapSummaryDtoToTicket(dto: TicketSummaryResponseDto): Ticket {
   const nodeName = dto.buildingNodeName || '';
   const blockPrefix = nodeName.match(/^([A-Za-z]+)/)?.[1] || nodeName;
   const floorNum = parseInt(nodeName.replace(/^[A-Za-z]+/, '').charAt(0), 10) || 1;
+  const studentFallback = t('opsTickets.mapperStudentFallback', 'Sinh viên');
 
   return {
     id: dto.id,
@@ -82,12 +91,12 @@ export function mapSummaryDtoToTicket(dto: TicketSummaryResponseDto): Ticket {
     status,
     backendStatus: dto.status,
     blockId: blockPrefix,
-    blockName: blockPrefix ? `Block ${blockPrefix}` : 'Ký túc xá',
+    blockName: blockPrefix ? `Block ${blockPrefix}` : t('opsTickets.mapperDormFallback', 'Ký túc xá'),
     floorLevel: floorNum,
     roomNumber: nodeName || '—',
     createdBy: {
       id: dto.reporterId || dto.reporterName || 'resident',
-      name: dto.reporterName || 'Sinh viên',
+      name: dto.reporterName || studentFallback,
       studentId: dto.reporterName || 'SV',
     },
     assignedTo: assignees[0],
@@ -97,9 +106,9 @@ export function mapSummaryDtoToTicket(dto: TicketSummaryResponseDto): Ticket {
     timeline: [
       {
         id: `t-created-${dto.id}`,
-        action: 'Tạo phiếu hỗ trợ',
-        description: 'Phiếu đã được tiếp nhận vào hệ thống',
-        author: dto.reporterName || 'Sinh viên',
+        action: t('opsTickets.mapperCreatedAction', 'Tạo phiếu hỗ trợ'),
+        description: t('opsTickets.mapperCreatedSummaryDesc', 'Phiếu đã được tiếp nhận vào hệ thống'),
+        author: dto.reporterName || studentFallback,
         authorRole: 'student',
         timestamp: creationTime,
         icon: 'FileText',
@@ -123,7 +132,11 @@ export function mapSummaryDtoToTicket(dto: TicketSummaryResponseDto): Ticket {
   };
 }
 
-export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
+export function mapDetailDtoToTicket(
+  dto: TicketDetailResponseDto,
+  t: MapperTranslator = defaultMapperT,
+  language: LanguageCode = 'vi'
+): Ticket {
   const assignees = mapAssignees(dto.assignees);
   const status = mapBackendStatusToUiStatus(dto.status, assignees.length > 0);
   const priority = mapBackendPriorityToUiPriority(dto.priority);
@@ -132,6 +145,9 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
   const nodeName = dto.buildingNodeName || '';
   const blockPrefix = nodeName.match(/^([A-Za-z]+)/)?.[1] || '';
   const floorNum = parseInt(nodeName.replace(/^[A-Za-z]+/, '').charAt(0), 10) || 1;
+  const studentFallback = t('opsTickets.mapperStudentFallback', 'Sinh viên');
+  const staffFallback = t('opsTickets.mapperStaffFallback', 'Nhân viên');
+  const userFallback = t('opsTickets.mapperUserFallback', 'Người dùng');
 
   const mappedAttachments: Attachment[] = (dto.attachments || []).map((att) => {
     const fileName =
@@ -156,7 +172,7 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
   const mappedComments = (dto.comments || []).map((c) => ({
     id: c.id,
     authorId: c.authorId,
-    authorName: c.authorName || 'Người dùng',
+    authorName: c.authorName || userFallback,
     authorRole: (c.authorId === dto.reporterId ? 'student' : 'staff') as
       | 'student'
       | 'staff',
@@ -168,9 +184,9 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
   const timeline: TicketTimeline[] = [
     {
       id: `t-created-${dto.id}`,
-      action: 'Tạo phiếu hỗ trợ',
-      description: 'Sinh viên gửi yêu cầu vào hệ thống',
-      author: dto.reporterName || 'Sinh viên',
+      action: t('opsTickets.mapperCreatedAction', 'Tạo phiếu hỗ trợ'),
+      description: t('opsTickets.mapperCreatedDetailDesc', 'Sinh viên gửi yêu cầu vào hệ thống'),
+      author: dto.reporterName || studentFallback,
       authorRole: 'student',
       timestamp: creationTime,
       icon: 'FileText',
@@ -180,9 +196,9 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
   if (dto.firstResponseAt) {
     timeline.push({
       id: `t-first-response-${dto.id}`,
-      action: 'Phản hồi đầu tiên',
-      description: 'Nhân viên bắt đầu tiếp nhận xử lý phiếu',
-      author: assignees[0]?.name || 'Nhân viên',
+      action: t('opsTickets.mapperFirstResponseAction', 'Phản hồi đầu tiên'),
+      description: t('opsTickets.mapperFirstResponseDesc', 'Nhân viên bắt đầu tiếp nhận xử lý phiếu'),
+      author: assignees[0]?.name || staffFallback,
       authorRole: 'manager',
       timestamp: toIsoString(dto.firstResponseAt),
       icon: 'Wrench',
@@ -192,9 +208,14 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
   if (dto.latestResolvedAt || dto.resolvedAt) {
     timeline.push({
       id: `t-resolved-${dto.id}`,
-      action: dto.status === 'REJECTED' ? 'Đã từ chối phiếu' : 'Hoàn tất xử lý',
-      description: dto.resolutionNote || 'Nhân viên đã đánh dấu xử lý xong',
-      author: assignees[0]?.name || 'Nhân viên',
+      action:
+        dto.status === 'REJECTED'
+          ? t('opsTickets.mapperRejectedAction', 'Đã từ chối phiếu')
+          : t('opsTickets.mapperResolvedAction', 'Hoàn tất xử lý'),
+      description:
+        dto.resolutionNote ||
+        t('opsTickets.mapperResolvedDesc', 'Nhân viên đã đánh dấu xử lý xong'),
+      author: assignees[0]?.name || staffFallback,
       authorRole: 'manager',
       timestamp: toIsoString(dto.latestResolvedAt || dto.resolvedAt),
       icon: dto.status === 'REJECTED' ? 'XCircle' : 'CheckCircle',
@@ -204,12 +225,12 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
   if (dto.closedAt) {
     timeline.push({
       id: `t-closed-${dto.id}`,
-      action: 'Đóng phiếu hỗ trợ',
-      description: formatCloseReason(dto.closeReason),
+      action: t('opsTickets.mapperClosedAction', 'Đóng phiếu hỗ trợ'),
+      description: formatCloseReason(dto.closeReason, language),
       author:
         dto.closeReason === 'STUDENT_CONFIRMED'
-          ? dto.reporterName || 'Sinh viên'
-          : 'Hệ thống / Ban quản lý',
+          ? dto.reporterName || studentFallback
+          : t('opsTickets.mapperSystemAdminActor', 'Hệ thống / Ban quản lý'),
       authorRole: dto.closeReason === 'STUDENT_CONFIRMED' ? 'student' : 'admin',
       timestamp: toIsoString(dto.closedAt),
       icon: 'CheckCircle',
@@ -221,10 +242,10 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
       id: `t-reopen-${dto.reopenRequest.id}`,
       action:
         dto.reopenRequest.status === 'PENDING'
-          ? 'Yêu cầu mở lại (Chờ duyệt)'
+          ? t('opsTickets.mapperReopenPending', 'Yêu cầu mở lại (Chờ duyệt)')
           : dto.reopenRequest.status === 'APPROVED'
-          ? 'Đã phê duyệt mở lại'
-          : 'Đã từ chối mở lại',
+          ? t('opsTickets.mapperReopenApproved', 'Đã phê duyệt mở lại')
+          : t('opsTickets.mapperReopenRejected', 'Đã từ chối mở lại'),
       description:
         dto.reopenRequest.decisionReason ||
         dto.reopenRequest.reviewNote ||
@@ -233,7 +254,7 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
         dto.reopenRequest.reviewerName ||
         dto.reopenRequest.requesterName ||
         dto.reporterName ||
-        'Sinh viên',
+        studentFallback,
       authorRole: dto.reopenRequest.status === 'PENDING' ? 'student' : 'admin',
       timestamp: toIsoString(
         dto.reopenRequest.reviewedAt || dto.reopenRequest.requestedAt
@@ -252,12 +273,12 @@ export function mapDetailDtoToTicket(dto: TicketDetailResponseDto): Ticket {
     status,
     backendStatus: dto.status,
     blockId: blockPrefix,
-    blockName: blockPrefix ? `Block ${blockPrefix}` : nodeName || 'Ký túc xá',
+    blockName: blockPrefix ? `Block ${blockPrefix}` : nodeName || t('opsTickets.mapperDormFallback', 'Ký túc xá'),
     floorLevel: floorNum,
     roomNumber: nodeName || '—',
     createdBy: {
       id: dto.reporterId || 'resident',
-      name: dto.reporterName || 'Sinh viên',
+      name: dto.reporterName || studentFallback,
       studentId: dto.reporterName || 'SV',
     },
     assignedTo: assignees[0],

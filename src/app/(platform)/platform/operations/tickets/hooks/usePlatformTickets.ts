@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { ticketService } from '@/services/ticketService';
 import { incidentService } from '@/services/incidentService';
 import {
@@ -19,6 +20,7 @@ interface UsePlatformTicketsOptions {
 }
 
 export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
+  const { language, t } = useLanguage();
   const enabled = options?.enabled ?? true;
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
@@ -42,10 +44,13 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
       ]);
 
       if (pageResult.status === 'fulfilled' && pageResult.value?.content) {
-        setTickets(pageResult.value.content.map(mapSummaryDtoToTicket));
+        setTickets(pageResult.value.content.map((dto) => mapSummaryDtoToTicket(dto, t)));
       } else if (pageResult.status === 'rejected') {
         toast.error(
-          mapTicketErrorMessage(pageResult.reason, 'Không tải được danh sách phiếu hỗ trợ.')
+          mapTicketErrorMessage(
+            pageResult.reason,
+            t('opsTickets.loadListError', 'Không tải được danh sách phiếu hỗ trợ.')
+          )
         );
       }
 
@@ -63,7 +68,7 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
     } finally {
       setIsLoading(false);
     }
-  }, [enabled]);
+  }, [enabled, t]);
 
   useEffect(() => {
     if (!enabled) {
@@ -80,19 +85,24 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
     setIsDetailLoading(true);
     try {
       const dto = await ticketService.getTicketDetail(ticketId);
-      const mapped = mapDetailDtoToTicket(dto);
+      const mapped = mapDetailDtoToTicket(dto, t, language);
       setSelectedTicket(mapped);
       setTickets((prev) =>
         prev.map((item) => (item.id === ticketId ? { ...item, ...mapped } : item))
       );
       return mapped;
     } catch (err) {
-      toast.error(mapTicketErrorMessage(err, 'Không tải được chi tiết phiếu hỗ trợ.'));
+      toast.error(
+        mapTicketErrorMessage(
+          err,
+          t('opsTickets.loadDetailError', 'Không tải được chi tiết phiếu hỗ trợ.')
+        )
+      );
       return null;
     } finally {
       setIsDetailLoading(false);
     }
-  }, []);
+  }, [language, t]);
 
   const syncAfterMutation = useCallback(
     (updated: Ticket) => {
@@ -126,18 +136,18 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
       setIsActionLoading(true);
       try {
         const dto = await ticketService.claimTicket(ticketId, { expectedVersion });
-        const mapped = mapDetailDtoToTicket(dto);
+        const mapped = mapDetailDtoToTicket(dto, t, language);
         syncAfterMutation(mapped);
-        toast.success('Đã nhận xử lý phiếu hỗ trợ.');
+        toast.success(t('opsTickets.claimSuccess', 'Đã nhận xử lý phiếu hỗ trợ.'));
         return mapped;
       } catch (err) {
-        await handleCommandError(ticketId, err, 'Không thể nhận xử lý phiếu.');
+        await handleCommandError(ticketId, err, t('opsTickets.claimError', 'Không thể nhận xử lý phiếu.'));
         return null;
       } finally {
         setIsActionLoading(false);
       }
     },
-    [syncAfterMutation, handleCommandError]
+    [syncAfterMutation, handleCommandError, language, t]
   );
 
   const startTicket = useCallback(
@@ -148,18 +158,18 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
           expectedVersion,
           note,
         });
-        const mapped = mapDetailDtoToTicket(dto);
+        const mapped = mapDetailDtoToTicket(dto, t, language);
         syncAfterMutation(mapped);
-        toast.success('Đã bắt đầu xử lý phiếu hỗ trợ.');
+        toast.success(t('opsTickets.startSuccess', 'Đã bắt đầu xử lý phiếu hỗ trợ.'));
         return mapped;
       } catch (err) {
-        await handleCommandError(ticketId, err, 'Không thể bắt đầu xử lý phiếu.');
+        await handleCommandError(ticketId, err, t('opsTickets.startError', 'Không thể bắt đầu xử lý phiếu.'));
         return null;
       } finally {
         setIsActionLoading(false);
       }
     },
-    [syncAfterMutation, handleCommandError]
+    [syncAfterMutation, handleCommandError, language, t]
   );
 
   const resolveTicket = useCallback(
@@ -176,18 +186,18 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
           { expectedVersion, note },
           files
         );
-        const mapped = mapDetailDtoToTicket(dto);
+        const mapped = mapDetailDtoToTicket(dto, t, language);
         syncAfterMutation(mapped);
-        toast.success('Đã hoàn tất xử lý phiếu. Chờ sinh viên xác nhận trong 72 giờ.');
+        toast.success(t('opsTickets.resolveSuccess', 'Đã hoàn tất xử lý phiếu. Chờ sinh viên xác nhận trong 72 giờ.'));
         return mapped;
       } catch (err) {
-        await handleCommandError(ticketId, err, 'Không thể hoàn tất xử lý phiếu.');
+        await handleCommandError(ticketId, err, t('opsTickets.resolveError', 'Không thể hoàn tất xử lý phiếu.'));
         return null;
       } finally {
         setIsActionLoading(false);
       }
     },
-    [syncAfterMutation, handleCommandError]
+    [syncAfterMutation, handleCommandError, language, t]
   );
 
   const rejectTicket = useCallback(
@@ -200,18 +210,18 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
           reason,
           resolutionNote: reason,
         });
-        const mapped = mapDetailDtoToTicket(dto);
+        const mapped = mapDetailDtoToTicket(dto, t, language);
         syncAfterMutation(mapped);
-        toast.success('Đã từ chối phiếu hỗ trợ.');
+        toast.success(t('opsTickets.rejectSuccess', 'Đã từ chối phiếu hỗ trợ.'));
         return mapped;
       } catch (err) {
-        await handleCommandError(ticketId, err, 'Không thể từ chối phiếu.');
+        await handleCommandError(ticketId, err, t('opsTickets.rejectError', 'Không thể từ chối phiếu.'));
         return null;
       } finally {
         setIsActionLoading(false);
       }
     },
-    [syncAfterMutation, handleCommandError]
+    [syncAfterMutation, handleCommandError, language, t]
   );
 
   const reviewReopenRequest = useCallback(
@@ -232,26 +242,26 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
           requestId,
           payload
         );
-        const mapped = mapDetailDtoToTicket(dto);
+        const mapped = mapDetailDtoToTicket(dto, t, language);
         syncAfterMutation(mapped);
         toast.success(
           payload.approved
-            ? 'Đã phê duyệt mở lại phiếu hỗ trợ.'
-            : 'Đã từ chối yêu cầu mở lại phiếu.'
+            ? t('opsTickets.reopenApproveSuccess', 'Đã phê duyệt mở lại phiếu hỗ trợ.')
+            : t('opsTickets.reopenRejectSuccess', 'Đã từ chối yêu cầu mở lại phiếu.')
         );
         return mapped;
       } catch (err) {
         await handleCommandError(
           ticketId,
           err,
-          'Không thể xét duyệt yêu cầu mở lại phiếu.'
+          t('opsTickets.reopenError', 'Không thể xét duyệt yêu cầu mở lại phiếu.')
         );
         return null;
       } finally {
         setIsActionLoading(false);
       }
     },
-    [syncAfterMutation, handleCommandError]
+    [syncAfterMutation, handleCommandError, language, t]
   );
 
   const updateTicketAssignment = useCallback(
@@ -299,20 +309,20 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
         }
 
         if (latestDto) {
-          const mapped = mapDetailDtoToTicket(latestDto);
+          const mapped = mapDetailDtoToTicket(latestDto, t, language);
           syncAfterMutation(mapped);
-          toast.success('Đã cập nhật phân công và mức độ ưu tiên.');
+          toast.success(t('opsTickets.updateAssignSuccess', 'Đã cập nhật phân công và mức độ ưu tiên.'));
           return mapped;
         }
         return null;
       } catch (err) {
-        await handleCommandError(ticketId, err, 'Không thể cập nhật thông tin phiếu.');
+        await handleCommandError(ticketId, err, t('opsTickets.updateAssignError', 'Không thể cập nhật thông tin phiếu.'));
         return null;
       } finally {
         setIsActionLoading(false);
       }
     },
-    [syncAfterMutation, handleCommandError]
+    [syncAfterMutation, handleCommandError, language, t]
   );
 
   const addComment = useCallback(
@@ -322,13 +332,17 @@ export function usePlatformTickets(options?: UsePlatformTicketsOptions) {
           body: comment,
           internal,
         });
-        toast.success(internal ? 'Đã thêm ghi chú nội bộ.' : 'Đã gửi bình luận.');
+        toast.success(
+          internal
+            ? t('opsTickets.addInternalSuccess', 'Đã thêm ghi chú nội bộ.')
+            : t('opsTickets.addCommentSuccess', 'Đã gửi bình luận.')
+        );
         await fetchTicketDetail(ticketId);
       } catch (err) {
-        toast.error(mapTicketErrorMessage(err, 'Gửi bình luận thất bại.'));
+        toast.error(mapTicketErrorMessage(err, t('opsTickets.addCommentError', 'Gửi bình luận thất bại.')));
       }
     },
-    [fetchTicketDetail]
+    [fetchTicketDetail, t]
   );
 
   return {

@@ -20,16 +20,17 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { formatTicketDateTime } from "@/lib/ticketUtils";
 import {
-  INCIDENT_DELIVERY_CHANNEL_LABEL,
-  INCIDENT_DELIVERY_STATUS_LABEL,
-  INCIDENT_KIND_LABEL,
   INCIDENT_SEVERITY_BADGE,
-  INCIDENT_SEVERITY_LABEL,
   INCIDENT_STATUS_BADGE,
-  INCIDENT_STATUS_LABEL,
-  INCIDENT_TYPE_LABEL,
+  getIncidentDeliveryChannelLabel,
+  getIncidentDeliveryStatusLabel,
+  getIncidentKindLabel,
+  getIncidentSeverityLabel,
+  getIncidentStatusLabel,
+  getIncidentTypeLabel,
   isoUtcToLocalDateTimeInput,
   localDateTimeInputToIsoUtc,
 } from "@/lib/incidentUtils";
@@ -66,6 +67,7 @@ export function IncidentDetailDrawer({
   nodes,
   onMutated,
 }: IncidentDetailDrawerProps) {
+  const { language, t } = useLanguage();
   const {
     detail,
     updates,
@@ -178,7 +180,7 @@ export function IncidentDetailDrawer({
       ? updateVisibility
       : "INTERNAL";
     if (effectiveVisibility === "PUBLIC" && isOpenStatus && !updateNextDue) {
-      toast.error("Cập nhật công khai cần có thời hạn cập nhật tiếp theo.");
+      toast.error(t("opsIncidents.publicUpdateNextDueError", "Cập nhật công khai cần có thời hạn cập nhật tiếp theo."));
       return;
     }
     const res = await postUpdate({
@@ -204,7 +206,7 @@ export function IncidentDetailDrawer({
     if (!detail || !statusTarget || !statusMsg.trim()) return;
     const needsSchedule = statusTarget === "IN_PROGRESS";
     if (needsSchedule && !statusNextDue) {
-      toast.error("Chuyển sang Đang khắc phục cần thời hạn cập nhật tiếp theo.");
+      toast.error(t("opsIncidents.statusNextDueError", "Chuyển sang Đang khắc phục cần thời hạn cập nhật tiếp theo."));
       return;
     }
     const res = await changeStatus({
@@ -230,7 +232,7 @@ export function IncidentDetailDrawer({
   const handleEditDetails = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!detail || !editReason.trim()) {
-      toast.error("Vui lòng nhập lý do chỉnh sửa.");
+      toast.error(t("opsIncidents.editReasonRequired", "Vui lòng nhập lý do chỉnh sửa."));
       return;
     }
     const res = await editDetails({
@@ -249,11 +251,11 @@ export function IncidentDetailDrawer({
   const handleChangeAreas = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!detail || areaIds.length === 0 || !areaMsg.trim()) {
-      toast.error("Chọn ít nhất 1 khu vực và nhập thông báo.");
+      toast.error(t("opsIncidents.changeAreasRequired", "Chọn ít nhất 1 khu vực và nhập thông báo."));
       return;
     }
     if (isOpenStatus && !areaNextDue) {
-      toast.error("Cập nhật khu vực cần thời hạn cập nhật tiếp theo.");
+      toast.error(t("opsIncidents.changeAreasNextDueError", "Cập nhật khu vực cần thời hạn cập nhật tiếp theo."));
       return;
     }
     const res = await changeAreas({
@@ -286,7 +288,7 @@ export function IncidentDetailDrawer({
     e.preventDefault();
     if (!unlinkTargetId) return;
     if (unlinkReason.trim().length < 10) {
-      toast.error("Lý do hủy liên kết phải có ít nhất 10 ký tự.");
+      toast.error(t("opsIncidents.unlinkReasonMin", "Lý do hủy liên kết phải có ít nhất 10 ký tự."));
       return;
     }
     const res = await unlinkTicket(unlinkTargetId, unlinkReason.trim());
@@ -314,7 +316,7 @@ export function IncidentDetailDrawer({
                       INCIDENT_STATUS_BADGE[detail.status]
                     )}
                   >
-                    {INCIDENT_STATUS_LABEL[detail.status]}
+                    {getIncidentStatusLabel(detail.status, language)}
                   </span>
                   <span
                     className={cn(
@@ -322,19 +324,19 @@ export function IncidentDetailDrawer({
                       INCIDENT_SEVERITY_BADGE[detail.severity]
                     )}
                   >
-                    Mức độ: {INCIDENT_SEVERITY_LABEL[detail.severity]}
+                    {t("opsIncidents.drawerSeverityPrefix", "Mức độ:")} {getIncidentSeverityLabel(detail.severity, language)}
                   </span>
                   {detail.updateOverdue && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">
                       <AlertTriangle className="h-3 w-3" />
-                      Quá hạn cập nhật
+                      {t("opsIncidents.overdueBadge", "Quá hạn cập nhật")}
                     </span>
                   )}
                 </>
               )}
             </div>
             <h2 className="mt-1.5 text-lg font-semibold leading-snug text-stone-900">
-              {detail?.title ?? "Đang tải chi tiết sự cố..."}
+              {detail?.title ?? t("opsIncidents.drawerLoadingTitle", "Đang tải chi tiết sự cố...")}
             </h2>
           </div>
 
@@ -344,13 +346,13 @@ export function IncidentDetailDrawer({
               className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
             >
               <BarChart3 className="h-3.5 w-3.5 text-[#c3a26c]" />
-              Chỉ số KPI Sự cố
+              {t("opsIncidents.kpiLink", "Chỉ số KPI Sự cố")}
             </Link>
             <button
               type="button"
               onClick={() => void reload()}
               className="rounded-full p-2 text-stone-500 hover:bg-stone-200/60"
-              title="Tải lại"
+              title={t("opsIncidents.reloadTitle", "Tải lại")}
             >
               <RefreshCw
                 className={cn("h-4 w-4", loading && "animate-spin")}
@@ -369,32 +371,32 @@ export function IncidentDetailDrawer({
         {loading && !detail ? (
           <div className="flex flex-1 items-center justify-center gap-2 text-stone-500">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>Đang tải chi tiết...</span>
+            <span>{t("opsIncidents.drawerLoadingBody", "Đang tải chi tiết...")}</span>
           </div>
         ) : detail ? (
           <div className="flex-1 overflow-y-auto p-6 space-y-5">
             {/* Overview Grid */}
             <div className="grid grid-cols-1 gap-3 rounded-2xl border border-white/70 bg-white/70 p-4 sm:grid-cols-2 text-xs">
               <div>
-                <span className="text-stone-500">Loại / Phiên bản:</span>{" "}
+                <span className="text-stone-500">{t("opsIncidents.typeVersionLabel", "Loại / Phiên bản:")}</span>{" "}
                 <span className="font-semibold text-stone-900">
-                  {INCIDENT_TYPE_LABEL[detail.type]} · v{detail.version}
+                  {getIncidentTypeLabel(detail.type, language)} · v{detail.version}
                 </span>
               </div>
               <div>
-                <span className="text-stone-500">Người phụ trách:</span>{" "}
+                <span className="text-stone-500">{t("opsIncidents.ownerLabel", "Người phụ trách:")}</span>{" "}
                 <span className="font-semibold text-stone-900">
-                  {detail.owner?.fullName || "Chưa gán"}
+                  {detail.owner?.fullName || t("opsIncidents.unassigned", "Chưa gán")}
                 </span>
               </div>
               <div>
-                <span className="text-stone-500">Phát hiện lúc:</span>{" "}
+                <span className="text-stone-500">{t("opsIncidents.detectedLabel", "Phát hiện lúc:")}</span>{" "}
                 <span className="font-medium text-stone-800">
                   {formatTicketDateTime(detail.detectedAt)}
                 </span>
               </div>
               <div>
-                <span className="text-stone-500">Hẹn cập nhật kế tiếp:</span>{" "}
+                <span className="text-stone-500">{t("opsIncidents.nextUpdateDrawerLabel", "Hẹn cập nhật kế tiếp:")}</span>{" "}
                 <span
                   className={cn(
                     "font-semibold",
@@ -405,14 +407,14 @@ export function IncidentDetailDrawer({
                 </span>
               </div>
               <div>
-                <span className="text-stone-500">Dự kiến khôi phục:</span>{" "}
+                <span className="text-stone-500">{t("opsIncidents.estimatedRestoreDrawerLabel", "Dự kiến khôi phục:")}</span>{" "}
                 <span className="font-medium text-stone-800">
                   {formatTicketDateTime(detail.estimatedRestoreAt)}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5 text-stone-400" />
-                <span className="text-stone-500">Cư dân nhận gần nhất:</span>{" "}
+                <span className="text-stone-500">{t("opsIncidents.lastRecipientsLabel", "Cư dân nhận gần nhất:")}</span>{" "}
                 <span className="font-semibold text-stone-900">
                   {detail.lastRecipientCount}
                 </span>
@@ -420,7 +422,7 @@ export function IncidentDetailDrawer({
               <div className="sm:col-span-2 flex items-start gap-1.5">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-400" />
                 <div>
-                  <span className="text-stone-500">Khu vực ảnh hưởng: </span>
+                  <span className="text-stone-500">{t("opsIncidents.affectedAreasDrawerLabel", "Khu vực ảnh hưởng:")} </span>
                   <span className="font-medium text-stone-900">
                     {detail.areas.map((a) => a.name).join(", ")}
                   </span>
@@ -428,7 +430,7 @@ export function IncidentDetailDrawer({
               </div>
               {detail.workaround && (
                 <div className="sm:col-span-2 rounded-lg bg-amber-50/80 border border-amber-200 px-3 py-2 text-amber-900">
-                  <span className="font-semibold">Biện pháp tạm thời: </span>
+                  <span className="font-semibold">{t("opsIncidents.workaroundDrawerLabel", "Biện pháp tạm thời:")} </span>
                   {detail.workaround}
                 </div>
               )}
@@ -454,7 +456,7 @@ export function IncidentDetailDrawer({
                   }}
                   className="rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
                 >
-                  Chuyển Đang khắc phục
+                  {t("opsIncidents.btnStartProgress", "Chuyển Đang khắc phục")}
                 </button>
               )}
               {allowed.has("RESTORE") && (
@@ -465,7 +467,7 @@ export function IncidentDetailDrawer({
                   className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Đánh dấu Đã khôi phục
+                  {t("opsIncidents.btnMarkRestored", "Đánh dấu Đã khôi phục")}
                 </button>
               )}
               {allowed.has("REOPEN") && (
@@ -486,7 +488,7 @@ export function IncidentDetailDrawer({
                   }}
                   className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
                 >
-                  Mở lại sự cố (trong 24h)
+                  {t("opsIncidents.btnReopen", "Mở lại sự cố (trong 24h)")}
                 </button>
               )}
               {allowed.has("CANCEL") && (
@@ -496,7 +498,7 @@ export function IncidentDetailDrawer({
                   onClick={() => setStatusTarget("CANCELLED")}
                   className="rounded-xl border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
                 >
-                  Hủy sự cố
+                  {t("opsIncidents.btnCancelIncident", "Hủy sự cố")}
                 </button>
               )}
               {allowed.has("EDIT_DETAILS") && (
@@ -506,7 +508,7 @@ export function IncidentDetailDrawer({
                   className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
-                  Sửa thông tin
+                  {t("opsIncidents.btnEditDetails", "Sửa thông tin")}
                 </button>
               )}
               {allowed.has("CHANGE_AREAS") && (
@@ -516,7 +518,7 @@ export function IncidentDetailDrawer({
                   className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
                 >
                   <MapPin className="h-3.5 w-3.5" />
-                  Đổi khu vực
+                  {t("opsIncidents.btnChangeAreas", "Đổi khu vực")}
                 </button>
               )}
             </div>
@@ -529,14 +531,14 @@ export function IncidentDetailDrawer({
               >
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-stone-900">
-                    Chuyển trạng thái sang: {INCIDENT_STATUS_LABEL[statusTarget]}
+                    {t("opsIncidents.changeStatusTitle", "Chuyển trạng thái sang:")} {getIncidentStatusLabel(statusTarget, language)}
                   </h4>
                   <button
                     type="button"
                     onClick={() => setStatusTarget(null)}
                     className="text-xs text-stone-500 hover:text-stone-800"
                   >
-                    Đóng
+                    {t("opsIncidents.closeBtn", "Đóng")}
                   </button>
                 </div>
                 <textarea
@@ -544,14 +546,14 @@ export function IncidentDetailDrawer({
                   required
                   value={statusMsg}
                   onChange={(e) => setStatusMsg(e.target.value)}
-                  placeholder="Nhập thông báo cập nhật trạng thái gửi cư dân..."
+                  placeholder={t("opsIncidents.statusMsgPlaceholder", "Nhập thông báo cập nhật trạng thái gửi cư dân...")}
                   className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs"
                 />
                 {statusTarget === "IN_PROGRESS" && (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
                       <label className="mb-1 block text-[11px] font-medium text-stone-600">
-                        Hẹn cập nhật kế tiếp *
+                        {t("opsIncidents.nextUpdateShort", "Hẹn cập nhật kế tiếp *")}
                       </label>
                       <input
                         type="datetime-local"
@@ -563,7 +565,7 @@ export function IncidentDetailDrawer({
                     </div>
                     <div>
                       <label className="mb-1 block text-[11px] font-medium text-stone-600">
-                        Dự kiến khôi phục
+                        {t("opsIncidents.estRestoreShort", "Dự kiến khôi phục")}
                       </label>
                       <input
                         type="datetime-local"
@@ -574,13 +576,13 @@ export function IncidentDetailDrawer({
                     </div>
                     <div>
                       <label className="mb-1 block text-[11px] font-medium text-stone-600">
-                        Biện pháp tạm thời
+                        {t("opsIncidents.workaroundShort", "Biện pháp tạm thời")}
                       </label>
                       <input
                         type="text"
                         value={statusWorkaround}
                         onChange={(e) => setStatusWorkaround(e.target.value)}
-                        placeholder="Giữ nguyên hoặc cập nhật..."
+                        placeholder={t("opsIncidents.workaroundKeepOrUpdate", "Giữ nguyên hoặc cập nhật...")}
                         className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
                       />
                     </div>
@@ -592,7 +594,7 @@ export function IncidentDetailDrawer({
                     disabled={actionLoading}
                     className="rounded-lg bg-[#2f2a24] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#40382f] disabled:opacity-50"
                   >
-                    Xác nhận chuyển trạng thái
+                    {t("opsIncidents.confirmStatusChange", "Xác nhận chuyển trạng thái")}
                   </button>
                 </div>
               </form>
@@ -606,14 +608,14 @@ export function IncidentDetailDrawer({
               >
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-stone-900">
-                    Chỉnh sửa thông tin sự cố
+                    {t("opsIncidents.editDetailsTitle", "Chỉnh sửa thông tin sự cố")}
                   </h4>
                   <button
                     type="button"
                     onClick={() => setShowEditDetails(false)}
                     className="text-xs text-stone-500"
                   >
-                    Đóng
+                    {t("opsIncidents.closeBtn", "Đóng")}
                   </button>
                 </div>
                 <input
@@ -631,9 +633,9 @@ export function IncidentDetailDrawer({
                     }
                     className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
                   >
-                    <option value="LOW">Thấp</option>
-                    <option value="MEDIUM">Trung bình</option>
-                    <option value="HIGH">Cao</option>
+                    <option value="LOW">{t("opsIncidents.severityLow", "Thấp")}</option>
+                    <option value="MEDIUM">{t("opsIncidents.severityMedium", "Trung bình")}</option>
+                    <option value="HIGH">{t("opsIncidents.severityHigh", "Cao")}</option>
                   </select>
                   <select
                     value={editOwnerId}
@@ -652,7 +654,7 @@ export function IncidentDetailDrawer({
                   required
                   value={editReason}
                   onChange={(e) => setEditReason(e.target.value)}
-                  placeholder="Lý do chỉnh sửa..."
+                  placeholder={t("opsIncidents.editReasonPlaceholder", "Lý do chỉnh sửa...")}
                   className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
                 />
                 <div className="flex justify-end">
@@ -661,7 +663,7 @@ export function IncidentDetailDrawer({
                     disabled={actionLoading}
                     className="rounded-lg bg-[#2f2a24] px-4 py-1.5 text-xs font-semibold text-white"
                   >
-                    Lưu thay đổi
+                    {t("opsIncidents.saveChanges", "Lưu thay đổi")}
                   </button>
                 </div>
               </form>
@@ -675,14 +677,14 @@ export function IncidentDetailDrawer({
               >
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-stone-900">
-                    Cập nhật khu vực ảnh hưởng ({areaIds.length}/50)
+                    {t("opsIncidents.changeAreasTitle", "Cập nhật khu vực ảnh hưởng")} ({areaIds.length}/50)
                   </h4>
                   <button
                     type="button"
                     onClick={() => setShowChangeAreas(false)}
                     className="text-xs text-stone-500"
                   >
-                    Đóng
+                    {t("opsIncidents.closeBtn", "Đóng")}
                   </button>
                 </div>
                 <div className="max-h-32 overflow-y-auto grid grid-cols-2 gap-1.5">
@@ -714,14 +716,14 @@ export function IncidentDetailDrawer({
                   required
                   value={areaMsg}
                   onChange={(e) => setAreaMsg(e.target.value)}
-                  placeholder="Thông báo thay đổi phạm vi..."
+                  placeholder={t("opsIncidents.changeAreasMsgPlaceholder", "Thông báo thay đổi phạm vi...")}
                   className="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
                 />
                 {isOpenStatus && (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <div>
                       <label className="mb-1 block text-[11px] text-stone-500">
-                        Hẹn cập nhật kế tiếp *
+                        {t("opsIncidents.nextUpdateShort", "Hẹn cập nhật kế tiếp *")}
                       </label>
                       <input
                         type="datetime-local"
@@ -733,7 +735,7 @@ export function IncidentDetailDrawer({
                     </div>
                     <div>
                       <label className="mb-1 block text-[11px] text-stone-500">
-                        Dự kiến khôi phục
+                        {t("opsIncidents.estRestoreShort", "Dự kiến khôi phục")}
                       </label>
                       <input
                         type="datetime-local"
@@ -744,7 +746,7 @@ export function IncidentDetailDrawer({
                     </div>
                     <div>
                       <label className="mb-1 block text-[11px] text-stone-500">
-                        Biện pháp tạm thời
+                        {t("opsIncidents.workaroundShort", "Biện pháp tạm thời")}
                       </label>
                       <input
                         type="text"
@@ -761,7 +763,7 @@ export function IncidentDetailDrawer({
                     disabled={actionLoading}
                     className="rounded-lg bg-[#2f2a24] px-4 py-1.5 text-xs font-semibold text-white"
                   >
-                    Cập nhật khu vực
+                    {t("opsIncidents.updateAreasBtn", "Cập nhật khu vực")}
                   </button>
                 </div>
               </form>
@@ -779,7 +781,7 @@ export function IncidentDetailDrawer({
                     : "bg-white/60 text-stone-600 hover:bg-white"
                 )}
               >
-                Dòng thời gian ({updates.length})
+                {t("opsIncidents.tabTimeline", "Dòng thời gian")} ({updates.length})
               </button>
               <button
                 type="button"
@@ -791,7 +793,7 @@ export function IncidentDetailDrawer({
                     : "bg-white/60 text-stone-600 hover:bg-white"
                 )}
               >
-                Liên kết Ticket ({ticketLinks.length})
+                {t("opsIncidents.tabTickets", "Liên kết Ticket")} ({ticketLinks.length})
               </button>
               <button
                 type="button"
@@ -803,7 +805,7 @@ export function IncidentDetailDrawer({
                     : "bg-white/60 text-stone-600 hover:bg-white"
                 )}
               >
-                Nhật ký gửi
+                {t("opsIncidents.tabDeliveries", "Nhật ký gửi")}
               </button>
             </div>
 
@@ -819,7 +821,7 @@ export function IncidentDetailDrawer({
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-800">
                         <MessageSquarePlus className="h-4 w-4 text-[#c3a26c]" />
-                        Đăng cập nhật mới
+                        {t("opsIncidents.postNewUpdate", "Đăng cập nhật mới")}
                       </span>
                       <div className="flex gap-2">
                         {allowed.has("POST_UPDATE") && (
@@ -833,7 +835,7 @@ export function IncidentDetailDrawer({
                                 : "bg-stone-100 text-stone-600"
                             )}
                           >
-                            Công khai (PUBLIC)
+                            {t("opsIncidents.visibilityPublic", "Công khai (PUBLIC)")}
                           </button>
                         )}
                         {allowed.has("ADD_INTERNAL_NOTE") && (
@@ -847,7 +849,7 @@ export function IncidentDetailDrawer({
                                 : "bg-stone-100 text-stone-600"
                             )}
                           >
-                            Nội bộ (INTERNAL)
+                            {t("opsIncidents.visibilityInternal", "Nội bộ (INTERNAL)")}
                           </button>
                         )}
                       </div>
@@ -860,8 +862,8 @@ export function IncidentDetailDrawer({
                       onChange={(e) => setUpdateMsg(e.target.value)}
                       placeholder={
                         updateVisibility === "PUBLIC"
-                          ? "Nội dung gửi tới cư dân..."
-                          : "Ghi chú nội bộ cho đội vận hành..."
+                          ? t("opsIncidents.publicMsgPlaceholder", "Nội dung gửi tới cư dân...")
+                          : t("opsIncidents.internalMsgPlaceholder", "Ghi chú nội bộ cho đội vận hành...")
                       }
                       className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs"
                     />
@@ -870,7 +872,7 @@ export function IncidentDetailDrawer({
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <div>
                           <label className="mb-1 block text-[11px] text-stone-500">
-                            Hẹn cập nhật kế tiếp *
+                            {t("opsIncidents.nextUpdateShort", "Hẹn cập nhật kế tiếp *")}
                           </label>
                           <input
                             type="datetime-local"
@@ -882,7 +884,7 @@ export function IncidentDetailDrawer({
                         </div>
                         <div>
                           <label className="mb-1 block text-[11px] text-stone-500">
-                            Dự kiến khôi phục
+                            {t("opsIncidents.estRestoreShort", "Dự kiến khôi phục")}
                           </label>
                           <input
                             type="datetime-local"
@@ -895,7 +897,7 @@ export function IncidentDetailDrawer({
                         </div>
                         <div>
                           <label className="mb-1 block text-[11px] text-stone-500">
-                            Biện pháp tạm thời
+                            {t("opsIncidents.workaroundShort", "Biện pháp tạm thời")}
                           </label>
                           <input
                             type="text"
@@ -916,7 +918,7 @@ export function IncidentDetailDrawer({
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[#2f2a24] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#40382f] disabled:opacity-50"
                       >
                         <Send className="h-3.5 w-3.5" />
-                        Gửi cập nhật
+                        {t("opsIncidents.sendUpdateBtn", "Gửi cập nhật")}
                       </button>
                     </div>
                   </form>
@@ -936,7 +938,7 @@ export function IncidentDetailDrawer({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-stone-900">
-                            #{u.sequence} · {INCIDENT_KIND_LABEL[u.kind]}
+                            #{u.sequence} · {getIncidentKindLabel(u.kind, language)}
                           </span>
                           <span
                             className={cn(
@@ -950,12 +952,12 @@ export function IncidentDetailDrawer({
                           </span>
                           {u.visibility === "PUBLIC" && (
                             <span className="text-[11px] text-stone-500">
-                              ({u.recipientCount} người nhận)
+                              ({u.recipientCount} {t("opsIncidents.recipientsCountSuffix", "người nhận")})
                             </span>
                           )}
                         </div>
                         <span className="text-[11px] text-stone-500">
-                          {u.actor?.fullName || "Hệ thống"} ·{" "}
+                          {u.actor?.fullName || t("opsIncidents.systemActor", "Hệ thống")} ·{" "}
                           {formatTicketDateTime(u.occurredAt)}
                         </span>
                       </div>
@@ -972,10 +974,10 @@ export function IncidentDetailDrawer({
                         onClick={() => setUpdatesPage((p) => Math.max(0, p - 1))}
                         className="rounded border px-2.5 py-1 disabled:opacity-40"
                       >
-                        Trước
+                        {t("opsIncidents.prevShort", "Trước")}
                       </button>
                       <span>
-                        Trang {updatesPage + 1}/{updatesTotalPages}
+                        {t("opsIncidents.pageOf", "Trang")} {updatesPage + 1}/{updatesTotalPages}
                       </span>
                       <button
                         type="button"
@@ -983,7 +985,7 @@ export function IncidentDetailDrawer({
                         onClick={() => setUpdatesPage((p) => p + 1)}
                         className="rounded border px-2.5 py-1 disabled:opacity-40"
                       >
-                        Sau
+                        {t("opsIncidents.nextShort", "Sau")}
                       </button>
                     </div>
                   )}
@@ -999,7 +1001,7 @@ export function IncidentDetailDrawer({
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-800">
                         <Link2 className="h-4 w-4 text-[#c3a26c]" />
-                        Liên kết phiếu hỗ trợ vào sự cố
+                        {t("opsIncidents.linkTicketsTitle", "Liên kết phiếu hỗ trợ vào sự cố")}
                       </span>
                       <button
                         type="button"
@@ -1009,7 +1011,7 @@ export function IncidentDetailDrawer({
                         onClick={handleLinkSelected}
                         className="rounded-lg bg-[#2f2a24] px-3 py-1 text-xs font-semibold text-white disabled:opacity-50"
                       >
-                        Liên kết ({selectedTicketIds.length})
+                        {t("opsIncidents.linkBtn", "Liên kết")} ({selectedTicketIds.length})
                       </button>
                     </div>
                     <div className="max-h-40 overflow-y-auto space-y-1">
@@ -1058,7 +1060,7 @@ export function IncidentDetailDrawer({
                     className="rounded-xl border border-red-200 bg-red-50/70 p-3 space-y-2"
                   >
                     <p className="text-xs font-semibold text-red-900">
-                      Hủy liên kết phiếu hỗ trợ (tối thiểu 10 ký tự)
+                      {t("opsIncidents.unlinkTitle", "Hủy liên kết phiếu hỗ trợ (tối thiểu 10 ký tự)")}
                     </p>
                     <input
                       type="text"
@@ -1066,7 +1068,7 @@ export function IncidentDetailDrawer({
                       minLength={10}
                       value={unlinkReason}
                       onChange={(e) => setUnlinkReason(e.target.value)}
-                      placeholder="Nhập lý do hủy liên kết..."
+                      placeholder={t("opsIncidents.unlinkPlaceholder", "Nhập lý do hủy liên kết...")}
                       className="w-full rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs"
                     />
                     <div className="flex justify-end gap-2">
@@ -1075,14 +1077,14 @@ export function IncidentDetailDrawer({
                         onClick={() => setUnlinkTargetId(null)}
                         className="rounded-lg border border-stone-300 bg-white px-3 py-1 text-xs"
                       >
-                        Hủy
+                        {t("opsIncidents.cancelBtn", "Hủy")}
                       </button>
                       <button
                         type="submit"
                         disabled={actionLoading}
                         className="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white"
                       >
-                        Xác nhận gỡ liên kết
+                        {t("opsIncidents.confirmUnlinkBtn", "Xác nhận gỡ liên kết")}
                       </button>
                     </div>
                   </form>
@@ -1091,7 +1093,7 @@ export function IncidentDetailDrawer({
                 <div className="space-y-2">
                   {ticketLinks.length === 0 ? (
                     <div className="rounded-xl border border-stone-200 bg-white/70 p-6 text-center text-xs text-stone-500">
-                      Chưa có phiếu hỗ trợ nào được liên kết.
+                      {t("opsIncidents.noLinkedTickets", "Chưa có phiếu hỗ trợ nào được liên kết.")}
                     </div>
                   ) : (
                     ticketLinks.map((link) => (
@@ -1109,7 +1111,7 @@ export function IncidentDetailDrawer({
                             </span>
                             {link.outsideArea && (
                               <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
-                                Ngoài khu vực sự cố
+                                {t("opsIncidents.outsideAreaBadge", "Ngoài khu vực sự cố")}
                               </span>
                             )}
                           </div>
@@ -1117,9 +1119,9 @@ export function IncidentDetailDrawer({
                             {link.title}
                           </p>
                           <p className="text-[11px] text-stone-500">
-                            Người báo: {link.reporterName}
-                            {link.roomName ? ` · Phòng ${link.roomName}` : ""} ·
-                            Liên kết lúc {formatTicketDateTime(link.linkedAt)}
+                            {t("opsIncidents.reporterLabel", "Người báo:")} {link.reporterName}
+                            {link.roomName ? ` · ${t("opsIncidents.roomPrefix", "Phòng")} ${link.roomName}` : ""} ·{" "}
+                            {t("opsIncidents.linkedAtLabel", "Liên kết lúc")} {formatTicketDateTime(link.linkedAt)}
                           </p>
                         </div>
                         <button
@@ -1128,7 +1130,7 @@ export function IncidentDetailDrawer({
                           className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
                         >
                           <Unlink className="h-3.5 w-3.5" />
-                          Gỡ
+                          {t("opsIncidents.unlinkBtn", "Gỡ")}
                         </button>
                       </div>
                     ))
@@ -1152,12 +1154,12 @@ export function IncidentDetailDrawer({
                     }
                     className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
                   >
-                    <option value="">Tất cả bản cập nhật</option>
+                    <option value="">{t("opsIncidents.allUpdates", "Tất cả bản cập nhật")}</option>
                     {updates
                       .filter((u) => u.visibility === "PUBLIC")
                       .map((u) => (
                         <option key={u.id} value={u.id}>
-                          #{u.sequence} · {INCIDENT_KIND_LABEL[u.kind]}
+                          #{u.sequence} · {getIncidentKindLabel(u.kind, language)}
                         </option>
                       ))}
                   </select>
@@ -1174,9 +1176,9 @@ export function IncidentDetailDrawer({
                     }
                     className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
                   >
-                    <option value="">Mọi kênh</option>
-                    <option value="IN_APP">Trong ứng dụng</option>
-                    <option value="EMAIL">Email</option>
+                    <option value="">{t("opsIncidents.allChannels", "Mọi kênh")}</option>
+                    <option value="IN_APP">{t("opsIncidents.channelInApp", "Trong ứng dụng")}</option>
+                    <option value="EMAIL">{t("opsIncidents.channelEmail", "Email")}</option>
                   </select>
                   <select
                     value={deliveryFilters.status ?? ""}
@@ -1191,11 +1193,11 @@ export function IncidentDetailDrawer({
                     }
                     className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
                   >
-                    <option value="">Mọi trạng thái</option>
-                    <option value="SENT">Đã gửi</option>
-                    <option value="PENDING">Chờ gửi</option>
-                    <option value="FAILED">Thất bại</option>
-                    <option value="SKIPPED">Bỏ qua</option>
+                    <option value="">{t("opsIncidents.allDeliveryStatuses", "Mọi trạng thái")}</option>
+                    <option value="SENT">{t("opsIncidents.statusSent", "Đã gửi")}</option>
+                    <option value="PENDING">{t("opsIncidents.statusPending", "Chờ gửi")}</option>
+                    <option value="FAILED">{t("opsIncidents.statusFailed", "Thất bại")}</option>
+                    <option value="SKIPPED">{t("opsIncidents.statusSkipped", "Bỏ qua")}</option>
                   </select>
                 </div>
 
@@ -1203,12 +1205,12 @@ export function IncidentDetailDrawer({
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
                       <tr>
-                        <th className="px-3 py-2">Cư dân</th>
-                        <th className="px-3 py-2">Phòng</th>
-                        <th className="px-3 py-2">Bản tin</th>
-                        <th className="px-3 py-2">Kênh</th>
-                        <th className="px-3 py-2">Trạng thái</th>
-                        <th className="px-3 py-2">Thời gian gửi</th>
+                        <th className="px-3 py-2">{t("opsIncidents.colResident", "Cư dân")}</th>
+                        <th className="px-3 py-2">{t("opsIncidents.colRoom", "Phòng")}</th>
+                        <th className="px-3 py-2">{t("opsIncidents.colUpdate", "Bản tin")}</th>
+                        <th className="px-3 py-2">{t("opsIncidents.colChannel", "Kênh")}</th>
+                        <th className="px-3 py-2">{t("opsIncidents.colStatus", "Trạng thái")}</th>
+                        <th className="px-3 py-2">{t("opsIncidents.colSentAt", "Thời gian gửi")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-stone-100">
@@ -1218,7 +1220,7 @@ export function IncidentDetailDrawer({
                             colSpan={6}
                             className="px-3 py-6 text-center text-stone-400"
                           >
-                            Không có dữ liệu nhật ký gửi.
+                            {t("opsIncidents.emptyDeliveries", "Không có dữ liệu nhật ký gửi.")}
                           </td>
                         </tr>
                       ) : (
@@ -1234,10 +1236,10 @@ export function IncidentDetailDrawer({
                               #{d.updateSequence}
                             </td>
                             <td className="px-3 py-2">
-                              {INCIDENT_DELIVERY_CHANNEL_LABEL[d.channel]}
+                              {getIncidentDeliveryChannelLabel(d.channel, language)}
                             </td>
                             <td className="px-3 py-2">
-                              {INCIDENT_DELIVERY_STATUS_LABEL[d.status]}
+                              {getIncidentDeliveryStatusLabel(d.status, language)}
                             </td>
                             <td className="px-3 py-2 text-stone-500">
                               {formatTicketDateTime(d.sentAt)}
@@ -1262,10 +1264,10 @@ export function IncidentDetailDrawer({
                       }
                       className="rounded border px-2.5 py-1 disabled:opacity-40"
                     >
-                      Trước
+                      {t("opsIncidents.prevShort", "Trước")}
                     </button>
                     <span>
-                      Trang {deliveryFilters.page + 1}/{deliveriesTotalPages}
+                      {t("opsIncidents.pageOf", "Trang")} {deliveryFilters.page + 1}/{deliveriesTotalPages}
                     </span>
                     <button
                       type="button"
@@ -1275,7 +1277,7 @@ export function IncidentDetailDrawer({
                       }
                       className="rounded border px-2.5 py-1 disabled:opacity-40"
                     >
-                      Sau
+                      {t("opsIncidents.nextShort", "Sau")}
                     </button>
                   </div>
                 )}

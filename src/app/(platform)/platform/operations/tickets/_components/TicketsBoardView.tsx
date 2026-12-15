@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatTicketDateTime, isPastTimestamp } from '@/lib/ticketUtils';
 import type {
   TicketBoardResponse,
@@ -34,8 +35,10 @@ interface TicketsBoardViewProps {
 
 const BOARD_COLUMNS: {
   status: BackendTicketStatus;
-  label: string;
-  subtitle: string;
+  labelKey: string;
+  defaultLabel: string;
+  subtitleKey: string;
+  defaultSubtitle: string;
   accentClass: string;
   headerBg: string;
   countClass: string;
@@ -43,8 +46,10 @@ const BOARD_COLUMNS: {
 }[] = [
   {
     status: 'OPEN',
-    label: 'Mở mới',
-    subtitle: 'Chờ tiếp nhận / xử lý',
+    labelKey: 'opsTickets.colOpenLabel',
+    defaultLabel: 'Mở mới',
+    subtitleKey: 'opsTickets.colOpenSub',
+    defaultSubtitle: 'Chờ tiếp nhận / xử lý',
     accentClass: 'border-t-amber-500',
     headerBg: 'bg-amber-50/70',
     countClass: 'bg-amber-100 text-amber-900',
@@ -52,8 +57,10 @@ const BOARD_COLUMNS: {
   },
   {
     status: 'IN_PROGRESS',
-    label: 'Đang xử lý',
-    subtitle: 'Kỹ thuật đang khắc phục',
+    labelKey: 'opsTickets.colInProgressLabel',
+    defaultLabel: 'Đang xử lý',
+    subtitleKey: 'opsTickets.colInProgressSub',
+    defaultSubtitle: 'Kỹ thuật đang khắc phục',
     accentClass: 'border-t-sky-600',
     headerBg: 'bg-sky-50/70',
     countClass: 'bg-sky-100 text-sky-900',
@@ -61,8 +68,10 @@ const BOARD_COLUMNS: {
   },
   {
     status: 'RESOLVED',
-    label: 'Đã xử lý',
-    subtitle: 'Chờ sinh viên xác nhận (72h)',
+    labelKey: 'opsTickets.colResolvedLabel',
+    defaultLabel: 'Đã xử lý',
+    subtitleKey: 'opsTickets.colResolvedSub',
+    defaultSubtitle: 'Chờ sinh viên xác nhận (72h)',
     accentClass: 'border-t-emerald-600',
     headerBg: 'bg-emerald-50/70',
     countClass: 'bg-emerald-100 text-emerald-900',
@@ -70,8 +79,10 @@ const BOARD_COLUMNS: {
   },
   {
     status: 'CLOSED',
-    label: 'Đã đóng',
-    subtitle: 'Hoàn tất / cửa sổ mở lại 7 ngày',
+    labelKey: 'opsTickets.colClosedLabel',
+    defaultLabel: 'Đã đóng',
+    subtitleKey: 'opsTickets.colClosedSub',
+    defaultSubtitle: 'Hoàn tất / cửa sổ mở lại 7 ngày',
     accentClass: 'border-t-stone-500',
     headerBg: 'bg-stone-100/80',
     countClass: 'bg-stone-200 text-stone-800',
@@ -79,8 +90,10 @@ const BOARD_COLUMNS: {
   },
   {
     status: 'REJECTED',
-    label: 'Từ chối',
-    subtitle: 'Không thuộc phạm vi xử lý',
+    labelKey: 'opsTickets.colRejectedLabel',
+    defaultLabel: 'Từ chối',
+    subtitleKey: 'opsTickets.colRejectedSub',
+    defaultSubtitle: 'Không thuộc phạm vi xử lý',
     accentClass: 'border-t-red-500',
     headerBg: 'bg-red-50/70',
     countClass: 'bg-red-100 text-red-900',
@@ -88,23 +101,29 @@ const BOARD_COLUMNS: {
   },
 ];
 
-function getPriorityStyle(priority: BackendTicketPriority) {
+function getPriorityStyle(
+  priority: BackendTicketPriority,
+  t: (key: string, fallback?: string) => string
+) {
   switch (priority) {
     case 'CRITICAL':
     case 'URGENT':
     case 'HIGH':
       return {
-        label: priority === 'URGENT' || priority === 'CRITICAL' ? 'Khẩn cấp' : 'Cao',
+        label:
+          priority === 'URGENT' || priority === 'CRITICAL'
+            ? t('opsTickets.priorityUrgent', 'Khẩn cấp')
+            : t('opsTickets.priorityHigh', 'Cao'),
         className: 'bg-red-100 text-red-800 border-red-200',
       };
     case 'LOW':
       return {
-        label: 'Thấp',
+        label: t('opsTickets.priorityLow', 'Thấp'),
         className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
       };
     default:
       return {
-        label: 'Trung bình',
+        label: t('opsTickets.priorityMedium', 'Trung bình'),
         className: 'bg-amber-100 text-amber-800 border-amber-200',
       };
   }
@@ -117,7 +136,8 @@ function BoardCard({
   item: TicketSummaryResponseDto;
   onClick: () => void;
 }) {
-  const priorityStyle = getPriorityStyle(item.priority);
+  const { t } = useLanguage();
+  const priorityStyle = getPriorityStyle(item.priority, t);
   const isOverdue =
     (item.status === 'OPEN' || item.status === 'IN_PROGRESS') &&
     Boolean(item.resolutionDueAt) &&
@@ -151,24 +171,24 @@ function BoardCard({
         {item.cycleNo && item.cycleNo > 1 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
             <RefreshCw className="h-2.5 w-2.5" />
-            Chu kỳ #{item.cycleNo}
+            {t('opsTickets.cyclePrefix', 'Chu kỳ #')}{item.cycleNo}
           </span>
         )}
         {item.pendingReopenRequest && (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-semibold text-amber-950">
             <RotateCcw className="h-2.5 w-2.5" />
-            Xin mở lại
+            {t('opsTickets.pendingReopenBadge', 'Xin mở lại')}
           </span>
         )}
         {item.needsReassignment && item.status === 'OPEN' && (
           <span className="rounded-full bg-stone-200/90 px-2 py-0.5 text-[10px] font-medium text-stone-700">
-            Chưa phân công
+            {t('opsTickets.unassignedBadge', 'Chưa phân công')}
           </span>
         )}
         {isOverdue && (
           <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
             <AlertTriangle className="h-2.5 w-2.5" />
-            Quá hạn
+            {t('opsTickets.overdueBadge', 'Quá hạn')}
           </span>
         )}
       </div>
@@ -211,6 +231,7 @@ export function TicketsBoardView({
   onRefresh,
   onTicketClick,
 }: TicketsBoardViewProps) {
+  const { t } = useLanguage();
   const totalCount = BOARD_COLUMNS.reduce(
     (sum, col) => sum + (board[col.status]?.length ?? 0),
     0
@@ -221,10 +242,10 @@ export function TicketsBoardView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-stone-900">
-            Bảng Kanban theo trạng thái ({totalCount} phiếu)
+            {t('opsTickets.boardTitlePrefix', 'Bảng Kanban theo trạng thái')} ({totalCount} {t('opsTickets.ticketsCountSuffix', 'phiếu')})
           </h2>
           <p className="text-xs text-stone-500">
-            Nhấn vào từng thẻ phiếu để xem chi tiết, nhận việc, xử lý hoặc xét duyệt mở lại.
+            {t('opsTickets.boardSubtitle', 'Nhấn vào từng thẻ phiếu để xem chi tiết, nhận việc, xử lý hoặc xét duyệt mở lại.')}
           </p>
         </div>
         <button
@@ -238,7 +259,7 @@ export function TicketsBoardView({
           ) : (
             <RefreshCw className="h-3.5 w-3.5" />
           )}
-          Làm mới bảng
+          {t('opsTickets.refreshBoard', 'Làm mới bảng')}
         </button>
       </div>
 
@@ -280,7 +301,7 @@ export function TicketsBoardView({
                     <div className="flex items-center gap-2 min-w-0">
                       <Icon className="h-4 w-4 text-stone-700 shrink-0" />
                       <h3 className="text-sm font-semibold text-stone-900 truncate">
-                        {col.label}
+                        {t(col.labelKey, col.defaultLabel)}
                       </h3>
                     </div>
                     <span
@@ -293,14 +314,14 @@ export function TicketsBoardView({
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-stone-500 truncate">
-                    {col.subtitle}
+                    {t(col.subtitleKey, col.defaultSubtitle)}
                   </p>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5 overscroll-contain">
                   {items.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-stone-300/80 bg-white/30 px-3 py-8 text-center text-xs text-stone-400">
-                      Không có phiếu nào
+                      {t('opsTickets.emptyColumn', 'Không có phiếu nào')}
                     </div>
                   ) : (
                     items.map((item) => (

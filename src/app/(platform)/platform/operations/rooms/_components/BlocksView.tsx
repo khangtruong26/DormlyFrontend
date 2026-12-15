@@ -4,6 +4,7 @@
 import { motion } from 'framer-motion';
 import { Building2, DoorOpen, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { Block } from './types';
 
 interface BlocksViewProps {
@@ -14,6 +15,7 @@ interface BlocksViewProps {
 }
 
 export function BlocksView({ blocks, hoveredBlockId, onHover, onSelect }: BlocksViewProps) {
+  const { t } = useLanguage();
   const getOccupancyColor = (rate: number) => {
     if (rate >= 80) return 'text-emerald-600';
     if (rate >= 50) return 'text-amber-600';
@@ -56,11 +58,11 @@ export function BlocksView({ blocks, hoveredBlockId, onHover, onSelect }: Blocks
               <div className="mt-6 flex items-center justify-between text-sm text-stone-500">
                 <span className="flex items-center gap-1.5">
                   <DoorOpen className="h-4 w-4" />
-                  {block.totalRooms} rooms
+                  {block.totalRooms} {t('opsRooms.roomsUnit', 'rooms')}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Users className="h-4 w-4" />
-                  {block.totalStudents} students
+                  {block.totalStudents} {t('opsRooms.studentsUnit', 'students')}
                 </span>
               </div>
             </div>

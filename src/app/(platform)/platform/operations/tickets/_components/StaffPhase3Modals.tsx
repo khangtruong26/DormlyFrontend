@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   formatTicketDateTime,
   TICKET_ACCEPT_ATTRIBUTE,
@@ -51,6 +52,7 @@ function StartWorkModalContent({
   onClose,
   onSubmit,
 }: StartWorkModalProps) {
+  const { language, t } = useLanguage();
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +62,7 @@ function StartWorkModalContent({
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validationError = validateTicketNote(note);
+    const validationError = validateTicketNote(note, language);
     if (validationError) {
       setError(validationError);
       return;
@@ -92,10 +94,10 @@ function StartWorkModalContent({
             </div>
             <div>
               <h3 className="text-base font-semibold text-stone-950">
-                Bắt đầu xử lý ({ticketCode})
+                {t('opsTickets.startModalTitle', 'Bắt đầu xử lý')} ({ticketCode})
               </h3>
               <p className="text-xs text-stone-500 mt-0.5">
-                Ghi nhận thời điểm phản hồi đầu tiên và chuyển sang Đang xử lý
+                {t('opsTickets.startModalSubtitle', 'Ghi nhận thời điểm phản hồi đầu tiên và chuyển sang Đang xử lý')}
               </p>
             </div>
           </div>
@@ -112,7 +114,7 @@ function StartWorkModalContent({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-stone-800">
-                Ghi chú bắt đầu xử lý <span className="text-red-500">*</span>
+                {t('opsTickets.startNoteLabel', 'Ghi chú bắt đầu xử lý')} <span className="text-red-500">*</span>
               </label>
               <span
                 className={cn(
@@ -120,7 +122,7 @@ function StartWorkModalContent({
                   trimmedLen > 0 && !isValid ? 'text-red-600 font-medium' : 'text-stone-500'
                 )}
               >
-                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} (tối thiểu {TICKET_NOTE_MIN_LENGTH})
+                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} ({t('opsTickets.minCharsPrefix', 'tối thiểu')} {TICKET_NOTE_MIN_LENGTH})
               </span>
             </div>
             <textarea
@@ -129,7 +131,7 @@ function StartWorkModalContent({
                 setNote(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Ví dụ: Bắt đầu kiểm tra và sửa chữa đường ống tại phòng..."
+              placeholder={t('opsTickets.startNotePlaceholder', 'Ví dụ: Bắt đầu kiểm tra và sửa chữa đường ống tại phòng...')}
               rows={4}
               maxLength={TICKET_NOTE_MAX_LENGTH}
               className="w-full resize-none rounded-xl border border-stone-300/80 bg-white/80 px-3.5 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-sky-500 focus:outline-none"
@@ -150,7 +152,7 @@ function StartWorkModalContent({
               disabled={isSubmitting}
               className="flex-1 rounded-xl border border-stone-300 bg-white/60 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-white transition"
             >
-              Hủy
+              {t('opsTickets.cancelBtn', 'Hủy')}
             </button>
             <button
               type="submit"
@@ -162,7 +164,7 @@ function StartWorkModalContent({
               ) : (
                 <Play className="h-4 w-4" />
               )}
-              Bắt đầu xử lý
+              {t('opsTickets.startSubmitBtn', 'Bắt đầu xử lý')}
             </button>
           </div>
         </form>
@@ -190,6 +192,7 @@ function ResolveTicketModalContent({
   onClose,
   onSubmit,
 }: ResolveTicketModalProps) {
+  const { language, t } = useLanguage();
   const [note, setNote] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -215,7 +218,7 @@ function ResolveTicketModalContent({
     const incoming = Array.from(e.target.files || []);
     if (incoming.length === 0) return;
 
-    const fileErr = validateTicketFiles(incoming, files.length);
+    const fileErr = validateTicketFiles(incoming, files.length, language);
     if (fileErr) {
       setError(fileErr);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -239,9 +242,9 @@ function ResolveTicketModalContent({
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validationError = validateTicketNote(note);
+    const validationError = validateTicketNote(note, language);
     if (validationError) {
-      setError('Vui lòng nhập ghi chú kết quả xử lý (tối thiểu 10 ký tự).');
+      setError(t('opsTickets.resolveNoteMinError', 'Vui lòng nhập ghi chú kết quả xử lý (tối thiểu 10 ký tự).'));
       return;
     }
     setError(null);
@@ -271,10 +274,10 @@ function ResolveTicketModalContent({
             </div>
             <div>
               <h3 className="text-base font-semibold text-stone-950">
-                Hoàn tất xử lý ({ticketCode})
+                {t('opsTickets.resolveModalTitle', 'Hoàn tất xử lý')} ({ticketCode})
               </h3>
               <p className="text-xs text-stone-500 mt-0.5">
-                Phiếu sẽ chuyển sang Đã xử lý và chờ sinh viên xác nhận trong 72 giờ
+                {t('opsTickets.resolveModalSubtitle', 'Phiếu sẽ chuyển sang Đã xử lý và chờ sinh viên xác nhận trong 72 giờ')}
               </p>
             </div>
           </div>
@@ -291,7 +294,7 @@ function ResolveTicketModalContent({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-stone-800">
-                Ghi chú kết quả xử lý <span className="text-red-500">*</span>
+                {t('opsTickets.resolveNoteLabel', 'Ghi chú kết quả xử lý')} <span className="text-red-500">*</span>
               </label>
               <span
                 className={cn(
@@ -299,7 +302,7 @@ function ResolveTicketModalContent({
                   trimmedLen > 0 && !isValid ? 'text-red-600 font-medium' : 'text-stone-500'
                 )}
               >
-                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} (tối thiểu {TICKET_NOTE_MIN_LENGTH})
+                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} ({t('opsTickets.minCharsPrefix', 'tối thiểu')} {TICKET_NOTE_MIN_LENGTH})
               </span>
             </div>
             <textarea
@@ -308,7 +311,7 @@ function ResolveTicketModalContent({
                 setNote(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Ví dụ: Đã thay thế van khóa và kiểm tra áp lực nước ổn định..."
+              placeholder={t('opsTickets.resolveNotePlaceholder', 'Ví dụ: Đã thay thế van khóa và kiểm tra áp lực nước ổn định...')}
               rows={4}
               maxLength={TICKET_NOTE_MAX_LENGTH}
               className="w-full resize-none rounded-xl border border-stone-300/80 bg-white/80 px-3.5 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-emerald-500 focus:outline-none"
@@ -319,15 +322,15 @@ function ResolveTicketModalContent({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-stone-800">
-                Ảnh / Tài liệu minh chứng (tùy chọn)
+                {t('opsTickets.evidenceLabel', 'Ảnh / Tài liệu minh chứng (tùy chọn)')}
               </label>
               <span className="text-xs text-stone-500">
-                Tối đa {TICKET_MAX_FILES} tệp (PNG, JPG, WEBP, PDF ≤ 10MB)
+                {t('opsTickets.evidenceLimitPrefix', 'Tối đa')} {TICKET_MAX_FILES} {t('opsTickets.evidenceLimitSuffix', 'tệp (PNG, JPG, WEBP, PDF ≤ 10MB)')}
               </span>
             </div>
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 bg-white/60 px-4 py-3 text-sm font-medium text-stone-600 hover:border-emerald-500 hover:bg-white transition">
               <Upload className="h-4 w-4" />
-              <span>Tải lên minh chứng ({files.length}/{TICKET_MAX_FILES})</span>
+              <span>{t('opsTickets.uploadEvidence', 'Tải lên minh chứng')} ({files.length}/{TICKET_MAX_FILES})</span>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -392,7 +395,7 @@ function ResolveTicketModalContent({
               disabled={isSubmitting}
               className="flex-1 rounded-xl border border-stone-300 bg-white/60 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-white transition"
             >
-              Hủy
+              {t('opsTickets.cancelBtn', 'Hủy')}
             </button>
             <button
               type="submit"
@@ -404,7 +407,7 @@ function ResolveTicketModalContent({
               ) : (
                 <CheckCircle className="h-4 w-4" />
               )}
-              Xác nhận hoàn tất
+              {t('opsTickets.confirmResolveBtn', 'Xác nhận hoàn tất')}
             </button>
           </div>
         </form>
@@ -450,6 +453,7 @@ function AdminReopenReviewPanelContent({
   staffOptions,
   onReview,
 }: AdminReopenReviewPanelProps) {
+  const { language, t } = useLanguage();
   const reopen = ticket.reopenRequest;
   const isPending =
     Boolean(ticket.pendingReopenRequest) || reopen?.status === 'PENDING';
@@ -477,7 +481,7 @@ function AdminReopenReviewPanelContent({
 
   const handleDecision = async (approved: boolean) => {
     if (!reopen?.id) return;
-    const validationErr = validateTicketNote(reviewNote);
+    const validationErr = validateTicketNote(reviewNote, language);
     if (validationErr) {
       setError(validationErr);
       return;
@@ -501,11 +505,11 @@ function AdminReopenReviewPanelContent({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-stone-900">
-              Xét duyệt yêu cầu mở lại phiếu
+              {t('opsTickets.reopenPanelTitle', 'Xét duyệt yêu cầu mở lại phiếu')}
             </h3>
             {reopen?.requestedAt && (
               <p className="text-xs text-stone-500">
-                Gửi bởi {reopen.requesterName || ticket.createdBy.name} lúc{' '}
+                {t('opsTickets.reopenSentBy', 'Gửi bởi')} {reopen.requesterName || ticket.createdBy.name} {t('opsTickets.reopenAt', 'lúc')}{' '}
                 {formatTicketDateTime(reopen.requestedAt)}
               </p>
             )}
@@ -523,17 +527,17 @@ function AdminReopenReviewPanelContent({
           )}
         >
           {reopen?.status === 'APPROVED'
-            ? 'Đã phê duyệt'
+            ? t('opsTickets.reopenApproved', 'Đã phê duyệt')
             : reopen?.status === 'REJECTED'
-            ? 'Đã từ chối'
-            : 'Chờ Admin xét duyệt'}
+            ? t('opsTickets.reopenRejected', 'Đã từ chối')
+            : t('opsTickets.reopenPending', 'Chờ Admin xét duyệt')}
         </span>
       </div>
 
       {reopen?.reason && (
         <div className="rounded-lg border border-amber-200/70 bg-white/80 p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-            Lý do sinh viên xin mở lại
+            {t('opsTickets.reopenStudentReason', 'Lý do sinh viên xin mở lại')}
           </p>
           <p className="mt-1 text-sm text-stone-800 leading-relaxed">
             {reopen.reason}
@@ -546,7 +550,7 @@ function AdminReopenReviewPanelContent({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-stone-700">
-                Ghi chú xét duyệt (Review Note) <span className="text-red-500">*</span>
+                {t('opsTickets.reviewNoteLabel', 'Ghi chú xét duyệt (Review Note)')} <span className="text-red-500">*</span>
               </label>
               <span
                 className={cn(
@@ -556,7 +560,7 @@ function AdminReopenReviewPanelContent({
                     : 'text-stone-500'
                 )}
               >
-                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} (tối thiểu {TICKET_NOTE_MIN_LENGTH})
+                {trimmedLen}/{TICKET_NOTE_MAX_LENGTH} ({t('opsTickets.minCharsPrefix', 'tối thiểu')} {TICKET_NOTE_MIN_LENGTH})
               </span>
             </div>
             <textarea
@@ -565,7 +569,7 @@ function AdminReopenReviewPanelContent({
                 setReviewNote(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Nhập lý do phê duyệt hoặc từ chối mở lại phiếu (tối thiểu 10 ký tự)..."
+              placeholder={t('opsTickets.reviewNotePlaceholder', 'Nhập lý do phê duyệt hoặc từ chối mở lại phiếu (tối thiểu 10 ký tự)...')}
               rows={3}
               maxLength={TICKET_NOTE_MAX_LENGTH}
               className="w-full resize-none rounded-xl border border-stone-300/80 bg-white px-3 py-2 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#c3a26c] focus:outline-none"
@@ -576,7 +580,7 @@ function AdminReopenReviewPanelContent({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
                 <UserCheck className="h-3.5 w-3.5 text-stone-500" />
-                Phân công nhân viên xử lý khi mở lại (tùy chọn)
+                {t('opsTickets.assignStaffOnReopen', 'Phân công nhân viên xử lý khi mở lại (tùy chọn)')}
               </label>
               <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">
                 {staffOptions.map((staff) => {
@@ -619,7 +623,7 @@ function AdminReopenReviewPanelContent({
               ) : (
                 <CheckCircle className="h-4 w-4" />
               )}
-              Phê duyệt mở lại
+              {t('opsTickets.approveReopenBtn', 'Phê duyệt mở lại')}
             </button>
             <button
               type="button"
@@ -632,24 +636,24 @@ function AdminReopenReviewPanelContent({
               ) : (
                 <XCircle className="h-4 w-4" />
               )}
-              Từ chối mở lại
+              {t('opsTickets.rejectReopenBtn', 'Từ chối mở lại')}
             </button>
           </div>
         </div>
       ) : isPending ? (
         <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           <ShieldAlert className="h-4 w-4 shrink-0" />
-          <span>Chỉ Quản trị viên (Admin) mới có quyền xét duyệt yêu cầu mở lại phiếu.</span>
+          <span>{t('opsTickets.adminOnlyReopenNotice', 'Chỉ Quản trị viên (Admin) mới có quyền xét duyệt yêu cầu mở lại phiếu.')}</span>
         </div>
       ) : decisionText ? (
         <div className="rounded-lg border border-stone-200 bg-white/70 p-3 text-xs text-stone-700 space-y-1">
           <p>
-            <span className="font-semibold text-stone-900">Ghi chú xét duyệt: </span>
+            <span className="font-semibold text-stone-900">{t('opsTickets.reviewNotePrefix', 'Ghi chú xét duyệt:')} </span>
             {decisionText}
           </p>
           {reopen?.reviewedAt && (
             <p className="text-stone-500">
-              {reopen.reviewerName ? `Duyệt bởi ${reopen.reviewerName} • ` : ''}
+              {reopen.reviewerName ? `${t('opsTickets.reviewedByPrefix', 'Duyệt bởi')} ${reopen.reviewerName} • ` : ''}
               {formatTicketDateTime(reopen.reviewedAt)}
             </p>
           )}
