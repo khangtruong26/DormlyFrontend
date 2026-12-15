@@ -10,14 +10,14 @@ export function ProfileHeader() {
     <div className="mb-6">
       <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
         <User className="h-3.5 w-3.5" />
-        {t('platform.accountSettings', 'Account Settings')}
+        {t('platformProfile.accountSettingsBadge', 'Account Settings')}
       </div>
       <div>
         <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-          {t('platform.myProfile', 'My Profile')}
+          {t('platformProfile.myProfileTitle', 'My Profile')}
         </h1>
         <p className="mt-2 text-sm text-stone-600">
-          {t('platform.manageAccountDesc', 'Manage your account settings, security, and preferences')}
+          {t('platformProfile.manageAccountDesc', 'Manage your account settings, security, and preferences')}
         </p>
       </div>
     </div>

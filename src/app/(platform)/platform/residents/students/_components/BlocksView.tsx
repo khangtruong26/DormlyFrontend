@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Building2, DoorOpen, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Block } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface BlocksViewProps {
   blocks: Block[];
@@ -15,6 +16,7 @@ interface BlocksViewProps {
 }
 
 export function BlocksView({ blocks, hoveredBlockId, onHover, onSelect, getOccupancyColor }: BlocksViewProps) {
+  const { t } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -51,11 +53,11 @@ export function BlocksView({ blocks, hoveredBlockId, onHover, onSelect, getOccup
               <div className="mt-6 flex items-center justify-between text-sm text-stone-500">
                 <span className="flex items-center gap-1.5">
                   <DoorOpen className="h-4 w-4" />
-                  {block.totalRooms} rooms
+                  {block.totalRooms} {t('platformResidents.roomsCountUnit', 'rooms')}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Users className="h-4 w-4" />
-                  {block.totalStudents} students
+                  {block.totalStudents} {t('platformResidents.studentsCountUnit', 'students')}
                 </span>
               </div>
             </div>

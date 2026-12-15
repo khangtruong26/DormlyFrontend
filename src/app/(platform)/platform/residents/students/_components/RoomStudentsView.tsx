@@ -6,6 +6,7 @@ import { ChevronLeft, Users, User, GraduationCap, Calendar, Mail, Eye, Home, Wif
 import { cn } from '@/lib/utils';
 import { Room, Block, Floor, StudentWithLocation } from './types';
 import { roomTypes } from './mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface RoomStudentsViewProps {
   room: Room;
@@ -35,6 +36,7 @@ const getAmenityLabel = (id: string) => {
 };
 
 export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDetail }: RoomStudentsViewProps) {
+  const { t } = useLanguage();
   const roomTypeInfo = roomTypes[room.type];
   const RoomIcon = roomTypeInfo.icon;
 
@@ -51,11 +53,11 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
-                {block?.name} • Floor {floor?.level}
+                {block?.name} • {t('platformResidents.floorLabel', 'Floor')} {floor?.level}
               </p>
               <div className="flex items-center gap-3 mt-1">
                 <h2 className="text-2xl font-semibold tracking-tight text-stone-950">
-                  Room {room.number}
+                  {t('platformResidents.roomLabel', 'Room')} {room.number}
                 </h2>
                 <span className={cn("rounded-full px-3 py-1 text-xs font-medium", roomTypeInfo.bgColor, roomTypeInfo.color)}>
                   {roomTypeInfo.displayName}
@@ -66,7 +68,7 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
               "rounded-full px-3 py-1.5 text-xs font-semibold",
               room.students.length > 0 ? "bg-[#c3a26c]/20 text-[#c3a26c]" : "bg-stone-200/50 text-stone-500"
             )}>
-              {room.students.length}/{room.capacity} occupied
+              {room.students.length}/{room.capacity} {t('platformResidents.occupiedRatioSuffix', 'occupied')}
             </div>
           </div>
         </div>
@@ -75,19 +77,19 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
         <div className="px-6 pt-4 pb-2 border-b border-white/30">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="rounded-lg bg-white/40 p-2.5">
-              <p className="text-xs text-stone-500">Room Type</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.roomTypeLabel', 'Room Type')}</p>
               <p className="text-sm font-semibold text-stone-950">{roomTypeInfo.displayName}</p>
             </div>
             <div className="rounded-lg bg-white/40 p-2.5">
-              <p className="text-xs text-stone-500">Capacity</p>
-              <p className="text-sm font-semibold text-stone-950">{room.capacity} students</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.capacityLabel', 'Capacity')}</p>
+              <p className="text-sm font-semibold text-stone-950">{room.capacity} {t('platformResidents.studentsCountUnit', 'students')}</p>
             </div>
             <div className="rounded-lg bg-white/40 p-2.5">
-              <p className="text-xs text-stone-500">Monthly Fee</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.monthlyFeeLabel', 'Monthly Fee')}</p>
               <p className="text-sm font-semibold text-stone-950">{room.monthlyFee.toLocaleString()} VND</p>
             </div>
             <div className="rounded-lg bg-white/40 p-2.5">
-              <p className="text-xs text-stone-500">Floor Area</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.floorAreaLabel', 'Floor Area')}</p>
               <p className="text-sm font-semibold text-stone-950">{room.floorArea} m²</p>
             </div>
           </div>
@@ -95,7 +97,7 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
           {/* Amenities */}
           {room.amenities && room.amenities.length > 0 && (
             <div className="mt-3">
-              <p className="text-xs text-stone-500 mb-1">Amenities</p>
+              <p className="text-xs text-stone-500 mb-1">{t('platformResidents.amenitiesLabel', 'Amenities')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {room.amenities.map(amenityId => {
                   const AmenityIcon = getAmenityIcon(amenityId);
@@ -113,7 +115,7 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
           {/* Description */}
           {room.description && (
             <div className="mt-3">
-              <p className="text-xs text-stone-500">Description</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.descriptionLabel', 'Description')}</p>
               <p className="text-xs text-stone-600 mt-0.5">{room.description}</p>
             </div>
           )}
@@ -121,7 +123,7 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
 
         {/* Students List */}
         <div className="p-6">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">Current Residents</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">{t('platformResidents.currentResidentsTitle', 'Current Residents')}</p>
           {room.students.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2">
               {room.students.map((student, idx) => {
@@ -175,7 +177,7 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
                           className="mt-3 flex items-center justify-center gap-2 w-full rounded-lg border border-[#c3a26c]/40 bg-[#c3a26c]/10 px-2 py-1.5 text-xs font-medium text-[#8b6b3e] transition hover:bg-[#c3a26c]/20"
                         >
                           <Eye className="h-3 w-3" />
-                          View Full Details
+                          {t('platformResidents.viewFullDetails', 'View Full Details')}
                         </motion.button>
                       </div>
                     </div>
@@ -186,8 +188,8 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Users className="h-12 w-12 text-stone-300 mb-3" />
-              <p className="text-stone-500 font-medium">No residents assigned to this room</p>
-              <p className="text-xs text-stone-400 mt-1">This room is currently vacant</p>
+              <p className="text-stone-500 font-medium">{t('platformResidents.noResidentsInRoom', 'No residents assigned to this room')}</p>
+              <p className="text-xs text-stone-400 mt-1">{t('platformResidents.roomCurrentlyVacant', 'This room is currently vacant')}</p>
             </div>
           )}
         </div>
@@ -199,7 +201,7 @@ export function RoomStudentsView({ room, block, floor, onBack, onViewStudentDeta
           className="flex items-center gap-2 rounded-full border border-white/55 bg-white/32 px-5 py-2.5 text-sm text-stone-600 transition hover:bg-white/45"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to Rooms
+          {t('platformResidents.backToRooms', 'Back to Rooms')}
         </button>
       </div>
     </motion.div>

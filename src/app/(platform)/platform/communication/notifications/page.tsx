@@ -61,21 +61,21 @@ export default function NotificationsPage() {
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <Send className="h-4 w-4" />
-              Create Notification
+              {t("platformComm.createNotificationTab", "Create Notification")}
             </TabsTrigger>
             <TabsTrigger
               value="sent"
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <History className="h-4 w-4" />
-              Sent Notifications
+              {t("platformComm.sentNotificationsTab", "Sent Notifications")}
             </TabsTrigger>
             <TabsTrigger
               value="templates"
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <LayoutTemplate className="h-4 w-4" />
-              Templates
+              {t("platformComm.templatesTab", "Templates")}
             </TabsTrigger>
           </TabsList>
           

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Block } from '../_types/types';
 import { X, Building2 } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface BlockDetailPanelProps {
   block: Block;
@@ -25,12 +26,20 @@ const LEGEND = [
 ];
 
 export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
+  const { t } = useLanguage();
   const allRooms    = block.floors.flatMap((f) => f.rooms);
   const total       = allRooms.length;
   const occupied    = allRooms.filter((r) => r === 'occupied').length;
   const maintenance = allRooms.filter((r) => r === 'maintenance').length;
   const complaint   = allRooms.filter((r) => r === 'complaint').length;
-  const pct         = Math.round((occupied / total) * 100);
+  const pct         = total > 0 ? Math.round((occupied / total) * 100) : 0;
+
+  const statusLabels: Record<string, string> = {
+    occupied: t('platformDashboard.statusOccupied', 'Occupied'),
+    empty: t('platformDashboard.statusAvailable', 'Available'),
+    maintenance: t('platformDashboard.statusMaintenance', 'Maintenance'),
+    complaint: t('platformDashboard.statusComplaint', 'Complaint'),
+  };
 
   return (
     <motion.div
@@ -48,9 +57,9 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
             <Building2 className="h-6 w-6 text-[#c3a26c]" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-stone-500">Floor Details</p>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-stone-500">{t('platformDashboard.floorDetails', 'Floor Details')}</p>
             <h3 className="text-2xl font-bold tracking-tight text-stone-800">{block.name}</h3>
-            <p className="text-sm text-stone-500 mt-0.5">Residence block floor-by-floor breakdown</p>
+            <p className="text-sm text-stone-500 mt-0.5">{t('platformDashboard.blockBreakdownDesc', 'Residence block floor-by-floor breakdown')}</p>
           </div>
         </div>
         <button
@@ -65,11 +74,11 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
       <div className="p-6">
         {/* Table header */}
         <div className="grid grid-cols-[5rem_1fr_4rem_5rem_5rem] gap-x-4 pb-3 mb-3 border-b-2 border-stone-200">
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600">Floor</span>
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600">Room Map</span>
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">Occupied</span>
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">Maint.</span>
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">Compl.</span>
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600">{t('platformDashboard.colFloor', 'Floor')}</span>
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600">{t('platformDashboard.colRoomMap', 'Room Map')}</span>
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">{t('platformDashboard.colOccupied', 'Occupied')}</span>
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">{t('platformDashboard.colMaint', 'Maint.')}</span>
+          <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">{t('platformDashboard.colCompl', 'Compl.')}</span>
         </div>
 
         {/* Floor rows */}
@@ -91,7 +100,7 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
               >
                 {/* Floor column */}
                 <div>
-                  <span className="font-mono text-base font-bold text-stone-700">Floor {floor.level}</span>
+                  <span className="font-mono text-base font-bold text-stone-700">{t('platformDashboard.floorPrefix', 'Floor')} {floor.level}</span>
                 </div>
 
                 {/* Room map column */}
@@ -104,7 +113,7 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
                     >
                       <span className={cn("h-3 w-3 rounded-full cursor-pointer", SIGNAL[signal])} />
                       <span className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition bg-stone-800 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap pointer-events-none z-10">
-                        Room {i + 1}: {signal === 'occupied' ? 'Occupied' : signal === 'empty' ? 'Available' : signal === 'maintenance' ? 'Maintenance' : 'Complaint'}
+                        {t('platformDashboard.roomPrefix', 'Room')} {i + 1}: {statusLabels[signal] || signal}
                       </span>
                     </motion.div>
                   ))}
@@ -148,13 +157,13 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
         {LEGEND.map((l) => (
           <div key={l.key} className="flex items-center gap-2">
             <span className={cn("h-2.5 w-2.5 rounded-full shrink-0", l.dot)} />
-            <span className="text-sm font-semibold text-stone-600">{l.label}</span>
+            <span className="text-sm font-semibold text-stone-600">{statusLabels[l.key] || l.label}</span>
           </div>
         ))}
         <div className="ml-auto flex items-center gap-3">
           <div className="h-4 w-px bg-stone-300" />
-          <span className="text-sm font-bold text-stone-700">{total} total rooms</span>
-          <span className="text-sm font-bold text-[#c3a26c]">{pct}% occupied</span>
+          <span className="text-sm font-bold text-stone-700">{total} {t('platformDashboard.totalRoomsFooter', 'total rooms')}</span>
+          <span className="text-sm font-bold text-[#c3a26c]">{pct}% {t('platformDashboard.occupiedFooter', 'occupied')}</span>
         </div>
       </div>
     </motion.div>

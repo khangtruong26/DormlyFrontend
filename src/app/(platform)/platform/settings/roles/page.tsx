@@ -118,28 +118,28 @@ function RolesPermissionsContent() {
       if (editingRole) {
         const res = await rbacService.updateRole(editingRole.id, roleForm);
         setRoles((prev) => prev.map((r) => (r.id === editingRole.id ? res : r)));
-        toast.success('Role updated successfully.');
+        toast.success(t('platformSettings.roleUpdatedSuccess', 'Role updated successfully.'));
       } else {
         const res = await rbacService.createRole(roleForm);
         setRoles((prev) => [...prev, res]);
-        toast.success('Role created successfully.');
+        toast.success(t('platformSettings.roleCreatedSuccess', 'Role created successfully.'));
       }
       setIsRoleModalOpen(false);
     } catch (e: any) {
       console.error(e);
-      toast.error(e?.response?.data?.message || 'Failed to save role.');
+      toast.error(e?.response?.data?.message || t('platformSettings.roleSaveFailed', 'Failed to save role.'));
     }
   };
 
   const handleDeleteRole = async (id: string) => {
-    if (confirm('Are you sure you want to delete this role? This action cannot be undone.')) {
+    if (confirm(t('platformSettings.confirmDeleteRole', 'Are you sure you want to delete this role? This action cannot be undone.'))) {
       try {
         await rbacService.deleteRole(id);
         setRoles((prev) => prev.filter((r) => r.id !== id));
-        toast.success('Role deleted.');
+        toast.success(t('platformSettings.roleDeletedSuccess', 'Role deleted.'));
       } catch (e: any) {
         console.error(e);
-        toast.error(e?.response?.data?.message || 'Cannot delete this role. It may be a system role or currently assigned to users.');
+        toast.error(e?.response?.data?.message || t('platformSettings.roleDeleteFailed', 'Cannot delete this role. It may be a system role or currently assigned to users.'));
       }
     }
   };
@@ -150,28 +150,28 @@ function RolesPermissionsContent() {
       if (editingPerm) {
         const res = await rbacService.updatePermission(editingPerm.id, permForm);
         setPermissions((prev) => prev.map((p) => (p.id === editingPerm.id ? res : p)));
-        toast.success('Permission updated successfully.');
+        toast.success(t('platformSettings.permUpdatedSuccess', 'Permission updated successfully.'));
       } else {
         const res = await rbacService.createPermission(permForm);
         setPermissions((prev) => [...prev, res]);
-        toast.success('Permission created successfully.');
+        toast.success(t('platformSettings.permCreatedSuccess', 'Permission created successfully.'));
       }
       setIsPermModalOpen(false);
     } catch (e: any) {
       console.error(e);
-      toast.error(e?.response?.data?.message || 'Failed to save permission.');
+      toast.error(e?.response?.data?.message || t('platformSettings.permSaveFailed', 'Failed to save permission.'));
     }
   };
 
   const handleDeletePerm = async (id: string) => {
-    if (confirm('Are you sure you want to delete this permission?')) {
+    if (confirm(t('platformSettings.confirmDeletePerm', 'Are you sure you want to delete this permission?'))) {
       try {
         await rbacService.deletePermission(id);
         setPermissions((prev) => prev.filter((p) => p.id !== id));
-        toast.success('Permission deleted.');
+        toast.success(t('platformSettings.permDeletedSuccess', 'Permission deleted.'));
       } catch (e: any) {
         console.error(e);
-        toast.error(e?.response?.data?.message || 'Cannot delete this permission.');
+        toast.error(e?.response?.data?.message || t('platformSettings.permDeleteFailed', 'Cannot delete this permission.'));
       }
     }
   };
@@ -212,10 +212,10 @@ function RolesPermissionsContent() {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
               <ShieldCheck className="h-3.5 w-3.5 text-[#c3a26c]" />
-              Access Control & Role Management
+              {t("platformSettings.accessControlBadge", "Access Control & Role Management")}
             </div>
             <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-5xl">
-              Roles & Permissions
+              {t("platformSettings.rolesPermissionsTitle", "Roles & Permissions")}
             </h1>
             <p className="mt-2 text-sm text-stone-600">
               {t("platform.rolesSub", "User permission control, system role management, and access privileges.")}
@@ -228,7 +228,7 @@ function RolesPermissionsContent() {
               className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-white/60 transition shadow-sm"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-              Sync API
+              {t("platformSettings.syncApi", "Sync API")}
             </button>
             {activeTab !== 'user-roles' && (
               <button
@@ -246,7 +246,7 @@ function RolesPermissionsContent() {
                 className="flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-4 py-2 text-xs font-semibold text-white hover:bg-[#b08f5a] transition shadow-sm"
               >
                 <Plus className="h-4 w-4" />
-                {activeTab === 'roles' ? 'Create Role' : 'Add Permission'}
+                {activeTab === 'roles' ? t("platformSettings.createRoleBtn", "Create Role") : t("platformSettings.addPermissionBtn", "Add Permission")}
               </button>
             )}
           </div>
@@ -264,7 +264,7 @@ function RolesPermissionsContent() {
             )}
           >
             <Users className="h-4 w-4 text-[#c3a26c]" />
-            User Roles ({users.length})
+            {t("platformSettings.userRolesTab", "User Roles")} ({users.length})
           </button>
           <button
             onClick={() => setActiveTab('roles')}
@@ -276,7 +276,7 @@ function RolesPermissionsContent() {
             )}
           >
             <ShieldCheck className="h-4 w-4" />
-            System Roles ({roles.length})
+            {t("platformSettings.systemRolesTab", "System Roles")} ({roles.length})
           </button>
           <button
             onClick={() => setActiveTab('permissions')}
@@ -288,7 +288,7 @@ function RolesPermissionsContent() {
             )}
           >
             <KeyRound className="h-4 w-4" />
-            Permissions ({permissions.length})
+            {t("platformSettings.permissionsTab", "Permissions")} ({permissions.length})
           </button>
         </div>
 
@@ -296,7 +296,7 @@ function RolesPermissionsContent() {
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-stone-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#c3a26c]" />
-            <span>Loading security controls from backend...</span>
+            <span>{t("platformSettings.loadingSecurityControls", "Loading security controls from backend...")}</span>
           </div>
         ) : activeTab === 'user-roles' ? (
           <div className="space-y-4">
@@ -313,7 +313,7 @@ function RolesPermissionsContent() {
                 />
               </div>
               <p className="text-xs text-stone-500">
-                {t("platform.search", `Showing ${filteredUsers.length} of ${users.length} accounts`)}
+                {t("platformSettings.showingAccountsPrefix", "Showing")} {filteredUsers.length} {t("platformSettings.ofAccountsMiddle", "of")} {users.length} {t("platformSettings.accountsSuffix", "accounts")}
               </p>
             </div>
 
@@ -333,7 +333,7 @@ function RolesPermissionsContent() {
                             {(u.fullName || u.email || 'U').charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <h3 className="font-bold text-stone-900 text-sm">{u.fullName || 'User Account'}</h3>
+                            <h3 className="font-bold text-stone-900 text-sm">{u.fullName || t("platformSettings.userAccountFallback", "User Account")}</h3>
                             <p className="text-xs text-stone-500">{u.email}</p>
                           </div>
                         </div>
@@ -345,13 +345,13 @@ function RolesPermissionsContent() {
                           )}
                         >
                           {u.isActive ? <UserCheck className="h-3 w-3" /> : <UserX className="h-3 w-3" />}
-                          {u.isActive ? 'Active' : 'Inactive'}
+                          {u.isActive ? t("platformSettings.activeBadge", "Active") : t("platformSettings.inactiveBadge", "Inactive")}
                         </span>
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-white/40 space-y-2">
                         <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                          Assigned Roles ({userRolesList.length})
+                          {t("platformSettings.assignedRolesLabel", "Assigned Roles")} ({userRolesList.length})
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {userRolesList.map((r) => (
@@ -370,7 +370,7 @@ function RolesPermissionsContent() {
                             </span>
                           ))}
                           {userRolesList.length === 0 && (
-                            <span className="text-xs text-stone-400 italic">No roles assigned</span>
+                            <span className="text-xs text-stone-400 italic">{t("platformSettings.noRolesAssigned", "No roles assigned")}</span>
                           )}
                         </div>
                       </div>
@@ -408,7 +408,7 @@ function RolesPermissionsContent() {
                     </div>
                     <div>
                       <h3 className="font-bold text-stone-800 text-base">{role.name}</h3>
-                      <span className="text-xs font-mono text-stone-500">{role.description || 'System Role'}</span>
+                      <span className="text-xs font-mono text-stone-500">{role.description || t("platformSettings.systemRoleFallback", "System Role")}</span>
                     </div>
                   </div>
 
@@ -438,7 +438,7 @@ function RolesPermissionsContent() {
 
                 <div className="pt-2 border-t border-white/40">
                   <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
-                    Granted Permissions ({role.permissions?.length || 0})
+                    {t("platformSettings.grantedPermissionsLabel", "Granted Permissions")} ({role.permissions?.length || 0})
                   </p>
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
                     {(role.permissions || []).map((p) => (
@@ -450,7 +450,7 @@ function RolesPermissionsContent() {
                       </span>
                     ))}
                     {(!role.permissions || role.permissions.length === 0) && (
-                      <span className="text-xs text-stone-400">No permissions assigned</span>
+                      <span className="text-xs text-stone-400">{t("platformSettings.noPermissionsAssigned", "No permissions assigned")}</span>
                     )}
                   </div>
                 </div>
@@ -581,7 +581,7 @@ function RolesPermissionsContent() {
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">
-                {editingRole ? 'Edit Role' : 'Create New Role'}
+                {editingRole ? t("platformSettings.editRoleTitle", "Edit Role") : t("platformSettings.createNewRoleTitle", "Create New Role")}
               </h3>
               <button onClick={() => setIsRoleModalOpen(false)} className="rounded-full p-2 text-stone-400 hover:bg-stone-100">
                 <X className="h-4 w-4" />
@@ -590,7 +590,7 @@ function RolesPermissionsContent() {
 
             <form onSubmit={handleSaveRole} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">Role Name</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">{t("platformSettings.roleNameLabel", "Role Name")}</label>
                 <input
                   type="text"
                   required
@@ -602,7 +602,7 @@ function RolesPermissionsContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">Description</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">{t("platformSettings.descriptionLabel", "Description")}</label>
                 <input
                   type="text"
                   value={roleForm.description}
@@ -613,7 +613,7 @@ function RolesPermissionsContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-2">Assign Permissions</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-2">{t("platformSettings.assignPermissionsLabel", "Assign Permissions")}</label>
                 <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 border rounded-xl bg-stone-50">
                   {permissions.map((p) => {
                     const isChecked = roleForm.permissionIds.includes(p.id);
@@ -644,14 +644,14 @@ function RolesPermissionsContent() {
                   onClick={() => setIsRoleModalOpen(false)}
                   className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
                 >
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-5 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a]"
                 >
                   <Save className="h-4 w-4" />
-                  Save Role
+                  {t("platformSettings.saveRoleBtn", "Save Role")}
                 </button>
               </div>
             </form>
@@ -665,7 +665,7 @@ function RolesPermissionsContent() {
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">
-                {editingPerm ? 'Edit Permission' : 'Add New Permission'}
+                {editingPerm ? t("platformSettings.editPermissionTitle", "Edit Permission") : t("platformSettings.addNewPermissionTitle", "Add New Permission")}
               </h3>
               <button onClick={() => setIsPermModalOpen(false)} className="rounded-full p-2 text-stone-400 hover:bg-stone-100">
                 <X className="h-4 w-4" />
@@ -674,7 +674,7 @@ function RolesPermissionsContent() {
 
             <form onSubmit={handleSavePerm} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">Permission Name</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">{t("platformSettings.permissionNameLabel", "Permission Name")}</label>
                 <input
                   type="text"
                   required
@@ -686,7 +686,7 @@ function RolesPermissionsContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">Description</label>
+                <label className="block text-xs font-semibold text-stone-600 mb-1">{t("platformSettings.descriptionLabel", "Description")}</label>
                 <input
                   type="text"
                   value={permForm.description}
@@ -702,14 +702,14 @@ function RolesPermissionsContent() {
                   onClick={() => setIsPermModalOpen(false)}
                   className="rounded-xl border px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
                 >
-                  Cancel
+                  {t("common.cancel", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-5 py-2 text-sm font-semibold text-white hover:bg-[#b08f5a]"
                 >
                   <Save className="h-4 w-4" />
-                  Save Permission
+                  {t("platformSettings.savePermissionBtn", "Save Permission")}
                 </button>
               </div>
             </form>

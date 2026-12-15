@@ -7,12 +7,8 @@ import { buildingService } from "@/services/buildingService";
 import { mapIncidentErrorMessage } from "@/lib/incidentErrors";
 import { hoChiMinhDateToUtcIso } from "@/lib/incidentUtils";
 import type { BuildingNodeResponseDto } from "@/types/models";
-import type {
-  IncidentMetricRecordDto,
-  IncidentMetricsParams,
-  IncidentMetricsResponseDto,
-  IncidentMetricType,
-} from "@/types/incident";
+import type { IncidentMetricRecordDto, IncidentMetricsParams, IncidentMetricsResponseDto, IncidentMetricType } from "@/types/incident";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 function defaultDateBounds(): { from: string; to: string } {
   const now = new Date();
@@ -30,6 +26,7 @@ function defaultDateBounds(): { from: string; to: string } {
 }
 
 export function useIncidentMetrics(canViewRecords: boolean) {
+  const { t } = useLanguage();
   const [params, setParams] = useState<IncidentMetricsParams>(() =>
     defaultDateBounds()
   );
@@ -64,7 +61,7 @@ export function useIncidentMetrics(canViewRecords: boolean) {
     } catch (err) {
       const msg = mapIncidentErrorMessage(
         err,
-        "Không thể tải chỉ số KPI sự cố."
+        t("platformAnalytics.failedToLoadIncidentKpis", "Failed to load incident KPIs.")
       );
       setError(msg);
       toast.error(msg);
@@ -72,7 +69,7 @@ export function useIncidentMetrics(canViewRecords: boolean) {
     } finally {
       setLoading(false);
     }
-  }, [params]);
+  }, [params, t]);
 
   const fetchRecords = useCallback(
     async (resolvedAsOf?: string) => {

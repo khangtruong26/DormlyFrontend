@@ -1,6 +1,7 @@
 import { Dictionary } from '../types';
 import { studentAuthVi } from './studentAuth.vi';
 import { platformOpsVi } from './platformOps.vi';
+import { platformCoreVi } from './platformCore.vi';
 
 export const viDictionary: Dictionary = {
   common: {
@@ -260,4 +261,5 @@ export const viDictionary: Dictionary = {
   },
   ...studentAuthVi,
   ...platformOpsVi,
+  ...platformCoreVi,
 };

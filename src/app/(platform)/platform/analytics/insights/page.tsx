@@ -83,7 +83,7 @@ function InsightsPageContent() {
               value="overview"
               className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
-              {t("platform.operationalInsights", "Overview")}
+              {t("platformAnalytics.overviewTab", "Overview")}
             </TabsTrigger>
             <TabsTrigger
               value="residents"
@@ -101,13 +101,13 @@ function InsightsPageContent() {
               value="ticket-kpis"
               className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
-              Ticket KPIs
+              {t("platformAnalytics.ticketKpisTab", "Ticket KPIs")}
             </TabsTrigger>
             <TabsTrigger
               value="incidents"
               className="rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
-              Incident KPIs
+              {t("platformAnalytics.incidentKpisTab", "Incident KPIs")}
             </TabsTrigger>
           </TabsList>
 
@@ -151,9 +151,14 @@ function InsightsPageContent() {
   );
 }
 
+function InsightsFallback() {
+  const { t } = useLanguage();
+  return <div className="p-8 text-sm text-stone-500">{t("platformAnalytics.loadingLabel", "Loading...")}</div>;
+}
+
 export default function InsightsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-stone-500">Đang tải...</div>}>
+    <Suspense fallback={<InsightsFallback />}>
       <InsightsPageContent />
     </Suspense>
   );

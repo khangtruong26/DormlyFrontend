@@ -30,10 +30,10 @@ export function DateRangeFilter({ dateRange, onChange }: DateRangeFilterProps) {
   const [tempRange, setTempRange] = useState<DateRange>(dateRange);
 
   const presets = [
-    { label: t('common.all', 'Last 7 days'), getValue: () => ({ from: subDays(new Date(), 7), to: new Date() }) },
-    { label: t('common.all', 'Last 30 days'), getValue: () => ({ from: subDays(new Date(), 30), to: new Date() }) },
-    { label: t('common.all', 'Last 90 days'), getValue: () => ({ from: subDays(new Date(), 90), to: new Date() }) },
-    { label: t('common.all', 'This year'), getValue: () => ({ from: new Date(new Date().getFullYear(), 0, 1), to: new Date() }) },
+    { label: t('platformAnalytics.last7Days', 'Last 7 days'), getValue: () => ({ from: subDays(new Date(), 7), to: new Date() }) },
+    { label: t('platformAnalytics.last30Days', 'Last 30 days'), getValue: () => ({ from: subDays(new Date(), 30), to: new Date() }) },
+    { label: t('platformAnalytics.last90Days', 'Last 90 days'), getValue: () => ({ from: subDays(new Date(), 90), to: new Date() }) },
+    { label: t('platformAnalytics.thisYear', 'This year'), getValue: () => ({ from: new Date(new Date().getFullYear(), 0, 1), to: new Date() }) },
   ];
   
   useEffect(() => {
@@ -69,7 +69,7 @@ export function DateRangeFilter({ dateRange, onChange }: DateRangeFilterProps) {
       >
         <Calendar className="h-4 w-4 text-stone-400" />
         <span className="hidden sm:inline">{displayText}</span>
-        <span className="sm:hidden">Date</span>
+        <span className="sm:hidden">{t("platformAnalytics.dateLabel", "Date")}</span>
         <ChevronDown className={cn("h-4 w-4 transition", isOpen && "rotate-180")} />
       </button>
       
@@ -78,7 +78,7 @@ export function DateRangeFilter({ dateRange, onChange }: DateRangeFilterProps) {
           <div className="p-4 space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-stone-500">{t("common.from", "From")}</label>
+                <label className="text-xs font-medium text-stone-500">{t("platformAnalytics.fromLabel", "From")}</label>
                 <input
                   type="date"
                   value={tempRange.from.toISOString().split('T')[0]}
@@ -87,7 +87,7 @@ export function DateRangeFilter({ dateRange, onChange }: DateRangeFilterProps) {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-stone-500">{t("common.to", "To")}</label>
+                <label className="text-xs font-medium text-stone-500">{t("platformAnalytics.toLabel", "To")}</label>
                 <input
                   type="date"
                   value={tempRange.to.toISOString().split('T')[0]}
@@ -114,7 +114,7 @@ export function DateRangeFilter({ dateRange, onChange }: DateRangeFilterProps) {
                 onClick={handleApply}
                 className="flex-1 rounded-lg bg-[#c3a26c] py-2 text-sm font-medium text-white hover:bg-[#b08f5a] transition"
               >
-                {t("common.confirm", "Apply")}
+                {t("platformAnalytics.applyBtn", "Apply")}
               </button>
               <button
                 onClick={() => setIsOpen(false)}

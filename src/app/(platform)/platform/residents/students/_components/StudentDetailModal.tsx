@@ -9,6 +9,7 @@ import { StudentWithLocation } from './types';
 import { userDocumentService } from '@/services/userDocumentService';
 import { fileServeService } from '@/services/fileServeService';
 import type { UserDocumentResponseDto } from '@/types/models';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface StudentDetailModalProps {
   student: StudentWithLocation | null;
@@ -17,6 +18,7 @@ interface StudentDetailModalProps {
 }
 
 export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDetailModalProps) {
+  const { t } = useLanguage();
   const [documents, setDocuments] = useState<UserDocumentResponseDto[]>([]);
   const [isLoadingDocs, setIsLoadingDocs] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
     }
   };
 
-  const isAssigned = student.roomNumber && student.roomNumber !== 'Chưa xếp phòng';
+  const isAssigned = Boolean(student.roomNumber && student.roomNumber !== 'Chưa xếp phòng' && student.roomNumber !== t('platformResidents.unassigned', 'Unassigned'));
 
   return (
     <>
@@ -102,10 +104,10 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
               <div>
                 <h2 className="text-xl font-semibold tracking-tight text-stone-950">{student.name}</h2>
                 <div className="flex items-center gap-3 mt-0.5">
-                  <p className="text-sm text-stone-500 font-mono">{student.studentId || 'No Student ID'}</p>
+                  <p className="text-sm text-stone-500 font-mono">{student.studentId || t('platformResidents.noStudentId', 'No Student ID')}</p>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                     <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Active
+                    {t('platformResidents.active', 'Active')}
                   </span>
                 </div>
               </div>
@@ -119,14 +121,14 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
             <div className="p-5 space-y-5">
               {/* Location */}
               <div className="rounded-xl bg-white/50 p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-2">Current Residence</p>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-2">{t('platformResidents.currentResidenceTitle', 'Current Residence')}</p>
                 <div className="flex items-center gap-2 text-stone-700">
                   <Home className="h-4 w-4 text-[#c3a26c] shrink-0" />
                   <span className="text-sm font-medium">
                     {isAssigned ? (
-                      `${student.blockName} • Floor ${student.floorLevel} • Room ${student.roomNumber}`
+                      `${student.blockName} • ${t('platformResidents.floorLabel', 'Floor')} ${student.floorLevel} • ${t('platformResidents.roomLabel', 'Room')} ${student.roomNumber}`
                     ) : (
-                      'Chưa xếp phòng (Pending Room Assignment)'
+                      t('platformResidents.pendingRoomAssignment', 'Pending Room Assignment')
                     )}
                   </span>
                 </div>
@@ -134,18 +136,18 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
 
               {/* Personal Information */}
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">Personal Information</p>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">{t('platformResidents.personalInfoTitle', 'Personal Information')}</p>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between rounded-lg bg-white/40 px-3 py-2.5">
-                    <span className="text-xs text-stone-500">Date of Birth</span>
+                    <span className="text-xs text-stone-500">{t('platformResidents.dobLabel', 'Date of Birth')}</span>
                     <span className="text-sm font-medium text-stone-950">{formatDate(student.dateOfBirth)}</span>
                   </div>
                   <div className="flex items-center justify-between rounded-lg bg-white/40 px-3 py-2.5">
-                    <span className="text-xs text-stone-500">Nationality</span>
+                    <span className="text-xs text-stone-500">{t('platformResidents.nationalityLabel', 'Nationality')}</span>
                     <span className="text-sm font-medium text-stone-950">{student.nationality || 'Việt Nam'}</span>
                   </div>
                   <div className="flex items-center justify-between rounded-lg bg-white/40 px-3 py-2.5">
-                    <span className="text-xs text-stone-500">ID Card Number</span>
+                    <span className="text-xs text-stone-500">{t('platformResidents.idCardNumberLabel', 'ID Card Number')}</span>
                     <span className="text-sm font-medium text-stone-950 font-mono">{student.idCardNumber || 'N/A'}</span>
                   </div>
                 </div>
@@ -153,33 +155,33 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
 
               {/* Academic Information */}
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">Academic Information</p>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">{t('platformResidents.academicInfoTitle', 'Academic Information')}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg bg-white/40 px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
                       <GraduationCap className="h-3.5 w-3.5 text-stone-500" />
-                      <span className="text-xs text-stone-500">Major</span>
+                      <span className="text-xs text-stone-500">{t('platformResidents.majorLabel', 'Major')}</span>
                     </div>
                     <p className="text-sm font-medium text-stone-950 mt-1 truncate">{student.major}</p>
                   </div>
                   <div className="rounded-lg bg-white/40 px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
                       <BookOpen className="h-3.5 w-3.5 text-stone-500" />
-                      <span className="text-xs text-stone-500">Year</span>
+                      <span className="text-xs text-stone-500">{t('platformResidents.yearLabel', 'Year')}</span>
                     </div>
                     <p className="text-sm font-medium text-stone-950 mt-1">{student.year}</p>
                   </div>
                   <div className="rounded-lg bg-white/40 px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5 text-stone-500" />
-                      <span className="text-xs text-stone-500">Joined</span>
+                      <span className="text-xs text-stone-500">{t('platformResidents.joinedLabel', 'Joined')}</span>
                     </div>
                     <p className="text-sm font-medium text-stone-950 mt-1">{formatDate(student.joinedDate)}</p>
                   </div>
                   <div className="rounded-lg bg-white/40 px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-stone-500" />
-                      <span className="text-xs text-stone-500">Status</span>
+                      <span className="text-xs text-stone-500">{t('common.status', 'Status')}</span>
                     </div>
                     <p className="text-sm font-medium text-emerald-600 mt-1 capitalize">{student.status}</p>
                   </div>
@@ -191,7 +193,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
             <div className="p-5 space-y-5">
               {/* Contact Information */}
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">Contact Information</p>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">{t('platformResidents.contactInfoTitle', 'Contact Information')}</p>
                 <div className="space-y-2">
                   <div className="flex items-center gap-3 rounded-lg bg-white/40 px-3 py-2.5">
                     <Mail className="h-4 w-4 text-stone-500 shrink-0" />
@@ -199,23 +201,23 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                   </div>
                   <div className="flex items-center gap-3 rounded-lg bg-white/40 px-3 py-2.5">
                     <Phone className="h-4 w-4 text-stone-500 shrink-0" />
-                    <span className="text-sm text-stone-700">{student.phone || 'Chưa cung cấp'}</span>
+                    <span className="text-sm text-stone-700">{student.phone || t('platformResidents.notProvided', 'Not provided')}</span>
                   </div>
                 </div>
               </div>
 
               {/* Emergency Contact */}
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">Emergency Contact</p>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">{t('platformResidents.emergencyContactBadge', 'Emergency Contact')}</p>
                 <div className="rounded-xl bg-amber-50/70 border border-amber-200/50 p-4">
                   <div className="flex items-center justify-between flex-wrap gap-3">
                     <div>
-                      <p className="text-base font-semibold text-stone-950">Phụ huynh sinh viên</p>
-                      <p className="text-xs text-stone-500 mt-0.5">Bố / Mẹ</p>
+                      <p className="text-base font-semibold text-stone-950">{t('platformResidents.parentLabel', 'Student Parent')}</p>
+                      <p className="text-xs text-stone-500 mt-0.5">{t('platformResidents.parentRelation', 'Mother / Father')}</p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1.5 text-sm font-medium text-[#c3a26c]">
                       <Phone className="h-3.5 w-3.5" />
-                      Liên hệ khẩn cấp
+                      {t('platformResidents.emergencyContactBadge', 'Emergency Contact')}
                     </span>
                   </div>
                 </div>
@@ -223,15 +225,15 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
 
               {/* Documents Summary */}
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">Documents</p>
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-3">{t('platformResidents.documentsLabel', 'Documents')}</p>
                 {isLoadingDocs ? (
                   <div className="flex items-center justify-center py-6 text-stone-500 gap-2">
                     <Loader2 className="h-4 w-4 animate-spin text-[#c3a26c]" />
-                    <span className="text-xs">Loading documents...</span>
+                    <span className="text-xs">{t('platformResidents.loadingDocsShort', 'Loading documents...')}</span>
                   </div>
                 ) : documents.length === 0 ? (
                   <div className="rounded-lg bg-white/20 border border-dashed border-stone-300 p-4 text-center text-stone-400 text-xs">
-                    No documents found.
+                    {t('platformResidents.noDocsFoundShort', 'No documents found.')}
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -240,7 +242,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                         <div className="min-w-0 flex-1 pr-2">
                           <span className="text-xs font-semibold text-stone-800">{d.documentType}</span>
                           {d.rejectReason && (
-                            <p className="text-[10px] text-rose-600 mt-0.5 truncate">Reason: {d.rejectReason}</p>
+                            <p className="text-[10px] text-rose-600 mt-0.5 truncate">{t('platformResidents.reasonPrefix', 'Reason:')} {d.rejectReason}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
@@ -250,13 +252,13 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                             d.status === 'REJECTED' && 'bg-rose-100 text-rose-800 border-rose-200',
                             d.status === 'PENDING' && 'bg-amber-100 text-amber-800 border-amber-200'
                           )}>
-                            {d.status}
+                            {d.status === 'APPROVED' ? t('platformResidents.approved', 'APPROVED') : d.status === 'REJECTED' ? t('platformResidents.rejected', 'REJECTED') : t('platformResidents.pending', 'PENDING')}
                           </span>
                           <button
                             onClick={() => handlePreviewDoc(d)}
                             className="rounded bg-white border border-stone-300 px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-50 transition"
                           >
-                            View
+                            {t('platformResidents.view', 'View')}
                           </button>
                         </div>
                       </div>
@@ -275,7 +277,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                     className="flex-1 rounded-xl bg-[#c3a26c] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#b08f5a] transition flex items-center justify-center gap-2"
                   >
                     <Home className="h-4 w-4" />
-                    View Room
+                    {t('platformResidents.viewRoomBtn', 'View Room')}
                   </motion.button>
                 )}
                 <motion.button
@@ -284,7 +286,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                   onClick={onClose}
                   className="flex-1 rounded-xl border border-stone-300 bg-white/50 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-white transition"
                 >
-                  Close
+                  {t('common.close', 'Close')}
                 </motion.button>
               </div>
             </div>
@@ -317,7 +319,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                 {isPreviewLoading ? (
                   <div className="flex flex-col items-center gap-2 text-stone-500">
                     <Loader2 className="h-8 w-8 animate-spin text-[#c3a26c]" />
-                    <span className="text-xs">Fetching secure file...</span>
+                    <span className="text-xs">{t('platformResidents.fetchingSecureFile', 'Fetching secure file...')}</span>
                   </div>
                 ) : (
                   <img
@@ -332,7 +334,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
                   onClick={() => setPreviewUrl(null)}
                   className="rounded-xl border border-stone-300 px-6 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
                 >
-                  Close Preview
+                  {t('platformResidents.closePreviewBtn', 'Close Preview')}
                 </button>
               </div>
             </motion.div>

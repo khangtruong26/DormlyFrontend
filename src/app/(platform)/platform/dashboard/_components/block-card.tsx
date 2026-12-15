@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Block } from '../_types/types';
 import { AlertTriangle, ShieldAlert, Building2, ChevronDown } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface BlockCardProps {
   block: Block;
@@ -20,12 +21,13 @@ const SIGNAL: Record<string, string> = {
 };
 
 export function BlockCard({ block, index, isSelected, onSelect }: BlockCardProps) {
+  const { t } = useLanguage();
   const allRooms    = block.floors.flatMap((f) => f.rooms);
   const total       = allRooms.length;
   const occupied    = allRooms.filter((r) => r === 'occupied').length;
   const maintenance = allRooms.filter((r) => r === 'maintenance').length;
   const complaint   = allRooms.filter((r) => r === 'complaint').length;
-  const pct         = Math.round((occupied / total) * 100);
+  const pct         = total > 0 ? Math.round((occupied / total) * 100) : 0;
 
   const hasAlert = maintenance > 0 || complaint > 0;
 
@@ -68,7 +70,7 @@ export function BlockCard({ block, index, isSelected, onSelect }: BlockCardProps
             )} />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-stone-500">Residence</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-stone-500">{t('platformDashboard.residenceLabel', 'Residence')}</p>
             <h3 className="text-lg font-bold tracking-tight text-stone-800 leading-tight">{block.name}</h3>
           </div>
         </div>
@@ -124,7 +126,7 @@ export function BlockCard({ block, index, isSelected, onSelect }: BlockCardProps
             {pct}%
           </span>
           <p className="text-xs font-medium text-stone-500 mt-1 leading-none">
-            {occupied} / {total} rooms
+            {occupied} / {total} {t('platformDashboard.roomsUnit', 'rooms')}
           </p>
         </div>
 

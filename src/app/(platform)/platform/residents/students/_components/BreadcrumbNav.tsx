@@ -4,6 +4,7 @@
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Block, Floor, Room } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface BreadcrumbNavProps {
   currentView: 'blocks' | 'floors' | 'rooms' | 'students';
@@ -24,12 +25,13 @@ export function BreadcrumbNav({
   onBackToFloors,
   onBackToRooms,
 }: BreadcrumbNavProps) {
+  const { t } = useLanguage();
   if (currentView === 'blocks') return null;
 
   return (
     <div className="mb-6 flex items-center gap-2 text-sm">
       <button onClick={onReset} className="text-stone-500 hover:text-stone-700 transition">
-        All Blocks
+        {t('platformResidents.allBlocks', 'All Blocks')}
       </button>
       {selectedBlock && (
         <>
@@ -55,14 +57,14 @@ export function BreadcrumbNav({
               currentView === 'rooms' ? 'text-stone-950 font-medium' : 'text-stone-500 hover:text-stone-700'
             )}
           >
-            Floor {selectedFloor.level}
+            {t('platformResidents.floorLabel', 'Floor')} {selectedFloor.level}
           </button>
         </>
       )}
       {selectedRoom && (
         <>
           <ChevronRight className="h-3 w-3 text-stone-400" />
-          <span className="text-stone-950 font-medium">Room {selectedRoom.number}</span>
+          <span className="text-stone-950 font-medium">{t('platformResidents.roomLabel', 'Room')} {selectedRoom.number}</span>
         </>
       )}
     </div>

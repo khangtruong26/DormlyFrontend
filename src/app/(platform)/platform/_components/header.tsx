@@ -73,9 +73,9 @@ export function Header({ onMenuClick }: HeaderProps) {
       if (isManagerOnly) {
         setLiveNotifs([
           {
-            title: t('common.systemNormal', 'Hệ thống vận hành bình thường'),
-            message: t('common.systemNormal', 'Toàn bộ các tòa nhà đang hoạt động ổn định.'),
-            time: 'Just now',
+            title: t('common.systemNormal', 'All systems operating normally.'),
+            message: t('platformShell.allBuildingsStable', 'All residence buildings are operating normally.'),
+            time: t('platformShell.justNow', 'Just now'),
             urgent: false,
           }
         ]);
@@ -89,18 +89,18 @@ export function Header({ onMenuClick }: HeaderProps) {
       if (data && data.length > 0) {
         setLiveNotifs(
           data.map((item: any) => ({
-            title: item.title || t('common.notifications', 'Thông báo KTX'),
-            message: item.content || item.description || t('common.operationalUpdates', 'Cập nhật từ Ban Quản lý'),
-            time: new Date(item.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            title: item.title || t('common.notifications', 'Notifications'),
+            message: item.content || item.description || t('common.operationalUpdates', 'Operational Updates'),
+            time: new Date(item.createdAt || Date.now()).toLocaleTimeString(language === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
             urgent: item.priority === 'CRITICAL' || item.priority === 'HIGH',
           }))
         );
       } else {
         setLiveNotifs([
           {
-            title: t('common.systemNormal', 'Hệ thống vận hành bình thường'),
-            message: t('common.systemNormal', 'Toàn bộ các tòa nhà đang hoạt động ổn định.'),
-            time: 'Just now',
+            title: t('common.systemNormal', 'All systems operating normally.'),
+            message: t('platformShell.allBuildingsStable', 'All residence buildings are operating normally.'),
+            time: t('platformShell.justNow', 'Just now'),
             urgent: false,
           }
         ]);
@@ -108,9 +108,9 @@ export function Header({ onMenuClick }: HeaderProps) {
     }).catch(() => {
       setLiveNotifs([
         {
-          title: t('common.systemNormal', 'Hệ thống vận hành bình thường'),
-          message: t('common.systemNormal', 'Toàn bộ các tòa nhà đang hoạt động ổn định.'),
-          time: 'Just now',
+          title: t('common.systemNormal', 'All systems operating normally.'),
+          message: t('platformShell.allBuildingsStable', 'All residence buildings are operating normally.'),
+          time: t('platformShell.justNow', 'Just now'),
           urgent: false,
         }
       ]);

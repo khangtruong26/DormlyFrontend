@@ -9,8 +9,10 @@ import { GeneratedReportsTab } from './_components/GeneratedReportsTab';
 import { CreateReportTab } from './_components/CreateReportTab';
 import { ScheduledReportsTab } from './_components/ScheduledReportsTab';
 import { TemplatesTab } from './_components/TemplatesTab';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function ReportsPage() {
+  const { t } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
@@ -29,13 +31,13 @@ export default function ReportsPage() {
         <div className="mb-6">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/34 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.22em] text-stone-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl">
             <FileText className="h-3.5 w-3.5" />
-            Reports & Export
+            {t('platformAnalytics.reportsExportBadge', 'Reports & Export')}
           </div>
           <h1 className="text-3xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-4xl lg:text-5xl">
-            Reports Center
+            {t('platformAnalytics.reportsCenterTitle', 'Reports Center')}
           </h1>
           <p className="mt-2 text-sm text-stone-600">
-            Generate, schedule, and manage data exports and reports.
+            {t('platformAnalytics.reportsCenterDesc', 'Generate, schedule, and manage data exports and reports.')}
           </p>
         </div>
         {/* Tabs */}
@@ -46,28 +48,28 @@ export default function ReportsPage() {
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <Download className="h-4 w-4" />
-              Generated Reports
+              {t('platformAnalytics.generatedReportsTab', 'Generated Reports')}
             </TabsTrigger>
             <TabsTrigger
               value="create"
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <FilePlus className="h-4 w-4" />
-              Create Report
+              {t('platformAnalytics.createReportTab', 'Create Report')}
             </TabsTrigger>
             <TabsTrigger
               value="scheduled"
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <Clock className="h-4 w-4" />
-              Scheduled Reports
+              {t('platformAnalytics.scheduledReportsTab', 'Scheduled Reports')}
             </TabsTrigger>
             <TabsTrigger
               value="templates"
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all data-[state=active]:bg-[#c3a26c] data-[state=active]:text-white data-[state=active]:shadow-sm"
             >
               <LayoutTemplate className="h-4 w-4" />
-              Templates
+              {t('platformAnalytics.templatesTab', 'Templates')}
             </TabsTrigger>
           </TabsList>
 

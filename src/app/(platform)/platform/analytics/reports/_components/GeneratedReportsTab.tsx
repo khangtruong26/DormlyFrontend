@@ -6,8 +6,10 @@ import { Download, Eye, Trash2, RefreshCw, Search, FileText, FileSpreadsheet } f
 import { cn } from '@/lib/utils';
 import { GeneratedReport } from './types';
 import { generatedReports } from './mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export function GeneratedReportsTab() {
+  const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [reports, setReports] = useState(generatedReports);
   
@@ -18,7 +20,7 @@ export function GeneratedReportsTab() {
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
   
   const getCategoryBadge = (category: string) => {
@@ -63,7 +65,7 @@ export function GeneratedReportsTab() {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search reports..."
+          placeholder={t('platformAnalytics.searchReportsPlaceholder', 'Search reports...')}
           className="w-full rounded-lg border border-stone-200 bg-white py-2 pl-9 pr-3 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
         />
       </div>
@@ -74,12 +76,12 @@ export function GeneratedReportsTab() {
           <table className="w-full">
             <thead className="bg-stone-50 border-b border-stone-200">
               <tr>
-                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Report Name</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Type</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Created By</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Date</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Format</th>
-                <th className="px-5 py-3 text-right text-xs font-medium text-stone-500 uppercase tracking-wider">Actions</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('platformAnalytics.colReportName', 'Report Name')}</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('platformAnalytics.colType', 'Type')}</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('platformAnalytics.colCreatedBy', 'Created By')}</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('platformAnalytics.colDate', 'Date')}</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('platformAnalytics.colFormat', 'Format')}</th>
+                <th className="px-5 py-3 text-right text-xs font-medium text-stone-500 uppercase tracking-wider">{t('platformAnalytics.colActions', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -104,28 +106,28 @@ export function GeneratedReportsTab() {
                       <button
                         onClick={() => handlePreview(report)}
                         className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition"
-                        title="Preview"
+                        title={t('platformAnalytics.previewTooltip', 'Preview')}
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDownload(report)}
                         className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition"
-                        title="Download"
+                        title={t('platformAnalytics.downloadTooltip', 'Download')}
                       >
                         <Download className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleRegenerate(report)}
                         className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition"
-                        title="Regenerate"
+                        title={t('platformAnalytics.regenerateTooltip', 'Regenerate')}
                       >
                         <RefreshCw className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(report.id)}
                         className="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 transition"
-                        title="Delete"
+                        title={t('platformAnalytics.deleteTooltip', 'Delete')}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -138,7 +140,7 @@ export function GeneratedReportsTab() {
         </div>
         {filteredReports.length === 0 && (
           <div className="py-12 text-center text-stone-500">
-            No reports found
+            {t('platformAnalytics.noReportsFound', 'No reports found')}
           </div>
         )}
       </div>

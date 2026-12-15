@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { X, Building2, Search, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { StudentAssignment, AvailableRoom } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface ManualAssignModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export function ManualAssignModal({
   rooms,
   onConfirm,
 }: ManualAssignModalProps) {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
@@ -44,14 +46,14 @@ export function ManualAssignModal({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Building2 className="h-6 w-6 text-[#c3a26c]" />
-              <h2 className="text-xl font-semibold text-stone-950">Manual Assign</h2>
+              <h2 className="text-xl font-semibold text-stone-950">{t('platformResidents.manualAssignTitle', 'Manual Assign')}</h2>
             </div>
             <button onClick={onClose} className="rounded-full p-1.5 hover:bg-white/50 transition">
               <X className="h-5 w-5 text-stone-500" />
             </button>
           </div>
           <p className="mt-1 text-sm text-stone-500">
-            Assign <strong>{student.name}</strong> to a room
+            {t('platformResidents.assignStudentPrefix', 'Assign')} <strong>{student.name}</strong> {t('platformResidents.assignStudentSuffix', 'to a room')}
           </p>
         </div>
 
@@ -74,7 +76,7 @@ export function ManualAssignModal({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search rooms..."
+              placeholder={t('platformResidents.searchRoomsPlaceholder', 'Search rooms...')}
               className="w-full rounded-full border border-white/55 bg-white/40 pl-9 pr-4 py-2.5 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
             />
           </div>
@@ -94,8 +96,8 @@ export function ManualAssignModal({
                 >
                   <div>
                     <p className="font-semibold text-stone-900">{room.roomNumber}</p>
-                    <p className="text-xs text-stone-500">Block {room.block} • Floor {room.floor}</p>
-                    <p className="text-xs text-stone-500">{room.availableSlots} slot{room.availableSlots > 1 ? 's' : ''} available</p>
+                    <p className="text-xs text-stone-500">{t('platformResidents.blockLabel', 'Block')} {room.block} • {t('platformResidents.floorLabel', 'Floor')} {room.floor}</p>
+                    <p className="text-xs text-stone-500">{room.availableSlots} {room.availableSlots > 1 ? t('platformResidents.slotsAvailable', 'slots available') : t('platformResidents.slotAvailable', 'slot available')}</p>
                   </div>
                   {selectedRoomId === room.id && (
                     <Check className="h-5 w-5 text-[#c3a26c]" />
@@ -103,7 +105,7 @@ export function ManualAssignModal({
                 </button>
               ))
             ) : (
-              <div className="text-center py-8 text-stone-500 text-sm">No rooms found</div>
+              <div className="text-center py-8 text-stone-500 text-sm">{t('platformResidents.noRoomsFound', 'No rooms found')}</div>
             )}
           </div>
         </div>
@@ -113,7 +115,7 @@ export function ManualAssignModal({
             onClick={onClose}
             className="rounded-xl border border-stone-300 bg-white/50 px-6 py-2.5 text-sm font-medium text-stone-700 hover:bg-white transition"
           >
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </button>
           <button
             onClick={() => {
@@ -127,7 +129,7 @@ export function ManualAssignModal({
               selectedRoomId ? "bg-[#c3a26c] hover:bg-[#b08f5a]" : "bg-stone-400 cursor-not-allowed"
             )}
           >
-            Assign to Room
+            {t('platformResidents.assignToRoom', 'Assign to Room')}
           </button>
         </div>
       </motion.div>

@@ -7,8 +7,10 @@ import { cn } from '@/lib/utils';
 import { FilterSelect } from './FilterSelect';
 import { CreateReportFormData, ReportCategory, ReportFormat } from './types';
 import { categoryOptions, formatOptions, blocksList, facultiesList, ticketCategories, ticketPriorities, ticketStatuses } from './mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export function CreateReportTab() {
+  const { t, language } = useLanguage();
   const [formData, setFormData] = useState<CreateReportFormData>({
     category: 'operations',
     name: '',
@@ -23,11 +25,11 @@ export function CreateReportTab() {
   const [isGenerating, setIsGenerating] = useState(false);
   
   const dateRangePresets = [
-    { label: 'This Month', getValue: () => ({ from: new Date(new Date().getFullYear(), new Date().getMonth(), 1), to: new Date() }) },
-    { label: 'Last Month', getValue: () => ({ from: new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1), to: new Date(new Date().getFullYear(), new Date().getMonth(), 0) }) },
-    { label: 'Last 30 Days', getValue: () => ({ from: new Date(Date.now() - 30 * 86400000), to: new Date() }) },
-    { label: 'Last 90 Days', getValue: () => ({ from: new Date(Date.now() - 90 * 86400000), to: new Date() }) },
-    { label: 'This Year', getValue: () => ({ from: new Date(new Date().getFullYear(), 0, 1), to: new Date() }) },
+    { label: t('platformAnalytics.thisMonth', 'This Month'), getValue: () => ({ from: new Date(new Date().getFullYear(), new Date().getMonth(), 1), to: new Date() }) },
+    { label: t('platformAnalytics.lastMonth', 'Last Month'), getValue: () => ({ from: new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1), to: new Date(new Date().getFullYear(), new Date().getMonth(), 0) }) },
+    { label: t('platformAnalytics.last30Days', 'Last 30 Days'), getValue: () => ({ from: new Date(Date.now() - 30 * 86400000), to: new Date() }) },
+    { label: t('platformAnalytics.last90Days', 'Last 90 Days'), getValue: () => ({ from: new Date(Date.now() - 90 * 86400000), to: new Date() }) },
+    { label: t('platformAnalytics.thisYear', 'This Year'), getValue: () => ({ from: new Date(new Date().getFullYear(), 0, 1), to: new Date() }) },
   ];
   
   const handleDateRangePreset = (preset: typeof dateRangePresets[0]) => {
@@ -53,13 +55,13 @@ export function CreateReportTab() {
               value={formData.filters.blockId || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, blockId: value } }))}
               options={blocksList}
-              placeholder="All Blocks"
+              placeholder={t('platformAnalytics.allBlocksOpt', 'All Blocks')}
             />
             <FilterSelect
               value={formData.filters.faculty || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, faculty: value } }))}
               options={facultiesList}
-              placeholder="All Faculties"
+              placeholder={t('platformAnalytics.allFacultiesOpt', 'All Faculties')}
             />
           </div>
         );
@@ -70,19 +72,19 @@ export function CreateReportTab() {
               value={formData.filters.category || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, category: value } }))}
               options={ticketCategories}
-              placeholder="All Categories"
+              placeholder={t('platformAnalytics.allCategoriesOpt', 'All Categories')}
             />
             <FilterSelect
               value={formData.filters.priority || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, priority: value } }))}
               options={ticketPriorities}
-              placeholder="All Priorities"
+              placeholder={t('platformAnalytics.allPrioritiesOpt', 'All Priorities')}
             />
             <FilterSelect
               value={formData.filters.status || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, status: value } }))}
               options={ticketStatuses}
-              placeholder="All Statuses"
+              placeholder={t('platformAnalytics.allStatusesOpt', 'All Statuses')}
             />
           </div>
         );
@@ -93,19 +95,19 @@ export function CreateReportTab() {
               value={formData.filters.blockId || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, blockId: value } }))}
               options={blocksList}
-              placeholder="All Blocks"
+              placeholder={t('platformAnalytics.allBlocksOpt', 'All Blocks')}
             />
             <FilterSelect
               value={formData.filters.floorLevel || ''}
               onChange={(value) => setFormData(prev => ({ ...prev, filters: { ...prev.filters, floorLevel: value } }))}
               options={[
-                { value: '1', label: 'Floor 1' },
-                { value: '2', label: 'Floor 2' },
-                { value: '3', label: 'Floor 3' },
-                { value: '4', label: 'Floor 4' },
-                { value: '5', label: 'Floor 5' },
+                { value: '1', label: `${t('platformAnalytics.floorPrefix', 'Floor')} 1` },
+                { value: '2', label: `${t('platformAnalytics.floorPrefix', 'Floor')} 2` },
+                { value: '3', label: `${t('platformAnalytics.floorPrefix', 'Floor')} 3` },
+                { value: '4', label: `${t('platformAnalytics.floorPrefix', 'Floor')} 4` },
+                { value: '5', label: `${t('platformAnalytics.floorPrefix', 'Floor')} 5` },
               ]}
-              placeholder="All Floors"
+              placeholder={t('platformAnalytics.allFloorsOpt', 'All Floors')}
             />
           </div>
         );
@@ -120,19 +122,19 @@ export function CreateReportTab() {
       <div className="space-y-5">
         {/* Report Name */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Report Name *</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformAnalytics.reportNameRequired', 'Report Name *')}</label>
           <input
             type="text"
             value={formData.name}
             onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-            placeholder="e.g., Monthly Operations Report"
+            placeholder={t('platformAnalytics.reportNamePlaceholder', 'e.g., Monthly Operations Report')}
             className="w-full rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#c3a26c]/30"
           />
         </div>
         
         {/* Category */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Report Category</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformAnalytics.reportCategoryLabel', 'Report Category')}</label>
           <div className="flex flex-wrap gap-2">
             {categoryOptions.map(cat => (
               <button
@@ -153,7 +155,7 @@ export function CreateReportTab() {
         
         {/* Date Range */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Date Range</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformAnalytics.dateRangeLabel', 'Date Range')}</label>
           <div className="flex flex-wrap gap-2 mb-3">
             {dateRangePresets.map(preset => (
               <button
@@ -167,7 +169,7 @@ export function CreateReportTab() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-stone-500 block mb-1">From</label>
+              <label className="text-xs text-stone-500 block mb-1">{t('platformAnalytics.fromLabel', 'From')}</label>
               <input
                 type="date"
                 value={formData.dateRange.from.toISOString().split('T')[0]}
@@ -176,7 +178,7 @@ export function CreateReportTab() {
               />
             </div>
             <div>
-              <label className="text-xs text-stone-500 block mb-1">To</label>
+              <label className="text-xs text-stone-500 block mb-1">{t('platformAnalytics.toLabel', 'To')}</label>
               <input
                 type="date"
                 value={formData.dateRange.to.toISOString().split('T')[0]}
@@ -189,16 +191,16 @@ export function CreateReportTab() {
         
         {/* Filters */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Filters</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformAnalytics.filtersLabel', 'Filters')}</label>
           {renderCategoryFilters()}
           {formData.category !== 'students' && formData.category !== 'tickets' && formData.category !== 'rooms' && (
-            <p className="text-sm text-stone-400 text-center py-4">No additional filters available for this category</p>
+            <p className="text-sm text-stone-400 text-center py-4">{t('platformAnalytics.noAdditionalFilters', 'No additional filters available for this category')}</p>
           )}
         </div>
         
         {/* Output Format */}
         <div>
-          <label className="text-sm font-medium text-stone-700 block mb-1">Output Format</label>
+          <label className="text-sm font-medium text-stone-700 block mb-1">{t('platformAnalytics.outputFormatLabel', 'Output Format')}</label>
           <div className="flex gap-3">
             {formatOptions.map(opt => (
               <button
@@ -230,11 +232,11 @@ export function CreateReportTab() {
           )}
         >
           {isGenerating ? (
-            <>Generating...</>
+            <>{t('platformAnalytics.generatingBtn', 'Generating...')}</>
           ) : (
             <>
               <Download className="h-4 w-4" />
-              Generate Report
+              {t('platformAnalytics.generateReportBtn', 'Generate Report')}
             </>
           )}
         </button>
@@ -244,20 +246,20 @@ export function CreateReportTab() {
       <div className="rounded-xl border border-stone-200 bg-stone-50 p-5">
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="h-5 w-5 text-stone-400" />
-          <h3 className="text-base font-semibold text-stone-900">Report Preview</h3>
+          <h3 className="text-base font-semibold text-stone-900">{t('platformAnalytics.reportPreviewTitle', 'Report Preview')}</h3>
         </div>
         <div className="space-y-3">
           <div className="rounded-lg bg-white p-4 border border-stone-200">
-            <p className="text-sm font-medium text-stone-900">{formData.name || 'Untitled Report'}</p>
+            <p className="text-sm font-medium text-stone-900">{formData.name || t('platformAnalytics.untitledReport', 'Untitled Report')}</p>
             <p className="text-xs text-stone-500 mt-1">
               {categoryOptions.find(c => c.value === formData.category)?.label} • {formData.format.toUpperCase()}
             </p>
             <p className="text-xs text-stone-500 mt-2">
-              {formData.dateRange.from.toLocaleDateString()} - {formData.dateRange.to.toLocaleDateString()}
+              {formData.dateRange.from.toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US')} - {formData.dateRange.to.toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US')}
             </p>
           </div>
           <div className="text-center py-8 text-stone-400 text-sm">
-            Preview will appear here
+            {t('platformAnalytics.previewWillAppear', 'Preview will appear here')}
           </div>
         </div>
       </div>

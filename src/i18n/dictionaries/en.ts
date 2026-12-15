@@ -1,5 +1,6 @@
 import { studentAuthEn } from "./studentAuth.en";
 import { platformOpsEn } from "./platformOps.en";
+import { platformCoreEn } from "./platformCore.en";
 
 export const enDictionary = {
   common: {
@@ -259,4 +260,5 @@ export const enDictionary = {
   },
   ...studentAuthEn,
   ...platformOpsEn,
+  ...platformCoreEn,
 };

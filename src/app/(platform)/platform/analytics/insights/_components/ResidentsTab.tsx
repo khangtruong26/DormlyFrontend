@@ -18,7 +18,7 @@ const CustomTooltip = ({ active, payload, label, t }: any) => {
     return (
       <div className="rounded-lg border border-stone-200 bg-white p-2 shadow-md">
         <p className="text-xs font-semibold text-stone-900">{label}</p>
-        <p className="text-sm font-semibold text-stone-900">{payload[0].value} {t("platform.activeResidents", "residents")}</p>
+        <p className="text-sm font-semibold text-stone-900">{payload[0].value} {t("platformAnalytics.residentsUnit", "residents")}</p>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export function ResidentsTab() {
   }
 
   if (error || !data) {
-    return <AnalyticsErrorState message={error || 'Unable to load resident analytics.'} onRetry={loadData} />;
+    return <AnalyticsErrorState message={error || t("platformAnalytics.unableToLoadResidents", "Unable to load resident analytics.")} onRetry={loadData} />;
   }
 
   const totalStudents = data.byBlock.reduce((acc, d) => acc + d.students, 0);
@@ -93,7 +93,7 @@ export function ResidentsTab() {
           <Building2 className="h-5 w-5 text-stone-500" />
           <h3 className="text-base font-semibold text-stone-900">{t("platform.byBlock", "Students Distribution by Building Block")}</h3>
           <span className="text-sm text-stone-400 ml-auto">
-            {t("common.total", "Total")}: {totalStudents} {t("platform.activeResidents", "students")}
+            {t("platformAnalytics.totalLabel", "Total")}: {totalStudents} {t("platformAnalytics.studentsUnit", "students")}
           </span>
         </div>
         <ResponsiveContainer width="100%" height={280}>
@@ -153,15 +153,15 @@ export function ResidentsTab() {
       </div>
       
       {/* Row 5: Resident Insights */}
-      <SmartInsights insights={getResidentInsights()} title={t("platform.residentAnalytics", "Resident Insights")} />
+      <SmartInsights insights={getResidentInsights(t)} title={t("platform.residentAnalytics", "Resident Insights")} />
     </div>
   );
 }
 
-function getResidentInsights() {
+function getResidentInsights(t: (path: string, fallback?: string) => string) {
   return [
-    { id: '1', text: 'Engineering and Technology majors account for the highest proportion of residents.', type: 'positive' as const },
-    { id: '2', text: 'Building room occupancy density maintains an optimal balance across all wings.', type: 'positive' as const },
-    { id: '3', text: 'Resident identity verification completion rate stands at 98% via official identity cards.', type: 'neutral' as const },
+    { id: '1', text: t('platformAnalytics.insightRes1', 'Engineering and Technology majors account for the highest proportion of residents.'), type: 'positive' as const },
+    { id: '2', text: t('platformAnalytics.insightRes2', 'Building room occupancy density maintains an optimal balance across all wings.'), type: 'positive' as const },
+    { id: '3', text: t('platformAnalytics.insightRes3', 'Resident identity verification completion rate stands at 98% via official identity cards.'), type: 'neutral' as const },
   ];
 }

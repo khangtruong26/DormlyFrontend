@@ -44,13 +44,13 @@ export function OperationsTab() {
     return (
       <div className="flex items-center justify-center py-24 gap-3 text-stone-500">
         <Loader2 className="h-6 w-6 animate-spin text-[#c3a26c]" />
-        <span>{t("common.loading", "Calculating maintenance and operational metrics...")}</span>
+        <span>{t("platformAnalytics.loadingOperations", "Calculating maintenance and operational metrics...")}</span>
       </div>
     );
   }
 
   if (error || !data) {
-    return <AnalyticsErrorState message={error || 'Unable to load operations analytics.'} onRetry={loadData} />;
+    return <AnalyticsErrorState message={error || t("platformAnalytics.unableToLoadOperations", "Unable to load operations analytics.")} onRetry={loadData} />;
   }
 
   const totalTickets = data.statusDistribution.reduce((acc, curr) => acc + curr.value, 0);
@@ -67,7 +67,7 @@ export function OperationsTab() {
       return (
         <div className="rounded-lg border border-stone-200 bg-white p-2 shadow-md">
           <p className="text-xs font-semibold text-stone-900">{label}</p>
-          <p className="text-sm font-semibold text-stone-900">{payload[0].value} {t("student.maintenanceRequests", "tickets")}</p>
+          <p className="text-sm font-semibold text-stone-900">{payload[0].value} {t("platformAnalytics.ticketsUnit", "tickets")}</p>
         </div>
       );
     }
@@ -89,30 +89,30 @@ export function OperationsTab() {
           <p className="text-sm font-semibold text-stone-900 mb-2">{label}</p>
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-stone-600">{t("common.inProgress", "Created")}</span>
-              <span className="font-semibold text-stone-900">{created} {t("student.maintenanceRequests", "tickets")}</span>
+              <span className="text-stone-600">{t("platformAnalytics.createdLabel", "Created")}</span>
+              <span className="font-semibold text-stone-900">{created} {t("platformAnalytics.ticketsUnit", "tickets")}</span>
             </div>
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-stone-600">{t("common.completed", "Resolved")}</span>
-              <span className="font-semibold text-stone-900">{resolved} {t("student.maintenanceRequests", "tickets")}</span>
+              <span className="text-stone-600">{t("platformAnalytics.resolvedLabel", "Resolved")}</span>
+              <span className="font-semibold text-stone-900">{resolved} {t("platformAnalytics.ticketsUnit", "tickets")}</span>
             </div>
             <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-stone-600">TB giải quyết</span>
+              <span className="text-stone-600">{t("platformAnalytics.avgResolutionLabel", "Avg resolution")}</span>
               <span className="font-semibold text-stone-900">
                 {days === null || days === undefined
-                  ? "Chưa đủ dữ liệu."
-                  : `${days.toFixed(1)} ngày`}
+                  ? t("platformAnalytics.insufficientData", "Insufficient data.")
+                  : `${days.toFixed(1)} ${t("platformAnalytics.daysUnit", "days")}`}
               </span>
             </div>
             {gap !== 0 && (
               <div className="mt-2 pt-2 border-t border-stone-100">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-stone-500">{t("common.pending", "Backlog")}</span>
+                  <span className="text-stone-500">{t("platformAnalytics.backlogLabel", "Backlog")}</span>
                   <span className={cn(
                     "font-semibold",
                     gap > 0 ? "text-red-600" : "text-emerald-600"
                   )}>
-                    {gap > 0 ? '+' : ''}{gap} {t("student.maintenanceRequests", "tickets")}
+                    {gap > 0 ? '+' : ''}{gap} {t("platformAnalytics.ticketsUnit", "tickets")}
                   </span>
                 </div>
               </div>
@@ -125,9 +125,9 @@ export function OperationsTab() {
   };
 
   const operationsInsights = [
-    { id: '1', text: t("platform.liveOperations", "Technical maintenance resolution rate reached above 88% within 24 hours of ticket submission."), type: 'positive' as const },
-    { id: '2', text: t("platform.liveOperations", "Electrical and Internet connectivity tickets accounted for the highest request volume."), type: 'neutral' as const },
-    { id: '3', text: t("platform.liveOperations", "Room transfer application workflow processed smoothly with average 1.5 days turnaround."), type: 'positive' as const },
+    { id: '1', text: t("platformAnalytics.insightOps1", "Technical maintenance resolution rate reached above 88% within 24 hours of ticket submission."), type: 'positive' as const },
+    { id: '2', text: t("platformAnalytics.insightOps2", "Electrical and Internet connectivity tickets accounted for the highest request volume."), type: 'neutral' as const },
+    { id: '3', text: t("platformAnalytics.insightOps3", "Room transfer application workflow processed smoothly with average 1.5 days turnaround."), type: 'positive' as const },
   ];
 
   return (
@@ -140,7 +140,7 @@ export function OperationsTab() {
           className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-          {t("common.loading", "Sync API Data")}
+          {t("platformAnalytics.syncApiData", "Sync Data")}
         </button>
       </div>
 
@@ -156,8 +156,8 @@ export function OperationsTab() {
         {/* Left: Tickets by Category */}
         <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="mb-4">
-            <h3 className="text-base font-semibold text-stone-900">{t("platform.maintenance", "Tickets by Incident Category")}</h3>
-            <p className="text-sm text-stone-500 mt-0.5">{t("landing.heroSubtitle", "Distribution of technical & facility service requests")}</p>
+            <h3 className="text-base font-semibold text-stone-900">{t("platformAnalytics.ticketsByCategory", "Tickets by Incident Category")}</h3>
+            <p className="text-sm text-stone-500 mt-0.5">{t("platformAnalytics.ticketsByCategoryDesc", "Distribution of technical & facility service requests")}</p>
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={data.byCategory} margin={{ top: 10, right: 10, left: 0, bottom: 25 }}>
@@ -181,8 +181,8 @@ export function OperationsTab() {
         {/* Right: Ticket Status Distribution */}
         <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="mb-4">
-            <h3 className="text-base font-semibold text-stone-900">{t("common.status", "Ticket Resolution Progress")}</h3>
-            <p className="text-sm text-stone-500 mt-0.5">{t("landing.heroSubtitle", "Breakdown by request handling stages")}</p>
+            <h3 className="text-base font-semibold text-stone-900">{t("platformAnalytics.ticketResolutionProgress", "Ticket Resolution Progress")}</h3>
+            <p className="text-sm text-stone-500 mt-0.5">{t("platformAnalytics.ticketResolutionDesc", "Breakdown by request handling stages")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             <ResponsiveContainer width="100%" height={240}>
@@ -209,9 +209,9 @@ export function OperationsTab() {
               {data.statusDistribution.map((item) => {
                 const percentage = totalTickets > 0 ? Math.round((item.value / totalTickets) * 100) : 0;
                 let statusLabel = item.name;
-                if (item.name === 'Mở mới' || item.name === 'New') statusLabel = t('student.tabOpen', 'New');
-                else if (item.name === 'Đang xử lý' || item.name === 'In Progress') statusLabel = t('common.inProgress', 'In Progress');
-                else if (item.name === 'Đã giải quyết' || item.name === 'Resolved') statusLabel = t('common.completed', 'Resolved');
+                if (item.name === 'Mở mới' || item.name === 'New') statusLabel = t('platformAnalytics.newStatus', 'New');
+                else if (item.name === 'Đang xử lý' || item.name === 'In Progress') statusLabel = t('platformAnalytics.inProgressStatus', 'In Progress');
+                else if (item.name === 'Đã giải quyết' || item.name === 'Resolved') statusLabel = t('platformAnalytics.resolvedStatus', 'Resolved');
 
                 return (
                   <div key={item.name} className="flex items-center justify-between text-sm">
@@ -234,8 +234,8 @@ export function OperationsTab() {
       {/* Row 3: Created vs Resolved Trend */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
         <div className="mb-4">
-          <h3 className="text-base font-semibold text-stone-900">{t("platform.recentActivity", "Monthly Ticket Resolution Efficiency")}</h3>
-          <p className="text-sm text-stone-500 mt-0.5">{t("landing.heroSubtitle", "Volume of incoming vs completed service tickets")}</p>
+          <h3 className="text-base font-semibold text-stone-900">{t("platformAnalytics.monthlyResolutionEfficiency", "Monthly Ticket Resolution Efficiency")}</h3>
+          <p className="text-sm text-stone-500 mt-0.5">{t("platformAnalytics.monthlyResolutionDesc", "Volume of incoming vs completed service tickets")}</p>
         </div>
         <ResponsiveContainer width="100%" height={280}>
           <AreaChart data={createdVsResolvedData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -247,7 +247,7 @@ export function OperationsTab() {
             <Area 
               type="monotone" 
               dataKey="created" 
-              name={t("common.inProgress", "Created")}
+              name={t("platformAnalytics.createdLabel", "Created")}
               stroke="#f59e0b" 
               fill="#f59e0b" 
               fillOpacity={0.15}
@@ -256,7 +256,7 @@ export function OperationsTab() {
             <Area 
               type="monotone" 
               dataKey="resolved" 
-              name={t("common.completed", "Resolved")}
+              name={t("platformAnalytics.resolvedLabel", "Resolved")}
               stroke="#10b981" 
               fill="#10b981" 
               fillOpacity={0.15}

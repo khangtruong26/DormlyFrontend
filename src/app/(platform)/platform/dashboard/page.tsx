@@ -135,41 +135,41 @@ export default function AdminCommandCenter() {
         {
           label: t('platform.activeResidents', 'Active Residents'),
           value: users.length.toLocaleString(),
-          sub: `${assignments.length} ${t('platform.allocateRoom', 'room assignments')}`,
+          sub: `${assignments.length} ${t('platformDashboard.roomAssignmentsCount', 'room assignments')}`,
           icon: Users,
           trend: 'up',
-          trendLabel: `${users.length} ${t('common.active', 'active in system')}`,
+          trendLabel: `${users.length} ${t('platformDashboard.activeInSystem', 'active in system')}`,
         },
         {
           label: t('platform.occupancyRate', 'Occupancy Rate'),
           value: `${computedOccupancy}%`,
-          sub: `${occupiedRoomsAll} / ${totalRoomsAll || 120} ${t('platform.totalRooms', 'rooms occupied')}`,
+          sub: `${occupiedRoomsAll} / ${totalRoomsAll || 120} ${t('platformDashboard.roomsOccupiedCount', 'rooms occupied')}`,
           icon: Home,
           trend: 'neutral',
-          trendLabel: `${loadedBlocks.length} ${t('platform.buildingOverview', 'buildings online')}`,
+          trendLabel: `${loadedBlocks.length} ${t('platformDashboard.buildingsOnline', 'buildings online')}`,
         },
         {
           label: t('platform.pendingRequests', 'Pending Requests'),
           value: openTicketsCount.toString(),
-          sub: `${tickets.length} ${t('common.all', 'total recorded')}`,
+          sub: `${tickets.length} ${t('platformDashboard.totalRecorded', 'total recorded')}`,
           icon: Zap,
           trend: openTicketsCount > 5 ? 'down' : 'up',
-          trendLabel: `${tickets.filter((t) => t.priority === 'CRITICAL' || t.priority === 'HIGH').length} ${t('common.urgent', 'high priority')}`,
+          trendLabel: `${tickets.filter((t) => t.priority === 'CRITICAL' || t.priority === 'HIGH').length} ${t('platformDashboard.highPriority', 'high priority')}`,
         },
         {
-          label: t('student.paymentHistory', 'Billing Collection'),
+          label: t('platformDashboard.billingCollection', 'Billing Collection'),
           value: `${collectionRate}%`,
-          sub: `${paidInvoices} / ${invoices.length} ${t('common.completed', 'invoices settled')}`,
+          sub: `${paidInvoices} / ${invoices.length} ${t('platformDashboard.invoicesSettled', 'invoices settled')}`,
           icon: DollarSign,
           trend: 'up',
-          trendLabel: `${invoices.length} ${t('common.all', 'total invoices')}`,
+          trendLabel: `${invoices.length} ${t('platformDashboard.totalInvoices', 'total invoices')}`,
         },
       ]);
 
       const activities: ActivityItem[] = tickets.map((tItem) => ({
         id: tItem.id,
         title: tItem.title,
-        meta: `${tItem.buildingNodeName || t('platform.buildingOverview', 'Building Node')} • ${tItem.reporterName || t('platform.residents', 'Resident')}`,
+        meta: `${tItem.buildingNodeName || t('platformDashboard.buildingNodeFallback', 'Building Node')} • ${tItem.reporterName || t('platformDashboard.residentFallback', 'Resident')}`,
         time: new Date(tItem.createdAt).toLocaleTimeString(language === 'vi' ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' }),
         icon: Zap,
         iconBg: tItem.priority === 'CRITICAL' ? 'bg-rose-100' : 'bg-amber-100',
@@ -224,7 +224,7 @@ export default function AdminCommandCenter() {
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <h1 className="text-4xl font-semibold leading-[1.02] tracking-tight text-[#28241f] md:text-6xl">
-                  {t('platform.dashboard', 'Residence Overview')}
+                  {t('platformDashboard.residenceOverview', 'Residence Overview')}
                 </h1>
                 <p className="mt-2 text-base text-stone-600">
                   {new Date().toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US', {
@@ -239,17 +239,17 @@ export default function AdminCommandCenter() {
               {/* Global occupancy pill */}
               <div className="flex items-center gap-4 rounded-2xl border border-white/40 bg-white/30 backdrop-blur-sm px-5 py-4 shadow-sm">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">{t('platform.occupancyRate', 'Overall occupancy')}</p>
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">{t('platformDashboard.overallOccupancy', 'Overall occupancy')}</p>
                   <p className="font-mono text-2xl font-semibold text-[#c3a26c] leading-none mt-1">{globalPct}%</p>
                 </div>
                 <div className="h-10 w-px bg-white/40" />
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">{t('platform.totalRooms', 'Total rooms')}</p>
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">{t('platformDashboard.totalRoomsLabel', 'Total rooms')}</p>
                   <p className="font-mono text-2xl font-semibold text-stone-700 leading-none mt-1">{totalRooms}</p>
                 </div>
                 <div className="h-10 w-px bg-white/40" />
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">{t('platform.buildingOverview', 'Buildings')}</p>
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">{t('platformDashboard.buildingsLabel', 'Buildings')}</p>
                   <p className="font-mono text-2xl font-semibold text-stone-700 leading-none mt-1">{blocksData.length}</p>
                 </div>
                 <div className="h-10 w-px bg-white/40" />
@@ -257,7 +257,7 @@ export default function AdminCommandCenter() {
                   type="button"
                   onClick={loadDashboardData}
                   className="p-2 rounded-xl bg-white/40 hover:bg-white/70 transition text-stone-700"
-                  title={t('common.loading', 'Refresh from API')}
+                  title={t('platformDashboard.refreshFromApi', 'Refresh data')}
                 >
                   <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
                 </button>
@@ -275,16 +275,16 @@ export default function AdminCommandCenter() {
                 <div className="flex items-center gap-2">
                   <Building2 className="h-4 w-4 text-stone-500" />
                   <span className="text-xs font-medium uppercase tracking-[0.22em] text-stone-500">
-                    {t('platform.roomManagement', 'Building Map')}
+                    {t('platformDashboard.buildingMap', 'Building Map')}
                   </span>
                 </div>
                 {isLoading ? (
                   <span className="text-xs text-stone-500 flex items-center gap-1">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t('common.loading', 'Loading live data...')}
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t('platformDashboard.loadingLiveData', 'Loading live data...')}
                   </span>
                 ) : (
                   <span className="text-xs text-stone-400">
-                    {t('common.search', 'Click a block to inspect floors')}
+                    {t('platformDashboard.clickBlockHint', 'Click a block to inspect floors')}
                   </span>
                 )}
               </div>
@@ -305,7 +305,7 @@ export default function AdminCommandCenter() {
                 !isLoading && (
                   <div className="rounded-2xl border border-dashed border-stone-300 py-12 text-center text-stone-500 bg-white/20">
                     <Building2 className="mx-auto h-8 w-8 text-stone-400 mb-2" />
-                    <p className="text-sm font-medium">{t('platform.buildingOverview', 'No building nodes found in API.')}</p>
+                    <p className="text-sm font-medium">{t('platformDashboard.noBuildingNodes', 'No building nodes found.')}</p>
                   </div>
                 )
               )}

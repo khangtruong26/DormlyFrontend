@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { X, Sparkles, Loader2, AlertCircle, User, Building2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { StudentAssignment, AvailableRoom } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface AutoAssignModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export function AutoAssignModal({
   onConfirm,
   isProcessing = false,
 }: AutoAssignModalProps) {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   const totalStudents = students.length;
@@ -42,14 +44,14 @@ export function AutoAssignModal({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Sparkles className="h-6 w-6 text-[#c3a26c]" />
-              <h2 className="text-xl font-semibold text-stone-950">Auto Assign</h2>
+              <h2 className="text-xl font-semibold text-stone-950">{t('platformResidents.autoAssignTitle', 'Auto Assign')}</h2>
             </div>
             <button onClick={onClose} className="rounded-full p-1.5 hover:bg-white/50 transition">
               <X className="h-5 w-5 text-stone-500" />
             </button>
           </div>
           <p className="mt-1 text-sm text-stone-500">
-            Bạn có chắc muốn tự động gán phòng cho {totalStudents} sinh viên?
+            {t('platformResidents.autoAssignConfirmDesc', 'Are you sure you want to automatically assign rooms for')} {totalStudents} {t('platformResidents.studentsUnit', 'students')}?
           </p>
         </div>
 
@@ -59,17 +61,17 @@ export function AutoAssignModal({
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-white/40 p-3 text-center">
               <p className="text-2xl font-bold text-stone-900">{totalStudents}</p>
-              <p className="text-xs text-stone-500">Sinh viên</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.studentsUnit', 'Students')}</p>
             </div>
             <div className="rounded-xl bg-white/40 p-3 text-center">
               <p className="text-2xl font-bold text-stone-900">{totalRooms}</p>
-              <p className="text-xs text-stone-500">Chỗ trống</p>
+              <p className="text-xs text-stone-500">{t('platformResidents.availableSlotsLabel', 'Available slots')}</p>
             </div>
           </div>
 
           {/* Student List */}
           <div>
-            <p className="text-sm font-medium text-stone-700 mb-2">Danh sách sinh viên:</p>
+            <p className="text-sm font-medium text-stone-700 mb-2">{t('platformResidents.studentListLabel', 'Student list:')}</p>
             <div className="max-h-40 overflow-y-auto space-y-1">
               {students.map((student) => (
                 <div key={student.id} className="flex items-center gap-2 rounded-lg bg-white/30 px-3 py-2">
@@ -88,7 +90,7 @@ export function AutoAssignModal({
             <div className="rounded-xl bg-red-50/60 border border-red-200/60 p-3 flex items-start gap-2">
               <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-red-700">
-                Không đủ chỗ trống ({totalRooms} chỗ cho {totalStudents} sinh viên)
+                {t('platformResidents.notEnoughSlots', 'Not enough available slots')} ({totalRooms} {t('platformResidents.slotsFor', 'slots for')} {totalStudents} {t('platformResidents.studentsUnit', 'students')})
               </p>
             </div>
           )}
@@ -100,7 +102,7 @@ export function AutoAssignModal({
             onClick={onClose}
             className="rounded-xl border border-stone-300 bg-white/50 px-6 py-2.5 text-sm font-medium text-stone-700 hover:bg-white transition"
           >
-            Hủy
+            {t('common.cancel', 'Cancel')}
           </button>
           <button
             onClick={() => onConfirm(students)}
@@ -115,12 +117,12 @@ export function AutoAssignModal({
             {isProcessing ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Đang gán...
+                {t('platformResidents.assigning', 'Assigning...')}
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                Xác nhận
+                {t('common.confirm', 'Confirm')}
               </>
             )}
           </button>

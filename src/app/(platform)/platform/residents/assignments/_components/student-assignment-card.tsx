@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { StudentAssignment } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface StudentAssignmentCardProps {
   student: StudentAssignment;
@@ -44,6 +45,7 @@ export function StudentAssignmentCard({
   isAssigned = false,
   showActions = true,
 }: StudentAssignmentCardProps) {
+  const { t } = useLanguage();
   const [showRejectReason, setShowRejectReason] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [showConfirmAutoAssign, setShowConfirmAutoAssign] = useState(false);
@@ -69,9 +71,9 @@ export function StudentAssignmentCard({
 
   const getPreferenceLabel = () => {
     if (student.preference === 'friend') {
-      return `Live with: ${student.friendName}`;
+      return `${t('platformResidents.liveWithPrefix', 'Live with:')} ${student.friendName}`;
     }
-    return 'System assignment';
+    return t('platformResidents.systemAssignment', 'System assignment');
   };
 
 
@@ -103,7 +105,7 @@ export function StudentAssignmentCard({
                   {isMissingStudentId && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
                       <AlertCircle className="h-3 w-3" />
-                      Missing ID
+                      {t('platformResidents.missingIdBadge', 'Missing ID')}
                     </span>
                   )}
                 </div>
@@ -111,7 +113,7 @@ export function StudentAssignmentCard({
                   {student.studentId ? (
                     <span className="font-mono">{student.studentId}</span>
                   ) : (
-                    <span className="font-mono text-red-500">No Student ID</span>
+                    <span className="font-mono text-red-500">{t('platformResidents.noStudentId', 'No Student ID')}</span>
                   )}
                   <span className="text-stone-300">•</span>
                   <GraduationCap className="h-3 w-3" />
@@ -123,7 +125,7 @@ export function StudentAssignmentCard({
             </div>
             <div className="flex items-center gap-6 shrink-0">
               <div className="hidden text-right md:block">
-                <p className="text-xs uppercase tracking-[0.14em] text-stone-500">Preference</p>
+                <p className="text-xs uppercase tracking-[0.14em] text-stone-500">{t('platformResidents.preferenceLabel', 'Preference')}</p>
                 <p className="mt-1 text-xs font-medium text-stone-700">{getPreferenceLabel()}</p>
               </div>
               <motion.div animate={{ rotate: isExpanded ? 90 : 0 }} transition={{ duration: 0.3 }}>
@@ -147,42 +149,42 @@ export function StudentAssignmentCard({
                 {/* Student Info Grid */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
-                    <p className="text-xs text-stone-500 flex items-center gap-1"><Mail className="h-3 w-3" /> Email</p>
+                    <p className="text-xs text-stone-500 flex items-center gap-1"><Mail className="h-3 w-3" /> {t('platformResidents.emailLabel', 'Email')}</p>
                     <p className="mt-1 text-sm font-medium text-stone-900">{student.email}</p>
                   </div>
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
-                    <p className="text-xs text-stone-500 flex items-center gap-1"><Phone className="h-3 w-3" /> Phone</p>
+                    <p className="text-xs text-stone-500 flex items-center gap-1"><Phone className="h-3 w-3" /> {t('platformResidents.phoneLabel', 'Phone')}</p>
                     <p className="mt-1 text-sm font-medium text-stone-900">{student.phone}</p>
                   </div>
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
-                    <p className="text-xs text-stone-500 flex items-center gap-1"><Calendar className="h-3 w-3" /> Date of Birth</p>
+                    <p className="text-xs text-stone-500 flex items-center gap-1"><Calendar className="h-3 w-3" /> {t('platformResidents.dobLabel', 'Date of Birth')}</p>
                     <p className="mt-1 text-sm font-medium text-stone-900">{student.dateOfBirth}</p>
                   </div>
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
-                    <p className="text-xs text-stone-500 flex items-center gap-1"><BookOpen className="h-3 w-3" /> Faculty</p>
+                    <p className="text-xs text-stone-500 flex items-center gap-1"><BookOpen className="h-3 w-3" /> {t('platformResidents.facultyLabel', 'Faculty')}</p>
                     <p className="mt-1 text-sm font-medium text-stone-900">{student.faculty}</p>
                   </div>
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
-                    <p className="text-xs text-stone-500">Student ID</p>
+                    <p className="text-xs text-stone-500">{t('platformResidents.studentIdLabel', 'Student ID')}</p>
                     <p className={cn(
                       'mt-1 text-sm font-medium',
                       student.studentId ? 'text-stone-900' : 'text-red-500'
                     )}>
-                      {student.studentId || 'Missing Student ID'}
+                      {student.studentId || t('platformResidents.missingStudentId', 'Missing Student ID')}
                     </p>
                   </div>
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
-                    <p className="text-xs text-stone-500">Academic Year</p>
+                    <p className="text-xs text-stone-500">{t('platformResidents.academicYearLabel', 'Academic Year')}</p>
                     <p className="mt-1 text-sm font-medium text-stone-900">{student.startYear} - {student.endYear}</p>
                   </div>
                   <div className="rounded-lg bg-white/30 px-3 py-2.5">
                     <p className="text-xs text-stone-500 font-medium flex items-center gap-1">
-                      <FileCheck className="h-3.5 w-3.5 text-[#c3a26c]" /> Documents
+                      <FileCheck className="h-3.5 w-3.5 text-[#c3a26c]" /> {t('platformResidents.documentsLabel', 'Documents')}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                         <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                        Citizen ID: Verified
+                        {t('platformResidents.citizenIdVerified', 'Citizen ID: Verified')}
                       </span>
                       <span
                         className={cn(
@@ -195,12 +197,12 @@ export function StudentAssignmentCard({
                         {student.documents?.studentCard ? (
                           <>
                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                            Student Card: Verified
+                            {t('platformResidents.studentCardVerified', 'Student Card: Verified')}
                           </>
                         ) : (
                           <>
                             <Clock className="h-3 w-3 text-amber-600" />
-                            Student Card: Pending
+                            {t('platformResidents.studentCardPending', 'Student Card: Pending')}
                           </>
                         )}
                       </span>
@@ -211,13 +213,13 @@ export function StudentAssignmentCard({
                 {/* Friend Request */}
                 {student.preference === 'friend' && student.friendName && (
                   <div className="rounded-lg bg-emerald-50/50 border border-emerald-200/60 px-3 py-2.5">
-                    <p className="text-xs text-emerald-700 flex items-center gap-1"><UserPlus className="h-3 w-3" /> Friend Request</p>
+                    <p className="text-xs text-emerald-700 flex items-center gap-1"><UserPlus className="h-3 w-3" /> {t('platformResidents.friendRequestLabel', 'Friend Request')}</p>
                     <div className="mt-1 grid grid-cols-2 gap-1 text-sm">
-                      <span><strong>Name:</strong> {student.friendName}</span>
-                      <span><strong>ID:</strong> {student.friendId || 'Not provided'}</span>
-                      <span><strong>Block:</strong> {student.friendBlock}</span>
-                      <span><strong>Floor:</strong> {student.friendFloor}</span>
-                      <span className="col-span-2"><strong>Room:</strong> {student.friendRoom}</span>
+                      <span><strong>{t('platformResidents.nameLabel', 'Name')}:</strong> {student.friendName}</span>
+                      <span><strong>{t('platformResidents.idLabel', 'ID')}:</strong> {student.friendId || t('platformResidents.notProvided', 'Not provided')}</span>
+                      <span><strong>{t('platformResidents.blockLabel', 'Block')}:</strong> {student.friendBlock}</span>
+                      <span><strong>{t('platformResidents.floorLabel', 'Floor')}:</strong> {student.friendFloor}</span>
+                      <span className="col-span-2"><strong>{t('platformResidents.roomLabel', 'Room')}:</strong> {student.friendRoom}</span>
                     </div>
                   </div>
                 )}
@@ -234,7 +236,7 @@ export function StudentAssignmentCard({
                           className="flex-1 rounded-xl bg-[#c3a26c] px-4 py-3 text-sm font-semibold text-white hover:bg-[#b08f5a] transition flex items-center justify-center gap-2"
                         >
                           <Sparkles className="h-4 w-4" />
-                          Auto Assign
+                          {t('platformResidents.autoAssignTitle', 'Auto Assign')}
                         </motion.button>
                         <motion.button
                           whileHover={{ scale: 1.02 }}
@@ -243,7 +245,7 @@ export function StudentAssignmentCard({
                           className="flex-1 rounded-xl border border-stone-300 bg-white/40 px-4 py-3 text-sm font-semibold text-stone-700 hover:bg-white/60 transition flex items-center justify-center gap-2"
                         >
                           <Building2 className="h-4 w-4" />
-                          Manual Assign
+                          {t('platformResidents.manualAssignTitle', 'Manual Assign')}
                         </motion.button>
                         <motion.button
                           whileHover={{ scale: 1.02 }}
@@ -252,14 +254,14 @@ export function StudentAssignmentCard({
                           className="flex-1 rounded-xl border border-red-300 bg-white/40 px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 transition flex items-center justify-center gap-2"
                         >
                           <X className="h-4 w-4" />
-                          Reject
+                          {t('platformResidents.reject', 'Reject')}
                         </motion.button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 rounded-xl bg-emerald-50/50 px-4 py-3">
                         <Check className="h-4 w-4 text-emerald-600" />
                         <span className="text-sm text-emerald-700">
-                          Assigned to <strong>{student.assignedBlock}{student.assignedFloor} - {student.assignedRoom}</strong>
+                          {t('platformResidents.assignedToPrefix', 'Assigned to')} <strong>{student.assignedBlock}{student.assignedFloor} - {student.assignedRoom}</strong>
                         </span>
                       </div>
                     )}
@@ -270,9 +272,9 @@ export function StudentAssignmentCard({
                   <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200/60 px-4 py-3">
                     <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm font-semibold text-red-800">Đơn xếp phòng bị từ chối</p>
+                      <p className="text-sm font-semibold text-red-800">{t('platformResidents.placementRejectedTitle', 'Room assignment rejected')}</p>
                       <p className="text-xs text-red-700 mt-0.5">
-                        <strong>Lý do từ chối:</strong> {student.rejectionReason || 'Chưa cung cấp lý do.'}
+                        <strong>{t('platformResidents.rejectionReasonLabel', 'Rejection reason')}:</strong> {student.rejectionReason || t('platformResidents.noReasonProvided', 'No reason provided.')}
                       </p>
                     </div>
                   </div>
@@ -281,11 +283,11 @@ export function StudentAssignmentCard({
                 {/* Reject Reason Input */}
                 {showRejectReason && !isAssigned && showActions && (
                   <div className="rounded-xl border border-red-200/60 bg-red-50/40 px-4 py-3">
-                    <p className="text-xs font-semibold text-red-700 mb-2">Rejection Reason</p>
+                    <p className="text-xs font-semibold text-red-700 mb-2">{t('platformResidents.rejectionReasonTitle', 'Rejection Reason')}</p>
                     <textarea
                       value={rejectReason}
                       onChange={(e) => setRejectReason(e.target.value)}
-                      placeholder="Enter reason for rejection..."
+                      placeholder={t('platformResidents.enterRejectionPlaceholder', 'Enter reason for rejection...')}
                       className="w-full rounded-lg border border-red-200 bg-white/60 px-3 py-2 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-red-300"
                       rows={2}
                     />
@@ -300,7 +302,7 @@ export function StudentAssignmentCard({
                         }}
                         className="rounded-lg bg-red-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-red-700"
                       >
-                        Confirm Reject
+                        {t('platformResidents.confirmRejectBtn', 'Confirm Reject')}
                       </button>
                       <button
                         onClick={() => {
@@ -309,7 +311,7 @@ export function StudentAssignmentCard({
                         }}
                         className="rounded-lg border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
                       >
-                        Cancel
+                        {t('common.cancel', 'Cancel')}
                       </button>
                     </div>
                   </div>
@@ -320,7 +322,7 @@ export function StudentAssignmentCard({
         </AnimatePresence>
       </motion.div>
 
-      {/* Confirm Auto Assign Modal - English */}
+      {/* Confirm Auto Assign Modal */}
       <AnimatePresence>
         {showConfirmAutoAssign && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
@@ -334,10 +336,10 @@ export function StudentAssignmentCard({
               <div className="bg-gradient-to-r from-[#c3a26c]/20 to-[#c3a26c]/5 px-6 py-5 border-b border-white/40">
                 <div className="flex items-center gap-3">
                   <Sparkles className="h-6 w-6 text-[#c3a26c]" />
-                  <h2 className="text-xl font-semibold text-stone-950">Confirm Auto Assign</h2>
+                  <h2 className="text-xl font-semibold text-stone-950">{t('platformResidents.confirmAutoAssignTitle', 'Confirm Auto Assign')}</h2>
                 </div>
                 <p className="mt-1 text-sm text-stone-500">
-                  Are you sure you want to auto assign <strong>{student.name}</strong> to a room?
+                  {t('platformResidents.confirmAutoAssignQuestion', 'Are you sure you want to auto assign')} <strong>{student.name}</strong> {t('platformResidents.toARoomSuffix', 'to a room?')}
                 </p>
               </div>
 
@@ -346,11 +348,11 @@ export function StudentAssignmentCard({
                 <div className="rounded-xl bg-amber-50/60 border border-amber-200/60 p-4 flex items-start gap-3">
                   <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-medium text-amber-800">This action will:</p>
+                    <p className="text-sm font-medium text-amber-800">{t('platformResidents.thisActionWill', 'This action will:')}</p>
                     <ul className="mt-2 text-sm text-amber-700 space-y-1">
-                      <li>• Assign a room based on student preferences</li>
-                      <li>• Update room occupancy status</li>
-                      <li>• Cannot be undone after confirmation</li>
+                      <li>• {t('platformResidents.autoAssignBullet1', 'Assign a room based on student preferences')}</li>
+                      <li>• {t('platformResidents.autoAssignBullet2', 'Update room occupancy status')}</li>
+                      <li>• {t('platformResidents.autoAssignBullet3', 'Cannot be undone after confirmation')}</li>
                     </ul>
                   </div>
                 </div>
@@ -362,14 +364,14 @@ export function StudentAssignmentCard({
                   onClick={() => setShowConfirmAutoAssign(false)}
                   className="rounded-xl border border-stone-300 bg-white/50 px-6 py-2.5 text-sm font-medium text-stone-700 hover:bg-white transition"
                 >
-                  Cancel
+                  {t('common.cancel', 'Cancel')}
                 </button>
                 <button
                   onClick={confirmAutoAssign}
                   className="rounded-xl bg-[#c3a26c] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#b08f5a] transition flex items-center gap-2"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Confirm
+                  {t('common.confirm', 'Confirm')}
                 </button>
               </div>
             </motion.div>

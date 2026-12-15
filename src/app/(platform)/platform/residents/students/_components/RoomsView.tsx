@@ -6,6 +6,7 @@ import { ChevronLeft, Users, Bed, Crown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Room } from './types';
 import { roomTypes } from './mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface RoomsViewProps {
   rooms: Room[];
@@ -24,6 +25,7 @@ const getRoomIcon = (type: string) => {
 };
 
 export function RoomsView({ rooms, onRoomSelect, onBack }: RoomsViewProps) {
+  const { t } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -36,9 +38,9 @@ export function RoomsView({ rooms, onRoomSelect, onBack }: RoomsViewProps) {
           const roomTypeInfo = roomTypes[room.type];
           const RoomIcon = getRoomIcon(room.type);
           const occupancyText = room.students.length === room.capacity 
-            ? 'Full' 
+            ? t('platformResidents.fullBadge', 'Full')
             : room.students.length === 0 
-              ? 'Empty' 
+              ? t('platformResidents.emptyBadge', 'Empty')
               : `${room.students.length}/${room.capacity}`;
           
           return (
@@ -66,7 +68,7 @@ export function RoomsView({ rooms, onRoomSelect, onBack }: RoomsViewProps) {
               )}>
                 <RoomIcon className={cn("h-4 w-4", roomTypeInfo.color)} />
               </div>
-              <p className="font-semibold text-stone-950 text-base">Room {room.number}</p>
+              <p className="font-semibold text-stone-950 text-base">{t('platformResidents.roomLabel', 'Room')} {room.number}</p>
               <p className="text-xs text-stone-500 mt-0.5">{roomTypeInfo.displayName}</p>
               <div className="mt-2 flex items-center justify-center gap-1">
                 <span className={cn(
@@ -81,7 +83,7 @@ export function RoomsView({ rooms, onRoomSelect, onBack }: RoomsViewProps) {
                 </span>
               </div>
               {room.status === 'maintenance' && (
-                <span className="mt-2 inline-block text-[10px] font-medium text-amber-600">Maintenance</span>
+                <span className="mt-2 inline-block text-[10px] font-medium text-amber-600">{t('platformResidents.maintenanceBadge', 'Maintenance')}</span>
               )}
             </motion.button>
           );
@@ -94,7 +96,7 @@ export function RoomsView({ rooms, onRoomSelect, onBack }: RoomsViewProps) {
           className="flex items-center gap-2 rounded-full border border-white/55 bg-white/32 px-5 py-2.5 text-sm text-stone-600 transition hover:bg-white/45"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to Floors
+          {t('platformResidents.backToFloors', 'Back to Floors')}
         </button>
       </div>
     </motion.div>

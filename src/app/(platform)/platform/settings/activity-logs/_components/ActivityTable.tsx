@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Activity, ChevronLeft, ChevronsLeft, ChevronRight, ChevronsRight, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ActivityLog } from './types';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface ActivityTableProps {
   activities: ActivityLog[];
@@ -14,6 +15,7 @@ interface ActivityTableProps {
 const ITEMS_PER_PAGE = 10;
 
 export function ActivityTable({ activities }: ActivityTableProps) {
+  const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
   
   const totalPages = Math.ceil(activities.length / ITEMS_PER_PAGE);
@@ -32,7 +34,7 @@ export function ActivityTable({ activities }: ActivityTableProps) {
 
   const getStatusBadge = (status?: string) => {
     if (status === 'failed') {
-      return <span className="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full">Failed</span>;
+      return <span className="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{t('platformSettings.statusFailed', 'Failed')}</span>;
     }
     return null;
   };
@@ -55,9 +57,9 @@ export function ActivityTable({ activities }: ActivityTableProps) {
     });
 
     if (dateVN >= todayVN) {
-      return `Today, ${timeString}`;
+      return `${t('platformSettings.todayPrefix', 'Today')}, ${timeString}`;
     } else if (dateVN >= yesterdayVN) {
-      return `Yesterday, ${timeString}`;
+      return `${t('platformSettings.yesterdayPrefix', 'Yesterday')}, ${timeString}`;
     }
 
     return dateVN.toLocaleDateString('en-GB', {
@@ -78,8 +80,8 @@ export function ActivityTable({ activities }: ActivityTableProps) {
         <div className="mb-3 rounded-full bg-white/30 p-3">
           <Eye className="h-6 w-6 text-stone-400" />
         </div>
-        <p className="text-sm font-medium text-stone-500">No activities found</p>
-        <p className="text-xs text-stone-400 mt-1">Try adjusting your filters or search criteria</p>
+        <p className="text-sm font-medium text-stone-500">{t('platformSettings.noActivitiesFound', 'No activities found')}</p>
+        <p className="text-xs text-stone-400 mt-1">{t('platformSettings.tryAdjustingFilters', 'Try adjusting your filters or search criteria')}</p>
       </div>
     );
   }
@@ -90,12 +92,12 @@ export function ActivityTable({ activities }: ActivityTableProps) {
         <table className="w-full">
           <thead className="border-b border-white/40 bg-stone-100/50">
             <tr>
-              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">Time</th>
-              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">User</th>
-              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">Role</th>
-              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">Action</th>
-              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">Module</th>
-              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">Details</th>
+              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">{t('platformSettings.colTime', 'Time')}</th>
+              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">{t('platformSettings.colUser', 'User')}</th>
+              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">{t('platformSettings.colRole', 'Role')}</th>
+              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">{t('platformSettings.colAction', 'Action')}</th>
+              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">{t('platformSettings.colModule', 'Module')}</th>
+              <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3">{t('platformSettings.colDetails', 'Details')}</th>
               <th className="text-left text-xs font-semibold text-stone-600 px-4 py-3"></th>
             </tr>
           </thead>

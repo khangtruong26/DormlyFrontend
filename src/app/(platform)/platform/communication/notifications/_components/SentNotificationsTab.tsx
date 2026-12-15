@@ -8,6 +8,7 @@ import { PriorityBadge } from './PriorityBadge';
 import { Notification } from './types';
 import { notificationService } from '@/services/notificationService';
 import type { NotificationLog } from '@/types/models';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface SentNotificationsTabProps {
   onDuplicate?: (notification: Notification) => void;
@@ -35,6 +36,7 @@ function mapLogToNotification(log: NotificationLog): Notification {
 }
 
 export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotificationsTabProps) {
+  const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [localSearch, setLocalSearch] = useState('');
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -86,7 +88,7 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString(language === 'vi' ? 'vi-VN' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
   return (
@@ -97,7 +99,7 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
             type="text"
-            placeholder="Search sent notifications..."
+            placeholder={t('platformComm.searchSentPlaceholder', 'Search sent notifications...')}
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -113,14 +115,14 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
           onClick={handleSearch}
           className="rounded-xl bg-[#c3a26c] px-4 py-2 text-sm font-medium text-white hover:bg-[#b08f5a] transition"
         >
-          Search
+          {t('platformComm.searchBtn', 'Search')}
         </button>
       </div>
 
       {isLoading && (
         <div className="flex items-center gap-2 text-xs text-stone-500 py-4">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Loading logs from message queue...
+          {t('platformComm.loadingLogs', 'Loading logs from message queue...')}
         </div>
       )}
 
@@ -129,10 +131,10 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
         <table className="w-full text-left text-sm text-stone-700">
           <thead className="border-b border-white/40 bg-white/40 text-xs font-semibold uppercase tracking-wider text-stone-500">
             <tr>
-              <th className="px-5 py-3">Subject & Recipient</th>
-              <th className="px-5 py-3">Delivery</th>
-              <th className="px-5 py-3">Status</th>
-              <th className="px-5 py-3">Timestamp</th>
+              <th className="px-5 py-3">{t('platformComm.colSubjectRecipient', 'Subject & Recipient')}</th>
+              <th className="px-5 py-3">{t('platformComm.colDelivery', 'Delivery')}</th>
+              <th className="px-5 py-3">{t('platformComm.colStatus', 'Status')}</th>
+              <th className="px-5 py-3">{t('platformComm.colTimestamp', 'Timestamp')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/30">
@@ -141,11 +143,11 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
                 <tr key={n.id} className="hover:bg-white/40 transition">
                   <td className="px-5 py-3 font-medium text-stone-900">
                     <div>{n.title}</div>
-                    <div className="text-xs text-stone-500 font-normal">To: {n.createdBy}</div>
+                    <div className="text-xs text-stone-500 font-normal">{t('platformComm.toPrefix', 'To:')} {n.createdBy}</div>
                   </td>
                   <td className="px-5 py-3">
                     <span className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-700 uppercase">
-                      {n.delivery}
+                      {n.delivery === 'email' ? t('platformComm.emailLabel', 'Email') : t('platformComm.inAppLabel', 'In-App')}
                     </span>
                   </td>
                   <td className="px-5 py-3">
@@ -153,7 +155,7 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
                       'inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium',
                       n.status === 'sent' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                     )}>
-                      {n.status.toUpperCase()}
+                      {n.status === 'sent' ? t('platformComm.statusSent', 'SENT') : t('platformComm.statusDraft', 'DRAFT')}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-xs text-stone-500">
@@ -164,7 +166,7 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
             ) : (
               <tr>
                 <td colSpan={4} className="px-5 py-12 text-center text-stone-500">
-                  No notification logs found.
+                  {t('platformComm.noNotificationLogs', 'No notification logs found.')}
                 </td>
               </tr>
             )}
@@ -176,7 +178,7 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
           <span className="text-xs text-stone-500">
-            Page {currentPage} of {totalPages}
+            {t('platformComm.pageLabel', 'Page')} {currentPage} {t('platformComm.ofLabel', 'of')} {totalPages}
           </span>
           <div className="flex items-center gap-1">
             <button

@@ -8,19 +8,12 @@ import { AudienceFilter, Block } from './types';
 import { buildingService } from '@/services/buildingService';
 import { residentService } from '@/services/residentService';
 import type { BuildingNodeResponseDto, ResidentResponseDto } from '@/types/models';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface AudienceSelectProps {
   value: AudienceFilter;
   onChange: (value: AudienceFilter) => void;
 }
-
-const audienceTypes = [
-  { value: 'all', label: 'All Residents', icon: Users, description: 'Send to all residents' },
-  { value: 'block', label: 'Specific Block', icon: Building2, description: 'Select a block' },
-  { value: 'floor', label: 'Specific Floor', icon: Layers, description: 'Select a block and floor' },
-  { value: 'room', label: 'Specific Room', icon: DoorOpen, description: 'Select a block, floor, and room' },
-  { value: 'user', label: 'Specific Resident', icon: User, description: 'Send to a specific resident' },
-];
 
 // Custom Select Component
 function CustomSelect({ value, onChange, options, placeholder }: {
@@ -84,7 +77,16 @@ function CustomSelect({ value, onChange, options, placeholder }: {
 }
 
 export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
+  const { t } = useLanguage();
   const [blocks, setBlocks] = useState<Block[]>([]);
+
+  const audienceTypes = [
+    { value: 'all', label: t('platformComm.audAllLabel', 'All Residents'), icon: Users },
+    { value: 'block', label: t('platformComm.audBlockLabel', 'Specific Block'), icon: Building2 },
+    { value: 'floor', label: t('platformComm.audFloorLabel', 'Specific Floor'), icon: Layers },
+    { value: 'room', label: t('platformComm.audRoomLabel', 'Specific Room'), icon: DoorOpen },
+    { value: 'user', label: t('platformComm.audUserLabel', 'Specific Resident'), icon: User },
+  ];
   const [selectedBlock, setSelectedBlock] = useState<string>('');
   const [selectedFloor, setSelectedFloor] = useState<number>(1);
   const [selectedRoom, setSelectedRoom] = useState<string>('');
@@ -127,25 +129,25 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
     const blockLabel =
       blocks.find((b) => b.id === selectedBlock)?.name ||
       value.value ||
-      'Block';
+      t('platformComm.blockLabel', 'Block');
     switch (value.type) {
-      case 'all': return 'All Residents';
+      case 'all': return t('platformComm.audAllLabel', 'All Residents');
       case 'block': return blockLabel;
       case 'floor': {
         const parts = (value.value || '').split('-');
         const floor = parts[parts.length - 1];
-        return `${blockLabel} • Floor ${floor}`;
+        return `${blockLabel} • ${t('platformComm.floorLabel', 'Floor')} ${floor}`;
       }
       case 'room': {
         const parts = (value.value || '').split('-');
         const room = parts[parts.length - 1];
         const floor = parts[parts.length - 2];
-        return `${blockLabel} • Floor ${floor} • Room ${room}`;
+        return `${blockLabel} • ${t('platformComm.floorLabel', 'Floor')} ${floor} • ${t('platformComm.roomLabel', 'Room')} ${room}`;
       }
       case 'user': {
-        return value.value ? `Resident Email: ${value.value}` : 'Select specific resident';
+        return value.value ? `${t('platformComm.residentEmailPrefix', 'Resident Email:')} ${value.value}` : t('platformComm.selectSpecificResident', 'Select specific resident');
       }
-      default: return 'Select audience';
+      default: return t('platformComm.selectAudience', 'Select audience');
     }
   };
   
@@ -205,11 +207,11 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
   
   const selectedBlockObj = blocks.find(b => b.id === selectedBlock);
   
-  const floorOptions = selectedBlockObj?.floors.map(floor => ({ value: floor.toString(), label: `Floor ${floor}` })) || [];
+  const floorOptions = selectedBlockObj?.floors.map(floor => ({ value: floor.toString(), label: `${t('platformComm.floorLabel', 'Floor')} ${floor}` })) || [];
   const roomOptions = Array.from({ length: 8 }, (_, i) => {
     const roomNum = i + 1;
     const roomNumber = roomNum.toString().padStart(2, '0');
-    return { value: roomNumber, label: `Room ${roomNumber}` };
+    return { value: roomNumber, label: `${t('platformComm.roomLabel', 'Room')} ${roomNumber}` };
   });
 
   const userOptions = userList.map((u) => ({
@@ -247,41 +249,41 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
         <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
           <div className="flex items-center gap-2 mb-3">
             {CurrentIcon && <CurrentIcon className="h-4 w-4 text-stone-500" />}
-            <span className="text-sm font-medium text-stone-700">Selected: {getDisplayText()}</span>
+            <span className="text-sm font-medium text-stone-700">{t('platformComm.selectedPrefix', 'Selected:')} {getDisplayText()}</span>
           </div>
           
           {(value.type === 'block' || value.type === 'floor' || value.type === 'room') && (
             <div className="mb-3">
-              <label className="text-xs font-medium text-stone-500 block mb-1">Block</label>
+              <label className="text-xs font-medium text-stone-500 block mb-1">{t('platformComm.blockLabel', 'Block')}</label>
               <CustomSelect
                 value={selectedBlock}
                 onChange={handleBlockSelect}
                 options={blocks.map(block => ({ value: block.id, label: block.name }))}
-                placeholder="Select block"
+                placeholder={t('platformComm.selectBlockPlaceholder', 'Select block')}
               />
             </div>
           )}
           
           {(value.type === 'floor' || value.type === 'room') && selectedBlockObj && (
             <div className="mb-3">
-              <label className="text-xs font-medium text-stone-500 block mb-1">Floor</label>
+              <label className="text-xs font-medium text-stone-500 block mb-1">{t('platformComm.floorLabel', 'Floor')}</label>
               <CustomSelect
                 value={selectedFloor.toString()}
                 onChange={(val) => handleFloorSelect(parseInt(val))}
                 options={floorOptions}
-                placeholder="Select floor"
+                placeholder={t('platformComm.selectFloorPlaceholder', 'Select floor')}
               />
             </div>
           )}
           
           {value.type === 'room' && (
             <div className="mb-3">
-              <label className="text-xs font-medium text-stone-500 block mb-1">Room</label>
+              <label className="text-xs font-medium text-stone-500 block mb-1">{t('platformComm.roomLabel', 'Room')}</label>
               <CustomSelect
                 value={selectedRoom}
                 onChange={handleRoomSelect}
                 options={roomOptions}
-                placeholder="Select room"
+                placeholder={t('platformComm.selectRoomPlaceholder', 'Select room')}
               />
             </div>
           )}
@@ -289,17 +291,17 @@ export function AudienceSelect({ value, onChange }: AudienceSelectProps) {
           {value.type === 'user' && (
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-medium text-stone-500 block mb-1">Select Resident</label>
+                <label className="text-xs font-medium text-stone-500 block mb-1">{t('platformComm.selectResidentLabel', 'Select Resident')}</label>
                 <CustomSelect
                   value={customEmail}
                   onChange={handleUserSelect}
                   options={userOptions}
-                  placeholder="Select resident student"
+                  placeholder={t('platformComm.selectResidentStudentPlaceholder', 'Select resident student')}
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-stone-500 block mb-1">Or Enter Resident Email</label>
+                <label className="text-xs font-medium text-stone-500 block mb-1">{t('platformComm.orEnterResidentEmail', 'Or Enter Resident Email')}</label>
                 <input
                   type="email"
                   value={customEmail}

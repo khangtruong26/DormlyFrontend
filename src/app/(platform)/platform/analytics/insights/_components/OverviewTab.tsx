@@ -45,22 +45,22 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
     return (
       <div className="flex items-center justify-center py-24 gap-3 text-stone-500">
         <Loader2 className="h-6 w-6 animate-spin text-[#c3a26c]" />
-        <span>{t("common.loading", "Calculating statistics and metrics...")}</span>
+        <span>{t("platformAnalytics.loadingOverview", "Calculating statistics and metrics...")}</span>
       </div>
     );
   }
 
   if (error || !data) {
-    return <AnalyticsErrorState message={error || 'Unable to load overview statistics.'} onRetry={loadData} />;
+    return <AnalyticsErrorState message={error || t("platformAnalytics.unableToLoadOverview", "Unable to load overview statistics.")} onRetry={loadData} />;
   }
 
   // Localize top KPI labels if needed
   const topKpis = data.kpis.slice(0, 4).map((kpi) => {
     let localizedLabel = kpi.label;
-    if (kpi.label === "Total Residents" || kpi.label === "Tổng Sinh viên") localizedLabel = t("platform.totalStudents", "Total Residents");
-    else if (kpi.label === "Occupancy Rate" || kpi.label === "Tỷ lệ Lấp đầy") localizedLabel = t("platform.occupancyRate", "Occupancy Rate");
-    else if (kpi.label === "Pending Maintenance" || kpi.label === "Phiếu Hỗ trợ Đang xử lý") localizedLabel = t("platform.maintenanceTickets", "Active Tickets");
-    else if (kpi.label === "Available Beds" || kpi.label === "Chỗ trống Khả dụng") localizedLabel = t("platform.availableRooms", "Available Beds");
+    if (kpi.label === "Total Residents" || kpi.label === "Tổng Sinh viên") localizedLabel = t("platformAnalytics.kpiTotalResidents", "Total Residents");
+    else if (kpi.label === "Occupancy Rate" || kpi.label === "Tỷ lệ Lấp đầy") localizedLabel = t("platformAnalytics.kpiOccupancyRate", "Occupancy Rate");
+    else if (kpi.label === "Pending Maintenance" || kpi.label === "Phiếu Hỗ trợ Đang xử lý") localizedLabel = t("platformAnalytics.kpiActiveTickets", "Active Tickets");
+    else if (kpi.label === "Available Beds" || kpi.label === "Chỗ trống Khả dụng") localizedLabel = t("platformAnalytics.kpiAvailableBeds", "Available Beds");
 
     return { ...kpi, label: localizedLabel };
   });
@@ -90,7 +90,7 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
           className="flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/40 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-white/60 transition"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
-          {t("common.loading", "Sync API Data")}
+          {t("platformAnalytics.syncApiData", "Sync Data")}
         </button>
       </div>
 
@@ -108,11 +108,11 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
           <div className="mb-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-semibold text-stone-900">{t("platform.occupancyRate", "Occupancy Trend")}</h3>
-                <p className="text-sm text-stone-500 mt-0.5">{t("platform.buildingOverview", "Dormitory occupancy rate over time")}</p>
+                <h3 className="text-base font-semibold text-stone-900">{t("platformAnalytics.occupancyTrendTitle", "Occupancy Trend")}</h3>
+                <p className="text-sm text-stone-500 mt-0.5">{t("platformAnalytics.occupancyTrendDesc", "Dormitory occupancy rate over time")}</p>
               </div>
               <div className="rounded-full bg-emerald-50 px-3 py-1">
-                <span className="text-sm font-semibold text-emerald-700">+{data.occupancyRate}% {t("common.active", "current")}</span>
+                <span className="text-sm font-semibold text-emerald-700">+{data.occupancyRate}% {t("platformAnalytics.currentBadge", "current")}</span>
               </div>
             </div>
           </div>
@@ -154,7 +154,7 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
           </ResponsiveContainer>
           <div className="mt-4 pt-3 border-t border-stone-100">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-stone-500">{t("platform.occupancyRate", "Average Occupancy Rate")}</span>
+              <span className="text-stone-500">{t("platformAnalytics.avgOccupancyRate", "Average Occupancy Rate")}</span>
               <span className="font-semibold text-stone-900">
                 {(data.occupancyTrends.reduce((acc, d) => acc + d.rate, 0) / data.occupancyTrends.length).toFixed(1)}%
               </span>
@@ -167,11 +167,11 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
           <div className="mb-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-semibold text-stone-900">{t("platform.maintenanceTickets", "Ticket Activity")}</h3>
-                <p className="text-sm text-stone-500 mt-0.5">{t("platform.recentActivity", "New requests created vs resolved")}</p>
+                <h3 className="text-base font-semibold text-stone-900">{t("platformAnalytics.ticketActivityTitle", "Ticket Activity")}</h3>
+                <p className="text-sm text-stone-500 mt-0.5">{t("platformAnalytics.ticketActivityDesc", "New requests created vs resolved")}</p>
               </div>
               <div className="rounded-full bg-emerald-50 px-3 py-1">
-                <span className="text-sm font-semibold text-emerald-700">{t("common.completed", "High Resolution Rate")}</span>
+                <span className="text-sm font-semibold text-emerald-700">{t("platformAnalytics.highResolutionRate", "High Resolution Rate")}</span>
               </div>
             </div>
           </div>
@@ -194,14 +194,14 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
               <Tooltip />
               <Bar 
                 dataKey="created" 
-                name={t("common.pending", "Created")} 
+                name={t("platformAnalytics.createdLabel", "Created")} 
                 fill="#c3a26c" 
                 radius={[6, 6, 0, 0]} 
                 barSize={32}
               />
               <Bar 
                 dataKey="resolved" 
-                name={t("common.completed", "Resolved")} 
+                name={t("platformAnalytics.resolvedLabel", "Resolved")} 
                 fill="#a3b8a3" 
                 radius={[6, 6, 0, 0]} 
                 barSize={32}
@@ -211,13 +211,13 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
           <div className="mt-4 pt-3 border-t border-stone-100">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-stone-500">{t("platform.recentActivity", "Total Created")}</span>
+                <span className="text-stone-500">{t("platformAnalytics.totalCreated", "Total Created")}</span>
                 <p className="text-lg font-semibold text-stone-900">
                   {ticketActivityData.reduce((acc, d) => acc + d.created, 0)}
                 </p>
               </div>
               <div>
-                <span className="text-stone-500">{t("common.completed", "Total Resolved")}</span>
+                <span className="text-stone-500">{t("platformAnalytics.totalResolved", "Total Resolved")}</span>
                 <p className="text-lg font-semibold text-stone-900">
                   {ticketActivityData.reduce((acc, d) => acc + d.resolved, 0)}
                 </p>
@@ -232,11 +232,11 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
         <div className="mb-5">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h3 className="text-base font-semibold text-stone-900">{t("platform.buildingOverview", "Room & Bed Allocation Status")}</h3>
-              <p className="text-sm text-stone-500 mt-0.5">{t("platform.buildingOverview", "Dormitory accommodation distribution")}</p>
+              <h3 className="text-base font-semibold text-stone-900">{t("platformAnalytics.roomAllocationStatus", "Room & Bed Allocation Status")}</h3>
+              <p className="text-sm text-stone-500 mt-0.5">{t("platformAnalytics.roomAllocationDesc", "Dormitory accommodation distribution")}</p>
             </div>
             <div className="rounded-full bg-amber-50 px-3 py-1">
-              <span className="text-sm font-semibold text-amber-700">{occupancyRate}% {t("common.active", "Occupied")}</span>
+              <span className="text-sm font-semibold text-amber-700">{occupancyRate}% {t("platformAnalytics.occupiedBadge", "Occupied")}</span>
             </div>
           </div>
         </div>
@@ -280,7 +280,7 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
                     </div>
                     <div className="text-right">
                       <span className="text-base font-semibold text-stone-900">{item.value}</span>
-                      <span className="text-xs text-stone-400 ml-1">{t("student.utilities", "beds")}</span>
+                      <span className="text-xs text-stone-400 ml-1">{t("platformAnalytics.bedsUnit", "beds")}</span>
                       <span className="text-xs text-stone-400 ml-2">({percentage}%)</span>
                     </div>
                   </div>
@@ -296,11 +296,11 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
             
             <div className="pt-4 mt-4 border-t border-stone-100 grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-stone-500">{t("platform.availableRooms", "Total Capacity (Beds)")}</p>
-                <p className="text-xl font-semibold text-stone-900">{totalBeds} <span className="text-sm font-normal text-stone-500">{t("student.utilities", "beds")}</span></p>
+                <p className="text-xs text-stone-500">{t("platformAnalytics.totalCapacityBeds", "Total Capacity (Beds)")}</p>
+                <p className="text-xl font-semibold text-stone-900">{totalBeds} <span className="text-sm font-normal text-stone-500">{t("platformAnalytics.bedsUnit", "beds")}</span></p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-stone-500">{t("platform.occupancyRate", "Current Occupancy Rate")}</p>
+                <p className="text-xs text-stone-500">{t("platformAnalytics.currentOccupancyRate", "Current Occupancy Rate")}</p>
                 <p className="text-xl font-semibold text-emerald-600">{occupancyRate}%</p>
               </div>
             </div>
@@ -309,16 +309,16 @@ export function OverviewTab({ dateRange }: { dateRange?: DateRange }) {
       </div>
       
       {/* Row 4: AI Operational Insights */}
-      <SmartInsights insights={getOverviewInsights(data, t)} title={t("platform.quickActions", "AI Operational Insights")} />
+      <SmartInsights insights={getOverviewInsights(data, t)} title={t("platformAnalytics.aiOperationalInsights", "AI Operational Insights")} />
     </div>
   );
 }
 
 function getOverviewInsights(data: AnalyticsOverviewResult, t: (path: string, fallback?: string) => string) {
   return [
-    { id: '1', text: `${t("platform.occupancyRate", "Total occupancy rate reaches")} ${data.occupancyRate}%. ${data.availableBeds} ${t("platform.availableRooms", "available beds ready for placement.")}`, type: 'positive' as const },
-    { id: '2', text: `${data.activeTickets} ${t("platform.maintenanceTickets", "active maintenance tickets currently in progress.")}`, type: 'neutral' as const },
-    { id: '3', text: t("common.systemNormal", "Room transfer requests and new resident onboarding are running smoothly."), type: 'positive' as const },
-    { id: '4', text: t("common.operationalUpdates", "Recommended periodic maintenance for building electrical systems."), type: 'neutral' as const },
+    { id: '1', text: `${t("platformAnalytics.insightOverview1Prefix", "Total occupancy rate reaches")} ${data.occupancyRate}%. ${data.availableBeds} ${t("platformAnalytics.insightOverview1Suffix", "available beds ready for placement.")}`, type: 'positive' as const },
+    { id: '2', text: `${data.activeTickets} ${t("platformAnalytics.insightOverview2Suffix", "active maintenance tickets currently in progress.")}`, type: 'neutral' as const },
+    { id: '3', text: t("platformAnalytics.insightOverview3", "Room transfer requests and new resident onboarding are running smoothly."), type: 'positive' as const },
+    { id: '4', text: t("platformAnalytics.insightOverview4", "Recommended periodic maintenance for building electrical systems."), type: 'neutral' as const },
   ];
 }

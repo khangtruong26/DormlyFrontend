@@ -36,11 +36,11 @@ export function AdminOnlyGuard({ children }: { children: React.ReactNode }) {
             <ShieldAlert className="h-7 w-7" />
           </div>
           <h2 className="text-xl font-semibold text-stone-900">
-            {t("common.accessDenied", "Admin Access Required")}
+            {t("platformShell.accessDenied", "Admin Access Required")}
           </h2>
           <p className="mt-2 text-sm text-stone-600">
             {t(
-              "common.adminOnlyDesc",
+              "platformShell.adminOnlyDesc",
               "You do not have permission to view this page. Only system administrators can access this area."
             )}
           </p>
@@ -49,7 +49,7 @@ export function AdminOnlyGuard({ children }: { children: React.ReactNode }) {
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"
           >
             <ArrowLeft className="h-4 w-4" />
-            {t("common.backToDashboard", "Back to Dashboard")}
+            {t("platformShell.backToDashboard", "Back to Dashboard")}
           </Link>
         </div>
       </div>
