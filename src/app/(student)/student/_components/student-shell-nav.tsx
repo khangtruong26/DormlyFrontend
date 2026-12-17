@@ -17,7 +17,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LanguageSwitcher } from "@/_components/LanguageSwitcher";
+import { StudentLanguageSwitcher } from "./StudentLanguageSwitcher";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -233,7 +233,7 @@ export function StudentShellNav() {
         {/* Right Section: Language Switcher, Support & Profile */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Language Switcher */}
-          <LanguageSwitcher variant="header" />
+          <StudentLanguageSwitcher />
 
           {/* Support Popover */}
           <Popover>
@@ -316,7 +316,7 @@ export function StudentShellNav() {
             </PopoverTrigger>
             <PopoverContent
               align="end"
-              className="w-80 sm:w-96 border-white/60 bg-[#f3eee6]/95 p-4 text-stone-800 shadow-2xl backdrop-blur-xl max-h-96 overflow-y-auto"
+              className="w-[min(calc(100vw-1.5rem),24rem)] max-h-[min(24rem,70vh)] overflow-y-auto border-white/60 bg-[#f3eee6]/95 p-4 text-stone-800 shadow-2xl backdrop-blur-xl"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-stone-200/80 pb-2">
@@ -388,7 +388,7 @@ export function StudentShellNav() {
                             </span>
                           </div>
                           {n.message && (
-                            <p className="text-xs text-stone-600 leading-snug">{n.message}</p>
+                            <p className="text-xs text-stone-600 leading-snug break-words">{n.message}</p>
                           )}
                           {isIncident && (
                             <p className="text-[10px] font-medium text-[#9d7443]">
@@ -415,13 +415,13 @@ export function StudentShellNav() {
                 variant="ghost"
                 className="h-9 gap-2 rounded-full border border-white/60 bg-white/32 px-2 pr-3 text-stone-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:bg-white/55"
               >
-                <Avatar className="h-7 w-7">
+                <Avatar className="h-7 w-7 shrink-0">
                   <AvatarImage src={`https://ui-avatars.com/api/?name=${encodeURIComponent(studentInfo.name || t('studentNav.residentFallback', 'Student Resident'))}&background=2f2a24&color=d6bd8a&size=64`} alt={studentInfo.name || t('studentNav.residentFallback', 'Student Resident')} />
                   <AvatarFallback className="bg-[#2f2a24] text-xs font-semibold text-[#d6bd8a]">
                     {studentInfo.initials}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-xs font-semibold text-stone-800 hidden sm:inline">
+                <span className="max-w-[120px] truncate text-xs font-semibold text-stone-800 hidden sm:inline">
                   {(studentInfo.name || t('studentNav.residentFallback', 'Student Resident')).split(" ")[0]}
                 </span>
               </Button>
@@ -431,12 +431,12 @@ export function StudentShellNav() {
               className="w-56 border-white/60 bg-[#f3eee6]/95 backdrop-blur-xl"
             >
               <DropdownMenuLabel className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
+                <Avatar className="h-8 w-8 shrink-0">
                   <AvatarFallback className="bg-[#2f2a24] text-xs font-semibold text-[#d6bd8a]">
                     {studentInfo.initials}
                   </AvatarFallback>
                 </Avatar>
-                <div className="truncate">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-stone-800 truncate">
                     {studentInfo.name || t('studentNav.residentFallback', 'Student Resident')}
                   </p>
@@ -472,7 +472,7 @@ export function StudentShellNav() {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-[1.5rem] border border-white/60 bg-[#f7f2ea]/86 p-1.5 shadow-[0_24px_60px_-38px_rgba(38,35,31,0.75),inset_0_1px_0_rgba(255,255,255,0.82)] backdrop-blur-2xl lg:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 rounded-[1.5rem] border border-white/60 bg-[#f7f2ea]/86 p-1.5 shadow-[0_24px_60px_-38px_rgba(38,35,31,0.75),inset_0_1px_0_rgba(255,255,255,0.82)] backdrop-blur-2xl lg:hidden">
         {rawItems.map((item) => {
           const active = isActive(item.defaultLabel, item.href);
           const Icon = item.icon;

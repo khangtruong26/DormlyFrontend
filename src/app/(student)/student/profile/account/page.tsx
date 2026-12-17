@@ -146,11 +146,11 @@ export default function AccountPage() {
             {t("studentProfile.account.subtitle", "Manage your personal information, academic credentials, and residence assignment.")}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleRefresh}
-            className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white/70 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-white transition shadow-sm"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-300 bg-white/70 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-white transition shadow-sm"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             {t("studentProfile.account.syncProfile", "Sync Profile")}
@@ -168,12 +168,12 @@ export default function AccountPage() {
                 <Home className="h-6 w-6" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                     {t("studentProfile.account.activePlacement", "Active Room Placement")}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200/80 px-2 py-0.5 text-xs font-semibold text-emerald-800">
-                    <CheckCircle2 className="h-3 w-3" /> {t("studentProfile.account.contractSigned", "Contract Signed")}
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-200/80 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                    <CheckCircle2 className="h-3 w-3 shrink-0" /> {t("studentProfile.account.contractSigned", "Contract Signed")}
                   </span>
                 </div>
                 <h3 className="text-xl font-bold text-stone-800 mt-0.5">

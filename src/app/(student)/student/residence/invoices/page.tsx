@@ -69,7 +69,7 @@ export default function StudentInvoicesPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
                 {t("studentResidence.invoices.outstandingBalance", "Outstanding Balance")}
               </p>
-              <h2 className="text-3xl font-bold text-stone-900 mt-0.5">
+              <h2 className="text-3xl font-bold tabular-nums text-stone-900 mt-0.5">
                 {totalDue.toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US')} VND
               </h2>
             </div>
@@ -79,7 +79,7 @@ export default function StudentInvoicesPage() {
             <button
               type="button"
               onClick={() => setShowPaymentGuide((prev) => !prev)}
-              className="flex items-center gap-2 rounded-2xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white hover:bg-stone-800 transition shadow-md"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white hover:bg-stone-800 transition shadow-md"
             >
               <CreditCard className="h-4 w-4" />
               {t("studentResidence.invoices.paymentInstructions", "Payment Instructions")}

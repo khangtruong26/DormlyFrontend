@@ -44,20 +44,37 @@ export function RequestFilters({
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1 rounded-xl bg-stone-100 p-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            className={cn(
-              "flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all",
-              activeTab === tab.id ? "bg-white text-[#9d7443] shadow-sm" : "text-stone-500 hover:text-stone-700"
-            )}
-          >
-            {t(tab.key, tab.defaultLabel)}
-            <span className="ml-1 text-xs opacity-60">({tabCounts[tab.id]})</span>
-          </button>
-        ))}
+      <div className="flex flex-col gap-1 rounded-2xl border border-stone-200/60 bg-stone-100/90 p-1.5">
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onTabChange(tab.id)}
+              className={cn(
+                "flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+                active
+                  ? "bg-white text-[#9d7443] shadow-sm"
+                  : "text-stone-600 hover:bg-white/60 hover:text-stone-900"
+              )}
+            >
+              <span className="truncate whitespace-nowrap">
+                {t(tab.key, tab.defaultLabel)}
+              </span>
+              <span
+                className={cn(
+                  "inline-flex min-w-6 shrink-0 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+                  active
+                    ? "bg-amber-100/80 text-[#9d7443]"
+                    : "bg-stone-200/70 text-stone-600"
+                )}
+              >
+                {tabCounts[tab.id]}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="relative">

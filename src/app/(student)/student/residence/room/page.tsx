@@ -291,7 +291,7 @@ export default function StudentRoomPage() {
       {/* Transfer Request Modal */}
       {isTransferModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800 flex items-center gap-2">
                 <ArrowRightLeft className="h-5 w-5 text-[#c3a26c]" />

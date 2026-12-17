@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/_components/ui/button";
-import { LanguageSwitcher } from "@/_components/LanguageSwitcher";
+import { LandingLanguageSwitcher } from "./LandingLanguageSwitcher";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 type NavbarProps = {
@@ -79,21 +79,21 @@ export function Navbar({ variant = "default" }: NavbarProps) {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <LanguageSwitcher variant="header" />
+        <div className="flex shrink-0 items-center gap-2">
+          <LandingLanguageSwitcher />
 
           <Button
             asChild
             variant="ghost"
             size="sm"
-            className="rounded-full border border-stone-300 bg-white/50 px-4 text-stone-700 transition hover:bg-white/80 hover:text-stone-950 sm:inline-flex"
+            className="whitespace-nowrap rounded-full border border-stone-300 bg-white/50 px-3 sm:px-4 text-stone-700 transition hover:bg-white/80 hover:text-stone-950"
           >
             <Link href="/login">{t("landingPages.nav.signIn", "Sign in")}</Link>
           </Button>
           <Button
             asChild
             size="sm"
-            className="rounded-full bg-stone-950 px-4 text-white hover:bg-stone-800 active:scale-[0.98]"
+            className="whitespace-nowrap rounded-full bg-stone-950 px-3 sm:px-4 text-white hover:bg-stone-800 active:scale-[0.98]"
           >
             <Link href="/register">{t("landingPages.nav.requestAccess", "Request access")}</Link>
           </Button>

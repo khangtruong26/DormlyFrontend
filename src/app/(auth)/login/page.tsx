@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LoginForm } from "./_components/login-form";
-import { LanguageSwitcher } from "@/_components/LanguageSwitcher";
+import { AuthLanguageSwitcher } from "../_components/AuthLanguageSwitcher";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 export default function LoginPage() {
@@ -18,7 +18,7 @@ export default function LoginPage() {
         aria-hidden
       />
 
-      <div className="absolute left-6 top-6 z-20">
+      <div className="absolute left-6 top-6 z-20 hidden lg:block">
         <Image
           src="/logo_black.png"
           alt="Dormly"
@@ -30,10 +30,10 @@ export default function LoginPage() {
       </div>
 
       <div className="absolute right-6 top-6 z-20">
-        <LanguageSwitcher variant="header" />
+        <AuthLanguageSwitcher />
       </div>
 
-      <section className="relative z-10 flex min-h-[100dvh] items-center justify-center p-6 lg:ml-auto lg:w-[42%]">
+      <section className="relative z-10 flex min-h-[100dvh] items-center justify-center p-6 pt-20 lg:pt-6 lg:ml-auto lg:w-[42%]">
         <div className="relative w-full max-w-[520px] rounded-[32px] bg-white/80 p-8 shadow-2xl backdrop-blur-sm">
           <header className="mb-8">
             <div className="mb-4 flex justify-center lg:hidden">

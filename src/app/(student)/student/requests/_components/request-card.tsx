@@ -63,45 +63,45 @@ export function RequestCard({ ticket, onClick }: RequestCardProps) {
       className="group cursor-pointer rounded-xl border border-stone-200/70 bg-white p-4 transition-all duration-200 hover:shadow-md"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${category.color}`}>
-              <CategoryIcon className="h-3 w-3" />
+            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${category.color}`}>
+              <CategoryIcon className="h-3 w-3 shrink-0" />
               {t(`studentRequests.categories.${ticket.category}`, category.label)}
             </span>
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.color}`}>
+            <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${status.color}`}>
               {t(`studentRequests.statuses.${ticket.status}`, status.label)}
             </span>
             {overdue && (
-              <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
+              <span className="whitespace-nowrap rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
                 {t("studentRequests.overdue", "Overdue")}
               </span>
             )}
             {ticket.cycleNo && ticket.cycleNo > 1 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                <RefreshCw className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                <RefreshCw className="h-3 w-3 shrink-0" />
                 {t("studentRequests.cycle", "Cycle")} #{ticket.cycleNo}
               </span>
             )}
             {ticket.status === "RESOLVED" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                <Clock className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                <Clock className="h-3 w-3 shrink-0" />
                 {t("studentRequests.awaitingConfirm", "Awaiting confirmation")}
               </span>
             )}
             {ticket.pendingReopenRequest && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
                 {t("studentRequests.pendingReopen", "Reopen pending")}
               </span>
             )}
           </div>
-          <h3 className="mt-2 font-semibold text-stone-900 group-hover:text-[#9d7443] transition">
+          <h3 className="mt-2 break-words font-semibold text-stone-900 group-hover:text-[#9d7443] transition">
             {ticket.title}
           </h3>
           <p className="mt-1 text-xs text-stone-400">{ticket.code}</p>
         </div>
 
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <span className={`flex items-center gap-1 text-xs font-medium ${priority.color}`}>
             <Flag className="h-3 w-3" />
             {t(`studentRequests.priorities.${ticket.priority}`, priority.label)}
