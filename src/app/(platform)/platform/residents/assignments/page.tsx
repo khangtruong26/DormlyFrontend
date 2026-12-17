@@ -17,6 +17,7 @@ import { studentProfileService } from '@/services/studentProfileService';
 import { residentService } from '@/services/residentService';
 import { userService } from '@/services/userService';
 import { userDocumentService } from '@/services/userDocumentService';
+import { getSessionRoleFlags } from '@/lib/roleUtils';
 import { extractPlacementError } from '@/lib/placementErrors';
 import type { ResidentResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto, UserResponseDto } from '@/types/models';
 import { toast } from 'sonner';
@@ -41,11 +42,12 @@ export default function AssignmentsPage() {
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
+      const { isAdmin: hasAdminRole } = getSessionRoleFlags();
       const [assignmentsRes, profilesRes, usersRes, fullUsersRes, nodesRes, groupedDocsRes] = await Promise.allSettled([
         roomAssignmentService.list(),
         studentProfileService.listAllProfiles(),
         residentService.list(),
-        userService.list(),
+        hasAdminRole ? userService.list() : Promise.resolve([] as UserResponseDto[]),
         buildingService.listNodes(),
         userDocumentService.listGroupedByUserId(),
       ]);
