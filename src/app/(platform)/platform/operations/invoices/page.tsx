@@ -345,7 +345,9 @@ export default function AdminInvoicesPage() {
               const studentName = inv.studentName || inv.userName || u?.fullName || t('opsInvoices.residentFallback', 'Student Resident');
               const roomName = inv.roomName || rNode?.name || t('opsInvoices.dormRoomFallback', 'Dorm Room');
               const blockName = inv.blockName || bNode?.name || '';
-              const roomDisplay = blockName ? `${t('opsInvoices.roomPrefix', 'Room')} ${roomName} (${blockName})` : `${t('opsInvoices.roomPrefix', 'Room')} ${roomName}`;
+              const roomDisplay = /^(?:room|phòng)\s+/i.test(roomName)
+                ? (blockName ? `${roomName} (${blockName})` : roomName)
+                : (blockName ? `${t('opsInvoices.roomPrefix', 'Room')} ${roomName} (${blockName})` : `${t('opsInvoices.roomPrefix', 'Room')} ${roomName}`);
 
               const isPaid = inv.status === 'PAID';
 
@@ -354,29 +356,29 @@ export default function AdminInvoicesPage() {
                   key={inv.id}
                   className="rounded-2xl border border-white/60 bg-white/35 backdrop-blur-sm p-4 transition hover:bg-white/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
-                  <div className="flex items-center gap-3.5">
+                  <div className="flex flex-1 min-w-0 items-center gap-3.5">
                     <div className={cn(
-                      'flex h-11 w-11 items-center justify-center rounded-xl font-bold shadow-sm',
+                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-bold shadow-sm',
                       isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
                     )}>
                       <Receipt className="h-5 w-5" />
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-stone-900">
-                        {roomDisplay} &bull; {t('platform.residents', 'Resident')}: {studentName} &bull; {inv.month ? `${t('platform.paymentMonth', 'Month')} ${inv.month}` : ''}
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-stone-900 break-words">
+                        {roomDisplay} &bull; {t('platform.residents', 'Resident')}: {studentName}{inv.month ? ` • ${t('platform.paymentMonth', 'Month')} ${inv.month}` : ''}
                       </h3>
-                      <p className="text-xs text-stone-500 mt-0.5">
+                      <p className="text-xs text-stone-500 mt-0.5 break-words">
                         {t('platform.feeCategory', 'Fee Category')}: {getFeeLabel(inv.feeCategory)} &bull; {inv.notes || t('opsInvoices.residenceInvoiceFallback', 'Residence Invoice')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 shrink-0">
                     <div className="text-right">
-                      <p className="font-bold text-stone-900">{Number(inv.amount || 0).toLocaleString(numFormatLocale)} VND</p>
+                      <p className="font-bold text-stone-900 whitespace-nowrap">{Number(inv.amount || 0).toLocaleString(numFormatLocale)} VND</p>
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
+                          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap',
                           isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                         )}
                       >
@@ -387,9 +389,9 @@ export default function AdminInvoicesPage() {
                     {!isPaid && (
                       <button
                         onClick={() => openConfirmPaymentModal(inv.id)}
-                        className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm"
+                        className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm whitespace-nowrap"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                         {t('platform.markPaid', 'Mark Paid')}
                       </button>
                     )}
@@ -403,7 +405,7 @@ export default function AdminInvoicesPage() {
 
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">{t("platform.createInvoiceTitle", "Create New Invoice")}</h3>
               <button onClick={() => setIsCreateModalOpen(false)} className="rounded-full p-2 text-stone-400 hover:bg-stone-100">
@@ -443,7 +445,7 @@ export default function AdminInvoicesPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-stone-600 mb-1">{t("platform.feeCategory", "Fee Category")}</label>
                   <select
@@ -520,7 +522,7 @@ export default function AdminInvoicesPage() {
 
       {confirmInvoiceId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="text-lg font-bold text-stone-900">
                 {t("platform.confirmPaymentTitle", "Confirm Invoice Payment")}

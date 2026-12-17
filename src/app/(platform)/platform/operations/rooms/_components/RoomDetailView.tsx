@@ -55,7 +55,9 @@ export function RoomDetailView({
                 </p>
                 <div className="flex items-center gap-3 mt-1">
                   <h2 className="text-3xl font-semibold tracking-tight text-stone-950">
-                    {t('opsRooms.roomPrefix', 'Room')} {room.number}
+                    {/^(?:room|phòng)\s+/i.test(room.number)
+                      ? room.number
+                      : `${t('opsRooms.roomPrefix', 'Room')} ${room.number}`}
                   </h2>
                   <span className={cn("rounded-full px-3 py-1 text-xs font-medium", roomTypeInfo.bgColor, roomTypeInfo.color)}>
                     {roomTypeInfo.displayName}

@@ -164,7 +164,7 @@ function CustomDatePicker({ value, onChange, placeholder }: {
       </button>
       
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 z-20 rounded-lg border border-stone-200 bg-white shadow-lg p-4 w-72">
+        <div className="absolute top-full left-0 mt-1 z-20 rounded-lg border border-stone-200 bg-white shadow-lg p-4 w-72">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-stone-700">{t('opsTickets.selectDateTitle', 'Chọn ngày')}</span>
@@ -267,8 +267,8 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
   return (
     <div className="space-y-3">
       {/* Search Row */}
-      <div className="flex gap-2">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap sm:flex-nowrap gap-2">
+        <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
             type="text"
@@ -281,21 +281,21 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
         </div>
         <button
           onClick={handleSearch}
-          className="rounded-lg bg-[#c3a26c] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#b08f5a] flex items-center gap-1.5"
+          className="rounded-lg bg-[#c3a26c] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#b08f5a] flex items-center gap-1.5 whitespace-nowrap"
         >
-          <Search className="h-4 w-4" />
+          <Search className="h-4 w-4 shrink-0" />
           {t('opsTickets.searchBtn', 'Tìm kiếm')}
         </button>
         <button
           onClick={() => setShowAdvanced(!showAdvanced)}
           className={cn(
-            "rounded-lg border px-4 py-2 text-sm font-medium transition flex items-center gap-1.5",
+            "rounded-lg border px-4 py-2 text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap",
             showAdvanced 
               ? "border-[#c3a26c] bg-[#c3a26c]/10 text-[#c3a26c]" 
               : "border-stone-300 bg-stone-100/80 text-stone-600 hover:bg-stone-100"
           )}
         >
-          <SlidersHorizontal className="h-4 w-4" />
+          <SlidersHorizontal className="h-4 w-4 shrink-0" />
           {t('opsTickets.filtersBtn', 'Bộ lọc')}
           {activeFilterCount > 0 && (
             <span className="ml-1 rounded-full bg-[#c3a26c] px-1.5 py-0.5 text-xs text-white">
@@ -306,9 +306,9 @@ export function FilterBar({ filters, onFilterChange, onSearch, searchQuery }: Fi
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
-            className="rounded-lg border border-stone-300 bg-stone-100/80 px-4 py-2 text-sm text-stone-600 transition hover:bg-stone-100 flex items-center gap-1.5"
+            className="rounded-lg border border-stone-300 bg-stone-100/80 px-4 py-2 text-sm text-stone-600 transition hover:bg-stone-100 flex items-center gap-1.5 whitespace-nowrap"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 shrink-0" />
             {t('opsTickets.clearAllBtn', 'Xóa tất cả')}
           </button>
         )}

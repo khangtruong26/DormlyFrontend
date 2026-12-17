@@ -84,10 +84,10 @@ function StartWorkModalContent({
         initial={{ scale: 0.95, y: 16 }}
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.95, y: 16 }}
-        className="relative w-full max-w-md rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
+        className="relative w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-white/50 bg-sky-50/70 px-5 py-4">
+        <div className="flex items-start justify-between border-b border-white/50 bg-sky-50/70 px-5 py-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
               <Play className="h-4 w-4" />
@@ -110,7 +110,7 @@ function StartWorkModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleConfirm} className="p-5 space-y-4">
+        <form onSubmit={handleConfirm} className="p-5 space-y-4 overflow-y-auto">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-stone-800">
@@ -264,10 +264,10 @@ function ResolveTicketModalContent({
         initial={{ scale: 0.95, y: 16 }}
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.95, y: 16 }}
-        className="relative w-full max-w-lg rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
+        className="relative w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-white/50 bg-emerald-50/70 px-5 py-4">
+        <div className="flex items-start justify-between border-b border-white/50 bg-emerald-50/70 px-5 py-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
               <CheckCircle className="h-4 w-4" />
@@ -290,7 +290,7 @@ function ResolveTicketModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleConfirm} className="p-5 space-y-4">
+        <form onSubmit={handleConfirm} className="p-5 space-y-4 overflow-y-auto">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-stone-800">

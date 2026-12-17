@@ -56,7 +56,7 @@ export function RoomDetailModal({
           <button onClick={onClose} className="absolute right-4 top-4 rounded-full p-1.5 text-stone-500 hover:bg-white/50 transition">
             <X className="h-5 w-5" />
           </button>
-          <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center justify-between flex-wrap gap-4 pr-10">
             <div className="flex items-center gap-3">
               <div className={cn("rounded-xl p-2", roomTypeInfo.bgColor)}>
                 <RoomIcon className={cn("h-5 w-5", roomTypeInfo.color)} />
@@ -67,7 +67,7 @@ export function RoomDetailModal({
                 </p>
                 <div className="flex items-center gap-3 mt-1">
                   <h2 className="text-2xl font-semibold tracking-tight text-stone-950">
-                    Room {room.number}
+                    {/^(?:room|phòng)\s+/i.test(room.number) ? room.number : `Room ${room.number}`}
                   </h2>
                   <span className={cn("rounded-full px-3 py-1 text-xs font-medium", roomTypeInfo.bgColor, roomTypeInfo.color)}>
                     {roomTypeInfo.displayName}

@@ -302,17 +302,17 @@ export function IncidentDetailDrawer({
     <div className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-xs">
       <div className="flex h-full w-full max-w-3xl flex-col border-l border-white/60 bg-[#f6f1e9] text-stone-900 shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-stone-200/80 bg-white/60 px-6 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-stone-200/80 bg-white/60 px-6 py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-stone-900 px-2 py-0.5 text-xs font-semibold text-white">
+              <span className="rounded-md bg-stone-900 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
                 {detail?.code ?? "..."}
               </span>
               {detail && (
                 <>
                   <span
                     className={cn(
-                      "rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                      "rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
                       INCIDENT_STATUS_BADGE[detail.status]
                     )}
                   >
@@ -320,22 +320,22 @@ export function IncidentDetailDrawer({
                   </span>
                   <span
                     className={cn(
-                      "rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                      "rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
                       INCIDENT_SEVERITY_BADGE[detail.severity]
                     )}
                   >
                     {t("opsIncidents.drawerSeverityPrefix", "Mức độ:")} {getIncidentSeverityLabel(detail.severity, language)}
                   </span>
                   {detail.updateOverdue && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">
-                      <AlertTriangle className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
+                      <AlertTriangle className="h-3 w-3 shrink-0" />
                       {t("opsIncidents.overdueBadge", "Quá hạn cập nhật")}
                     </span>
                   )}
                 </>
               )}
             </div>
-            <h2 className="mt-1.5 text-lg font-semibold leading-snug text-stone-900">
+            <h2 className="mt-1.5 text-lg font-semibold leading-snug text-stone-900 break-words">
               {detail?.title ?? t("opsIncidents.drawerLoadingTitle", "Đang tải chi tiết sự cố...")}
             </h2>
           </div>
@@ -343,7 +343,7 @@ export function IncidentDetailDrawer({
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/platform/analytics/insights?tab=incidents"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 whitespace-nowrap"
             >
               <BarChart3 className="h-3.5 w-3.5 text-[#c3a26c]" />
               {t("opsIncidents.kpiLink", "Chỉ số KPI Sự cố")}
@@ -770,12 +770,12 @@ export function IncidentDetailDrawer({
             )}
 
             {/* Tabs */}
-            <div className="flex gap-2 border-b border-stone-200 pb-2">
+            <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("updates")}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap",
                   activeTab === "updates"
                     ? "bg-[#2f2a24] text-white"
                     : "bg-white/60 text-stone-600 hover:bg-white"
@@ -787,7 +787,7 @@ export function IncidentDetailDrawer({
                 type="button"
                 onClick={() => setActiveTab("tickets")}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap",
                   activeTab === "tickets"
                     ? "bg-[#2f2a24] text-white"
                     : "bg-white/60 text-stone-600 hover:bg-white"
@@ -799,7 +799,7 @@ export function IncidentDetailDrawer({
                 type="button"
                 onClick={() => setActiveTab("deliveries")}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap",
                   activeTab === "deliveries"
                     ? "bg-[#2f2a24] text-white"
                     : "bg-white/60 text-stone-600 hover:bg-white"
@@ -1203,7 +1203,7 @@ export function IncidentDetailDrawer({
 
                 <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
+                    <thead className="border-b border-stone-200 bg-stone-50 text-stone-600 whitespace-nowrap">
                       <tr>
                         <th className="px-3 py-2">{t("opsIncidents.colResident", "Cư dân")}</th>
                         <th className="px-3 py-2">{t("opsIncidents.colRoom", "Phòng")}</th>
@@ -1213,7 +1213,7 @@ export function IncidentDetailDrawer({
                         <th className="px-3 py-2">{t("opsIncidents.colSentAt", "Thời gian gửi")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100">
+                    <tbody className="divide-y divide-stone-100 whitespace-nowrap">
                       {deliveries.length === 0 ? (
                         <tr>
                           <td

@@ -40,9 +40,12 @@ export function RoomsView({ floor, blockName, onRoomSelect, onBack, onAddRoom }:
         </motion.button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {floor.rooms.map((room, idx) => {
           const roomTypeInfo = roomTypes[room.type];
+          const roomLabel = /^(?:room|phòng)\s+/i.test(room.number)
+            ? room.number
+            : `${t('opsRooms.roomPrefix', 'Room')} ${room.number}`;
           
           return (
             <motion.button
@@ -54,17 +57,17 @@ export function RoomsView({ floor, blockName, onRoomSelect, onBack, onAddRoom }:
               whileTap={{ scale: 0.98 }}
               transition={{ delay: idx * 0.01, duration: 0.3 }}
               className={cn(
-                "group rounded-xl border p-3 text-center transition-all duration-300",
+                "group rounded-xl border p-3 text-center transition-all duration-300 overflow-hidden",
                 "border-white/55 bg-white/32 shadow-[inset_0_1px_0_rgba(255,255,255,0.68)] backdrop-blur-xl hover:border-white/70",
                 room.status === 'maintenance' && "bg-amber-50/40",
                 room.status === 'inactive' && "opacity-60"
               )}
             >
-              <p className="font-mono font-semibold text-stone-950 text-base">{t('opsRooms.roomPrefix', 'Room')} {room.number}</p>
-              <p className="mt-1 text-xs text-stone-500">{roomTypeInfo.displayName}</p>
+              <p className="font-mono font-semibold text-stone-950 text-base truncate">{roomLabel}</p>
+              <p className="mt-1 text-xs text-stone-500 truncate">{roomTypeInfo.displayName}</p>
               <div className="mt-2 flex items-center justify-center gap-1 text-xs">
                 <span className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5",
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 whitespace-nowrap",
                   room.students.length === room.capacity ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500"
                 )}>
                   {room.students.length}/{room.capacity} {t('opsRooms.occupiedSuffix', 'occupied')}
