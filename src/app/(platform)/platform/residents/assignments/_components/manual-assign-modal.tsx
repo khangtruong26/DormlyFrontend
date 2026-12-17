@@ -16,6 +16,9 @@ interface ManualAssignModalProps {
   onConfirm: (studentId: string, roomId: string) => void;
 }
 
+// building_nodes.status values that allow assignment (DB seed uses ENABLE).
+const BOOKABLE_STATUSES = new Set(['ENABLE', 'ENABLED', 'ACTIVE', 'AVAILABLE', 'OPEN']);
+
 function normalizeGender(val?: string | null): 'MALE' | 'FEMALE' | 'COED' | null {
   if (!val) return null;
   const upper = val.trim().toUpperCase();
@@ -45,7 +48,7 @@ export function ManualAssignModal({
 
   const getRoomEligibility = (room: AvailableRoom): { eligible: boolean; reason: string | null } => {
     const statusUpper = room.status?.trim().toUpperCase();
-    if (statusUpper && statusUpper !== 'ACTIVE' && statusUpper !== 'AVAILABLE' && statusUpper !== 'OPEN') {
+    if (statusUpper && !BOOKABLE_STATUSES.has(statusUpper)) {
       return {
         eligible: false,
         reason:
@@ -54,8 +57,8 @@ export function ManualAssignModal({
               ? 'Đang bảo trì'
               : 'Under maintenance'
             : language === 'vi'
-              ? 'Phòng không khả dụng'
-              : 'Unavailable',
+              ? 'Phòng ngừng hoạt động'
+              : 'Room inactive',
       };
     }
 
