@@ -71,9 +71,10 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
       </div>
 
       {/* Bảng thông tin - full width, không có stat cards bên phải */}
-      <div className="p-6">
+      <div className="p-6 overflow-x-auto">
+        <div className="min-w-[520px]">
         {/* Table header */}
-        <div className="grid grid-cols-[5rem_1fr_4rem_5rem_5rem] gap-x-4 pb-3 mb-3 border-b-2 border-stone-200">
+        <div className="grid grid-cols-[5.5rem_1fr_4.5rem_5rem_5rem] gap-x-4 pb-3 mb-3 border-b-2 border-stone-200">
           <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600">{t('platformDashboard.colFloor', 'Floor')}</span>
           <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600">{t('platformDashboard.colRoomMap', 'Room Map')}</span>
           <span className="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 text-right">{t('platformDashboard.colOccupied', 'Occupied')}</span>
@@ -94,13 +95,13 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
               <div
                 key={floor.level}
                 className={cn(
-                  "grid grid-cols-[5rem_1fr_4rem_5rem_5rem] gap-x-4 items-center py-3 rounded-lg transition hover:bg-stone-50",
+                  "grid grid-cols-[5.5rem_1fr_4.5rem_5rem_5rem] gap-x-4 items-center py-3 rounded-lg transition hover:bg-stone-50",
                   fi < block.floors.length - 1 && "border-b border-stone-100"
                 )}
               >
                 {/* Floor column */}
                 <div>
-                  <span className="font-mono text-base font-bold text-stone-700">{t('platformDashboard.floorPrefix', 'Floor')} {floor.level}</span>
+                  <span className="whitespace-nowrap font-mono text-base font-bold text-stone-700">{t('platformDashboard.floorPrefix', 'Floor')} {floor.level}</span>
                 </div>
 
                 {/* Room map column */}
@@ -149,6 +150,7 @@ export function BlockDetailPanel({ block, onClose }: BlockDetailPanelProps) {
               </div>
             );
           })}
+        </div>
         </div>
       </div>
 

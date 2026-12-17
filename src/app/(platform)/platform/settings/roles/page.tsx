@@ -505,7 +505,7 @@ function RolesPermissionsContent() {
       {/* User Role Modal */}
       {isUserModalOpen && editingUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="max-h-[90vh] overflow-y-auto w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h3 className="font-bold text-lg text-stone-800">{t("platform.assignUserRoles", "Assign User Roles")}</h3>
@@ -578,7 +578,7 @@ function RolesPermissionsContent() {
       {/* Role Form Modal */}
       {isRoleModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="max-h-[90vh] overflow-y-auto w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">
                 {editingRole ? t("platformSettings.editRoleTitle", "Edit Role") : t("platformSettings.createNewRoleTitle", "Create New Role")}
@@ -662,7 +662,7 @@ function RolesPermissionsContent() {
       {/* Permission Form Modal */}
       {isPermModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="max-h-[90vh] overflow-y-auto w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">
                 {editingPerm ? t("platformSettings.editPermissionTitle", "Edit Permission") : t("platformSettings.addNewPermissionTitle", "Add New Permission")}

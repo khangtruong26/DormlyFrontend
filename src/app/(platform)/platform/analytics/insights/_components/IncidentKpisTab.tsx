@@ -142,7 +142,7 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <div>
             <label className="mb-1 block text-[11px] font-medium text-stone-500">
               {t("platformAnalytics.fromDateUtc7", "From Date (UTC+7)")}
@@ -249,13 +249,13 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
       ) : metrics ? (
         <>
           {/* Row 1: Cohort & Duration KPIs */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-2xl border border-white/60 bg-white/75 p-4 space-y-1">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="flex flex-col justify-between rounded-2xl border border-white/60 bg-white/75 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                <Zap className="h-3.5 w-3.5 text-[#c3a26c]" />
-                {t("platformAnalytics.totalIncidentsInPeriod", "Total Incidents in Period")}
+                <Zap className="h-3.5 w-3.5 shrink-0 text-[#c3a26c]" />
+                <span>{t("platformAnalytics.totalIncidentsInPeriod", "Total Incidents in Period")}</span>
               </div>
-              <p className="text-2xl font-semibold font-mono text-stone-900">
+              <p className="text-2xl font-semibold font-mono tabular-nums text-stone-900">
                 {metrics.incidentCount}
               </p>
               <p className="text-[11px] text-stone-500">
@@ -263,12 +263,20 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/60 bg-white/75 p-4 space-y-1">
+            <div className="flex flex-col justify-between rounded-2xl border border-white/60 bg-white/75 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                <Clock className="h-3.5 w-3.5 text-sky-600" />
-                {t("platformAnalytics.metricFirstNotice", "Detection → First Notice")}
+                <Clock className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+                <span>{t("platformAnalytics.metricFirstNotice", "Detection → First Notice")}</span>
               </div>
-              <p className="text-xl font-semibold font-mono text-stone-900">
+              <p
+                className={cn(
+                  metrics.firstNotice.medianSeconds === null ||
+                    metrics.firstNotice.medianSeconds === undefined ||
+                    Number.isNaN(metrics.firstNotice.medianSeconds)
+                    ? "text-sm font-medium text-stone-500 leading-snug"
+                    : "text-xl font-semibold font-mono tabular-nums text-stone-900"
+                )}
+              >
                 {formatDuration(metrics.firstNotice.medianSeconds)}
               </p>
               <p className="text-[11px] text-stone-500">
@@ -276,12 +284,20 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/60 bg-white/75 p-4 space-y-1">
+            <div className="flex flex-col justify-between rounded-2xl border border-white/60 bg-white/75 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                <Clock className="h-3.5 w-3.5 text-indigo-600" />
-                {t("platformAnalytics.metricCreatedToFirstNotice", "Created → First Notice")}
+                <Clock className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+                <span>{t("platformAnalytics.metricCreatedToFirstNotice", "Created → First Notice")}</span>
               </div>
-              <p className="text-xl font-semibold font-mono text-stone-900">
+              <p
+                className={cn(
+                  metrics.createdToFirstNotice.medianSeconds === null ||
+                    metrics.createdToFirstNotice.medianSeconds === undefined ||
+                    Number.isNaN(metrics.createdToFirstNotice.medianSeconds)
+                    ? "text-sm font-medium text-stone-500 leading-snug"
+                    : "text-xl font-semibold font-mono tabular-nums text-stone-900"
+                )}
+              >
                 {formatDuration(
                   metrics.createdToFirstNotice.medianSeconds
                 )}
@@ -291,12 +307,20 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/60 bg-white/75 p-4 space-y-1">
+            <div className="flex flex-col justify-between rounded-2xl border border-white/60 bg-white/75 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                <Clock className="h-3.5 w-3.5 text-amber-600" />
-                {t("platformAnalytics.metricFirstTicketToNotice", "First Ticket → Notice")}
+                <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <span>{t("platformAnalytics.metricFirstTicketToNotice", "First Ticket → Notice")}</span>
               </div>
-              <p className="text-xl font-semibold font-mono text-stone-900">
+              <p
+                className={cn(
+                  metrics.firstTicketToNotice.medianSeconds === null ||
+                    metrics.firstTicketToNotice.medianSeconds === undefined ||
+                    Number.isNaN(metrics.firstTicketToNotice.medianSeconds)
+                    ? "text-sm font-medium text-stone-500 leading-snug"
+                    : "text-xl font-semibold font-mono tabular-nums text-stone-900"
+                )}
+              >
                 {formatDuration(
                   metrics.firstTicketToNotice.medianSeconds
                 )}
@@ -306,12 +330,20 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/60 bg-white/75 p-4 space-y-1">
+            <div className="flex flex-col justify-between rounded-2xl border border-white/60 bg-white/75 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                <Clock className="h-3.5 w-3.5 text-emerald-600" />
-                {t("platformAnalytics.metricRestore", "Restore Time")}
+                <Clock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                <span>{t("platformAnalytics.metricRestore", "Restore Time")}</span>
               </div>
-              <p className="text-xl font-semibold font-mono text-stone-900">
+              <p
+                className={cn(
+                  metrics.restore.medianSeconds === null ||
+                    metrics.restore.medianSeconds === undefined ||
+                    Number.isNaN(metrics.restore.medianSeconds)
+                    ? "text-sm font-medium text-stone-500 leading-snug"
+                    : "text-xl font-semibold font-mono tabular-nums text-stone-900"
+                )}
+              >
                 {formatDuration(metrics.restore.medianSeconds)}
               </p>
               <p className="text-[11px] text-stone-500">
@@ -333,7 +365,14 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
                   {metrics.updatePromises.eligibleCount} {t("platformAnalytics.metCountSuffix", "met")}
                 </span>
               </div>
-              <p className="text-3xl font-semibold font-mono text-stone-900">
+              <p
+                className={cn(
+                  metrics.updatePromises.rate === null ||
+                    metrics.updatePromises.rate === undefined
+                    ? "text-sm font-medium text-stone-500 leading-snug"
+                    : "text-3xl font-semibold font-mono tabular-nums text-stone-900"
+                )}
+              >
                 {formatPercentRate(metrics.updatePromises.rate, language)}
               </p>
               <div className="flex gap-4 text-xs text-stone-600">
@@ -354,12 +393,20 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
                 {t("platformAnalytics.residentReachTitle", "Resident Reach & Scope (3 Separate Metrics)")}
               </h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-stone-200 bg-white p-3">
+                <div className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-3">
                   <div className="flex items-center gap-1 text-[11px] font-medium text-stone-500">
-                    <Users className="h-3.5 w-3.5 text-amber-600" />
-                    {t("platformAnalytics.affectedResidentsLabel", "Affected Residents")}
+                    <Users className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <span>{t("platformAnalytics.affectedResidentsLabel", "Affected Residents")}</span>
                   </div>
-                  <p className="mt-1 text-xl font-semibold font-mono text-stone-900">
+                  <p
+                    className={cn(
+                      "mt-1",
+                      metrics.affectedResidentCount === null ||
+                        metrics.affectedResidentCount === undefined
+                        ? "text-sm font-medium text-stone-500 leading-snug"
+                        : "text-xl font-semibold font-mono tabular-nums text-stone-900"
+                    )}
+                  >
                     {metrics.affectedResidentCount === null ||
                     metrics.affectedResidentCount === undefined
                       ? t("platformAnalytics.insufficientData", "Insufficient data.")
@@ -449,7 +496,7 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
                   type="button"
                   onClick={() => selectMetric(opt.value)}
                   className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-semibold transition",
+                    "whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition",
                     selectedMetric === opt.value
                       ? "border-[#2f2a24] bg-[#2f2a24] text-white"
                       : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
@@ -473,40 +520,40 @@ export function IncidentKpisTab({ canViewRecords }: IncidentKpisTabProps) {
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-stone-200 bg-stone-50 text-stone-500">
                   <tr>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colIncidentCode", "Incident Code")}</th>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colStatus", "Status")}</th>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colStartAt", "Start")}</th>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colEndOrDue", "End / Due")}</th>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colMeasuredValue", "Measured Value")}</th>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colAffectedResidents", "Affected Residents")}</th>
-                    <th className="px-4 py-2.5">{t("platformAnalytics.colResult", "Result")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colIncidentCode", "Incident Code")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colStatus", "Status")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colStartAt", "Start")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colEndOrDue", "End / Due")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colMeasuredValue", "Measured Value")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colAffectedResidents", "Affected Residents")}</th>
+                    <th className="whitespace-nowrap px-4 py-2.5">{t("platformAnalytics.colResult", "Result")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {records.map((rec, idx) => (
                     <tr key={`${rec.incidentId}-${rec.updateId ?? idx}`}>
-                      <td className="px-4 py-2.5 font-mono font-semibold text-stone-900">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-stone-900">
                         {rec.code}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="whitespace-nowrap px-4 py-2.5">
                         {incidentStatusLabel[rec.status] ?? rec.status}
                       </td>
-                      <td className="px-4 py-2.5 text-stone-600">
+                      <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">
                         {formatTicketDateTime(rec.startAt)}
                       </td>
-                      <td className="px-4 py-2.5 text-stone-600">
+                      <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">
                         {formatTicketDateTime(rec.endAt || rec.dueAt)}
                       </td>
-                      <td className="px-4 py-2.5 font-mono font-semibold">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono font-semibold">
                         {formatDuration(rec.seconds)}
                       </td>
-                      <td className="px-4 py-2.5 font-mono">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono">
                         {rec.affectedResidentCount ?? t("platformAnalytics.insufficientData", "Insufficient data.")}
                       </td>
                       <td className="px-4 py-2.5">
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                            "inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium",
                             rec.included
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-stone-200 text-stone-700"

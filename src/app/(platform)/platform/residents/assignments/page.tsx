@@ -15,14 +15,15 @@ import { roomAssignmentService } from '@/services/roomAssignmentService';
 import { buildingService } from '@/services/buildingService';
 import { studentProfileService } from '@/services/studentProfileService';
 import { residentService } from '@/services/residentService';
+import { userService } from '@/services/userService';
 import { userDocumentService } from '@/services/userDocumentService';
 import { extractPlacementError } from '@/lib/placementErrors';
-import type { ResidentResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto } from '@/types/models';
+import type { ResidentResponseDto, BuildingNodeResponseDto, StudentProfileResponseDto, UserResponseDto } from '@/types/models';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function AssignmentsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<AssignmentTabType>('pending');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -40,19 +41,24 @@ export default function AssignmentsPage() {
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [assignmentsRes, profilesRes, usersRes, nodesRes, groupedDocsRes] = await Promise.allSettled([
+      const [assignmentsRes, profilesRes, usersRes, fullUsersRes, nodesRes, groupedDocsRes] = await Promise.allSettled([
         roomAssignmentService.list(),
         studentProfileService.listAllProfiles(),
         residentService.list(),
+        userService.list(),
         buildingService.listNodes(),
         userDocumentService.listGroupedByUserId(),
       ]);
 
       const users: ResidentResponseDto[] = usersRes.status === 'fulfilled' && usersRes.value ? usersRes.value : [];
+      const fullUsers: UserResponseDto[] = fullUsersRes.status === 'fulfilled' && fullUsersRes.value ? fullUsersRes.value : [];
       const profiles: StudentProfileResponseDto[] = profilesRes.status === 'fulfilled' && profilesRes.value ? profilesRes.value : [];
       const assignments = assignmentsRes.status === 'fulfilled' && assignmentsRes.value ? assignmentsRes.value : [];
       const nodes: BuildingNodeResponseDto[] = nodesRes.status === 'fulfilled' && nodesRes.value ? nodesRes.value : [];
       const groupedDocs = groupedDocsRes.status === 'fulfilled' && groupedDocsRes.value ? groupedDocsRes.value : {};
+
+      const fullUserMap = new Map<string, UserResponseDto>();
+      fullUsers.forEach((fu) => fullUserMap.set(fu.id, fu));
 
       const nodeMap = new Map<string, BuildingNodeResponseDto>();
       nodes.forEach((n) => nodeMap.set(n.id, n));
@@ -76,6 +82,8 @@ export default function AssignmentsPage() {
               capacity: cap,
               currentOccupants: occ,
               availableSlots: Math.max(0, cap - occ),
+              genderPolicy: node.genderPolicy || floorNode?.genderPolicy || blockNode?.genderPolicy,
+              status: node.status,
             });
           }
         }
@@ -94,6 +102,8 @@ export default function AssignmentsPage() {
             capacity: cap,
             currentOccupants: occ,
             availableSlots: Math.max(0, cap - occ),
+            genderPolicy: node.genderPolicy,
+            status: node.status,
           });
         });
       }
@@ -113,16 +123,18 @@ export default function AssignmentsPage() {
 
       assignments.forEach((asg, idx) => {
         const u = userMap.get(asg.userId);
+        const fullU = fullUserMap.get(asg.userId);
         const roomObj = rooms.find((r) => r.id === asg.roomNodeId);
-        const prof = profiles.find((p) => p.id === asg.userId || (u && p.studentCode?.includes(u.email.split('@')[0])));
+        const prof = profiles.find((p) => (p as { userId?: string }).userId === asg.userId || p.id === asg.userId || (u?.studentCode && p.studentCode === u.studentCode));
 
         loadedAssigned.push({
           id: asg.userId,
-          name: u?.fullName || prof?.friendName || `${t("platformResidents.unknownResident", "Unknown Resident")} (${asg.userId.slice(0, 8)})`,
-          studentId: prof?.studentCode || (u ? `SV202${idx + 1}00${idx + 1}` : 'UNKNOWN'),
-          email: u?.email || 'unknown@dormly.edu',
-          phone: u?.phoneNumber || '0901234567',
-          dateOfBirth: u?.dateOfBirth || '2003-05-15',
+          name: u?.fullName || fullU?.fullName || prof?.friendName || `${t("platformResidents.unknownResident", "Unknown Resident")} (${asg.userId.slice(0, 8)})`,
+          studentId: prof?.studentCode || u?.studentCode || (u ? `SV202${idx + 1}00${idx + 1}` : 'UNKNOWN'),
+          email: u?.email || fullU?.email || 'unknown@dormly.edu',
+          phone: u?.phoneNumber || fullU?.phoneNumber || '0901234567',
+          dateOfBirth: u?.dateOfBirth || fullU?.dateOfBirth || '2003-05-15',
+          gender: fullU?.gender,
           startYear: prof?.startYear?.toString() || '2022',
           endYear: prof?.endYear?.toString() || '2026',
           major: prof?.major || 'Information Technology',
@@ -152,7 +164,14 @@ export default function AssignmentsPage() {
 
       users.forEach((u, idx) => {
         if (!assignmentMap.has(u.id)) {
-          const prof = profiles.find((p) => p.id === u.id || p.studentCode?.includes(u.email.split('@')[0])) || profiles[idx % (profiles.length || 1)];
+          const fullU = fullUserMap.get(u.id);
+          const prof = profiles.find(
+            (p) =>
+              (p as { userId?: string }).userId === u.id ||
+              p.id === u.id ||
+              (u.studentCode && p.studentCode === u.studentCode) ||
+              (u.email && p.studentCode?.toLowerCase().includes(u.email.split('@')[0].toLowerCase()))
+          );
           const userDocs = groupedDocs[u.id] || [];
           
           const isCitizenIdApproved = userDocs.some(d => d.documentType === 'CCCD_FRONT' && d.status === 'APPROVED');
@@ -161,11 +180,12 @@ export default function AssignmentsPage() {
 
           const studentObj: StudentAssignment = {
             id: u.id,
-            name: u.fullName || `${t("platformResidents.studentApplicant", "Student Applicant")} ${idx + 1}`,
-            studentId: prof?.studentCode || `SV202${idx + 1}00${idx + 1}`,
+            name: u.fullName || fullU?.fullName || `${t("platformResidents.studentApplicant", "Student Applicant")} ${idx + 1}`,
+            studentId: prof?.studentCode || u.studentCode || `SV202${idx + 1}00${idx + 1}`,
             email: u.email,
-            phone: u.phoneNumber || '0912345678',
-            dateOfBirth: u.dateOfBirth || '2003-02-14',
+            phone: u.phoneNumber || fullU?.phoneNumber || '0912345678',
+            dateOfBirth: u.dateOfBirth || fullU?.dateOfBirth || '2003-02-14',
+            gender: fullU?.gender,
             startYear: prof?.startYear?.toString() || '2023',
             endYear: prof?.endYear?.toString() || '2027',
             major: prof?.major || 'Information Technology',
@@ -198,25 +218,32 @@ export default function AssignmentsPage() {
         }
       });
 
+      // Only include profiles that resolve to a real userId in users/fullUsers to avoid 404 User not found
       profiles.forEach((p, idx) => {
-        const alreadyIncluded = loadedPending.some((s) => s.id === p.id || s.studentId === p.studentCode) ||
-                               loadedAssigned.some((s) => s.id === p.id || s.studentId === p.studentCode) ||
-                               loadedRejected.some((s) => s.id === p.id || s.studentId === p.studentCode);
-        if (!alreadyIncluded && p.id) {
-          const u = userMap.get(p.id);
-          const userDocs = groupedDocs[p.id] || [];
+        const resolvedUserId = (p as { userId?: string }).userId || (userMap.has(p.id) || fullUserMap.has(p.id) ? p.id : undefined);
+        if (!resolvedUserId) return;
+        const u = userMap.get(resolvedUserId);
+        const fullU = fullUserMap.get(resolvedUserId);
+        if (!u && !fullU) return;
+
+        const alreadyIncluded = loadedPending.some((s) => s.id === resolvedUserId || (p.studentCode && s.studentId === p.studentCode)) ||
+                               loadedAssigned.some((s) => s.id === resolvedUserId || (p.studentCode && s.studentId === p.studentCode)) ||
+                               loadedRejected.some((s) => s.id === resolvedUserId || (p.studentCode && s.studentId === p.studentCode));
+        if (!alreadyIncluded) {
+          const userDocs = groupedDocs[resolvedUserId] || [];
           
           const isCitizenIdApproved = userDocs.some(d => d.documentType === 'CCCD_FRONT' && d.status === 'APPROVED');
           const isStudentCardApproved = userDocs.some(d => d.documentType === 'STUDENT_CARD' && d.status === 'APPROVED');
           const rejectedDoc = userDocs.find(d => d.status === 'REJECTED');
 
           const studentObj: StudentAssignment = {
-            id: p.id,
-            name: u?.fullName || p.friendName || `Student Candidate ${idx + 1}`,
-            studentId: p.studentCode || `SV20240${idx + 1}`,
-            email: u?.email || `candidate${idx + 1}@dormly.edu`,
-            phone: u?.phoneNumber || '0934567890',
-            dateOfBirth: u?.dateOfBirth || '2003-07-22',
+            id: resolvedUserId,
+            name: u?.fullName || fullU?.fullName || p.friendName || `Student Candidate ${idx + 1}`,
+            studentId: p.studentCode || u?.studentCode || `SV20240${idx + 1}`,
+            email: u?.email || fullU?.email || `candidate${idx + 1}@dormly.edu`,
+            phone: u?.phoneNumber || fullU?.phoneNumber || '0934567890',
+            dateOfBirth: u?.dateOfBirth || fullU?.dateOfBirth || '2003-07-22',
+            gender: fullU?.gender,
             startYear: p.startYear?.toString() || '2023',
             endYear: p.endYear?.toString() || '2027',
             major: p.major || 'Accounting',
@@ -297,7 +324,7 @@ export default function AssignmentsPage() {
       setExpandedId(null);
     } catch (e: unknown) {
       console.error('Auto assign error:', e);
-      toast.error(extractPlacementError(e, t("platformResidents.autoAssignError", "Auto assignment error")).message);
+      toast.error(extractPlacementError(e, t("platformResidents.autoAssignError", "Auto assignment error"), language).message);
     } finally {
       setIsProcessing(false);
     }
@@ -327,7 +354,7 @@ export default function AssignmentsPage() {
       setExpandedId(null);
     } catch (e: unknown) {
       console.error('Manual assign error:', e);
-      toast.error(extractPlacementError(e, t("platformResidents.manualAssignError", "Manual assignment error")).message);
+      toast.error(extractPlacementError(e, t("platformResidents.manualAssignError", "Manual assignment error"), language).message);
     } finally {
       setIsProcessing(false);
     }
@@ -372,7 +399,7 @@ export default function AssignmentsPage() {
         successCount++;
       } catch (e: unknown) {
         console.error(`Auto assign failed for ${student.name}:`, e);
-        const parsed = extractPlacementError(e, t("platformResidents.autoAssignBatchError", "Auto assign error"));
+        const parsed = extractPlacementError(e, t("platformResidents.autoAssignBatchError", "Auto assign error"), language);
         failReasons.push(`${student.name}: ${parsed.message}`);
       }
     }

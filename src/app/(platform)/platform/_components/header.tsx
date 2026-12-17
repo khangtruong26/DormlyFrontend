@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/_components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/_components/ui/popover';
-import { LanguageSwitcher } from '@/_components/LanguageSwitcher';
+import { PlatformLanguageSwitcher } from './PlatformLanguageSwitcher';
 import { tokenService, decodeJWT } from '@/services/tokenService';
 import { useAuth } from '@/app/(auth)/context/auth-context';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -199,7 +199,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         {/* Right section */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Language Switcher */}
-          <LanguageSwitcher variant="header" />
+          <PlatformLanguageSwitcher />
 
           {/* Notifications Popover */}
           <Popover>
@@ -227,23 +227,23 @@ export function Header({ onMenuClick }: HeaderProps) {
                     type="button"
                     className="w-full px-4 py-3 text-left transition hover:bg-white/40"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-semibold text-stone-800">{notif.title}</p>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <p className="truncate text-xs font-semibold text-stone-800">{notif.title}</p>
                         {notif.urgent && (
-                          <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
                             {t('common.urgent', 'Urgent')}
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-stone-400">{notif.time}</span>
+                      <span className="shrink-0 whitespace-nowrap text-xs text-stone-400">{notif.time}</span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-stone-500">{notif.message}</p>
                   </button>
                 ))}
               </div>
-              <div className="mt-2 px-3 py-2 border-t border-stone-200">
-                <button className="w-full text-center text-xs font-semibold text-[#c3a26c] hover:underline">
+              <div className="border-t border-stone-200/80 px-3 py-2.5">
+                <button type="button" className="w-full text-center text-xs font-semibold text-[#9d7443] hover:underline">
                   {t('common.viewAllNotifications', 'View all notifications')}
                 </button>
               </div>
@@ -263,24 +263,24 @@ export function Header({ onMenuClick }: HeaderProps) {
                     {userData.initials}
                   </AvatarFallback>
                 </Avatar>
-                <span className="hidden text-left md:block">
-                  <span className="block text-sm font-semibold leading-none text-stone-800">
+                <span className="hidden max-w-[140px] text-left md:block">
+                  <span className="block truncate text-sm font-semibold leading-none text-stone-800">
                     {userData.fullName}
                   </span>
-                  <span className="mt-1 block text-xs text-stone-500">{userData.role}</span>
+                  <span className="mt-1 block truncate text-xs text-stone-500">{userData.role}</span>
                 </span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 border-white/60 bg-[#f3eee6]/95 text-stone-800 shadow-2xl backdrop-blur-xl">
-              <DropdownMenuLabel className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
+              <DropdownMenuLabel className="flex items-center gap-2.5">
+                <Avatar className="h-8 w-8 shrink-0">
                   <AvatarFallback className="bg-stone-800 text-xs font-semibold text-stone-100">
                     {userData.initials}
                   </AvatarFallback>
                 </Avatar>
-                <div>
-                  <p className="text-sm font-semibold text-stone-800">{userData.fullName}</p>
-                  <p className="text-xs text-stone-500">{userData.email}</p>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-stone-800">{userData.fullName}</p>
+                  <p className="truncate text-xs font-normal text-stone-500">{userData.email}</p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />

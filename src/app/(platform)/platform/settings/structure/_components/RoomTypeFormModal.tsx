@@ -162,7 +162,7 @@ export function RoomTypeFormModal({ isOpen, roomType, onClose, onSave }: RoomTyp
             initial={{ scale: 0.95, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 20 }}
-            className="relative w-full max-w-2xl rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
+            className="relative max-h-[90vh] overflow-y-auto w-full max-w-2xl rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="bg-gradient-to-r from-[#c3a26c]/20 to-[#c3a26c]/5 px-6 py-4 border-b border-white/40 shrink-0">

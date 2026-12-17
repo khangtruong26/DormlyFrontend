@@ -49,14 +49,14 @@ export function QuickActions({ actions }: QuickActionsProps) {
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-base font-bold text-stone-800 group-hover:text-stone-900 transition leading-none">
+                  <p className="text-base font-bold text-stone-800 group-hover:text-stone-900 transition leading-snug">
                     {labelStr}
                   </p>
                   {action.badgeUrgent && (
-                    <span className="flex h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                    <span className="flex h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse" />
                   )}
                 </div>
-                <p className="text-sm font-medium text-stone-500 truncate mt-1 leading-none">{descStr}</p>
+                <p className="text-sm font-medium text-stone-500 mt-1 leading-snug">{descStr}</p>
               </div>
 
             {action.badge != null && action.badge > 0 && (

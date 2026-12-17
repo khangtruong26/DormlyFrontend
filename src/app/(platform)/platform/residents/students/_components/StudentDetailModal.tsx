@@ -86,7 +86,7 @@ export function StudentDetailModal({ student, onClose, onViewRoom }: StudentDeta
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.95, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-5xl rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
+          className="relative max-h-[90vh] overflow-y-auto w-full max-w-5xl rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}

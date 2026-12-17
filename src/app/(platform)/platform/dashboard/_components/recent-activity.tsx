@@ -17,12 +17,12 @@ export function RecentActivity({ items }: RecentActivityProps) {
       </p>
       <div className="divide-y divide-stone-200">
         {items.map((item) => (
-          <div key={item.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+          <div key={item.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-stone-800 leading-snug">{item.title}</p>
-              <p className="text-xs text-stone-500 mt-1 leading-snug">{item.meta}</p>
+              <p className="text-sm font-semibold text-stone-800 leading-snug break-words">{item.title}</p>
+              <p className="text-xs text-stone-500 mt-1 leading-snug break-words">{item.meta}</p>
             </div>
-            <span className="text-xs font-medium text-stone-400 shrink-0 ml-4 whitespace-nowrap">
+            <span className="text-xs font-medium text-stone-400 shrink-0 whitespace-nowrap pt-0.5">
               {item.time}
             </span>
           </div>

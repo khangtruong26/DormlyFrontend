@@ -492,7 +492,7 @@ export default function DocumentVerificationPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+              className="max-h-[90vh] overflow-y-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
             >
               <h3 className="font-bold text-base text-stone-800 flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
@@ -533,7 +533,7 @@ export default function DocumentVerificationPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
+              className="max-h-[90vh] overflow-y-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4"
             >
               <h3 className="font-bold text-base text-[#26231f] flex items-center gap-2">
                 <XCircle className="h-5 w-5 text-rose-600" />

@@ -56,10 +56,10 @@ export function BlockCard({ block, index, isSelected, onSelect }: BlockCardProps
       )}
 
       {/* Header */}
-      <div className="flex items-start justify-between mb-5 pr-2">
-        <div className="flex items-center gap-3">
+      <div className="flex items-start justify-between gap-2 mb-5 pr-2">
+        <div className="flex min-w-0 items-center gap-3">
           <div className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-200",
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200",
             isSelected
               ? "border-[#c3a26c]/40 bg-[#c3a26c]/15"
               : "border-stone-200 bg-white/60 group-hover:border-stone-300"
@@ -69,9 +69,9 @@ export function BlockCard({ block, index, isSelected, onSelect }: BlockCardProps
               isSelected ? "text-[#c3a26c]" : "text-stone-500 group-hover:text-stone-700"
             )} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-stone-500">{t('platformDashboard.residenceLabel', 'Residence')}</p>
-            <h3 className="text-lg font-bold tracking-tight text-stone-800 leading-tight">{block.name}</h3>
+            <h3 className="text-lg font-bold tracking-tight text-stone-800 leading-tight break-words">{block.name}</h3>
           </div>
         </div>
         <ChevronDown className={cn(

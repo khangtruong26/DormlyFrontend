@@ -202,10 +202,10 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
       )}
     >
       {/* Header */}
-      <div className="flex h-20 items-center justify-between px-5 border-b border-white/45">
+      <div className="flex h-20 shrink-0 items-center justify-between px-5 border-b border-white/45">
         <Link
           href={isManagerOnly ? "/platform/analytics/insights" : "/platform/dashboard"}
-          className={cn("flex items-center gap-3", collapsed && "justify-center")}
+          className={cn("flex items-center gap-3", collapsed && "w-full justify-center")}
         >
           <div className="flex h-11 w-11 items-center justify-center">
             <Image
@@ -240,7 +240,7 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
       </div>
 
       {/* Nav items */}
-      <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-1.5">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-smooth no-scrollbar p-4 space-y-1.5">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);
@@ -322,7 +322,7 @@ export function Sidebar({ onClose, collapsed: propCollapsed, onToggle, isMobile 
       </div>
 
       {/* Footer */}
-      <div className="p-4 border-t border-white/45">
+      <div className="shrink-0 p-4 border-t border-white/45">
         <button
           type="button"
           onClick={() => logout()}
