@@ -102,27 +102,33 @@ export function KpiCard({ data, index }: KpiCardProps) {
     return 'text-stone-500 bg-stone-100';
   };
   
+  const localizedValue = getLocalizedValue(data.value);
+  const isInsufficient =
+    data.value === null ||
+    data.value === undefined ||
+    String(localizedValue).toLowerCase().includes('insufficient data') ||
+    String(localizedValue).toLowerCase().includes('chưa đủ dữ liệu');
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.4 }}
-      className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow"
+      className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md transition-shadow"
     >
-      <p className="text-sm font-medium text-stone-500">{getLocalizedLabel(data.label)}</p>
+      <p className="text-sm font-medium text-stone-500 leading-snug">{getLocalizedLabel(data.label)}</p>
       <div className="mt-2 flex items-baseline justify-between gap-2">
         <span
           className={cn(
-            'font-semibold text-stone-900',
-            data.value === null || data.value === undefined
-              ? 'text-base text-stone-500'
-              : 'text-3xl'
+            isInsufficient
+              ? 'text-sm font-medium text-stone-500 leading-snug'
+              : 'text-3xl font-semibold text-stone-900 tabular-nums'
           )}
         >
-          {getLocalizedValue(data.value)}
+          {localizedValue}
         </span>
         {data.change !== undefined && data.change !== null && (
-          <div className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", getTrendColor())}>
+          <div className={cn("shrink-0 whitespace-nowrap flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", getTrendColor())}>
             {getTrendIcon()}
             <span>{Math.abs(data.change)}%</span>
           </div>

@@ -128,13 +128,14 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
 
       {/* Notifications Table */}
       <div id="notifications-list-top" className="overflow-hidden rounded-2xl border border-white/60 bg-white/30 backdrop-blur-sm">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm text-stone-700">
           <thead className="border-b border-white/40 bg-white/40 text-xs font-semibold uppercase tracking-wider text-stone-500">
             <tr>
-              <th className="px-5 py-3">{t('platformComm.colSubjectRecipient', 'Subject & Recipient')}</th>
-              <th className="px-5 py-3">{t('platformComm.colDelivery', 'Delivery')}</th>
-              <th className="px-5 py-3">{t('platformComm.colStatus', 'Status')}</th>
-              <th className="px-5 py-3">{t('platformComm.colTimestamp', 'Timestamp')}</th>
+              <th className="whitespace-nowrap px-5 py-3">{t('platformComm.colSubjectRecipient', 'Subject & Recipient')}</th>
+              <th className="whitespace-nowrap px-5 py-3">{t('platformComm.colDelivery', 'Delivery')}</th>
+              <th className="whitespace-nowrap px-5 py-3">{t('platformComm.colStatus', 'Status')}</th>
+              <th className="whitespace-nowrap px-5 py-3">{t('platformComm.colTimestamp', 'Timestamp')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/30">
@@ -146,19 +147,19 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
                     <div className="text-xs text-stone-500 font-normal">{t('platformComm.toPrefix', 'To:')} {n.createdBy}</div>
                   </td>
                   <td className="px-5 py-3">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-700 uppercase">
+                    <span className="inline-flex whitespace-nowrap items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-700 uppercase">
                       {n.delivery === 'email' ? t('platformComm.emailLabel', 'Email') : t('platformComm.inAppLabel', 'In-App')}
                     </span>
                   </td>
                   <td className="px-5 py-3">
                     <span className={cn(
-                      'inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium',
+                      'inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium',
                       n.status === 'sent' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                     )}>
                       {n.status === 'sent' ? t('platformComm.statusSent', 'SENT') : t('platformComm.statusDraft', 'DRAFT')}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-xs text-stone-500">
+                  <td className="whitespace-nowrap px-5 py-3 text-xs text-stone-500">
                     {formatDate(n.createdAt)}
                   </td>
                 </tr>
@@ -172,6 +173,7 @@ export function SentNotificationsTab({ onDuplicate, onUseTemplate }: SentNotific
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Pagination */}

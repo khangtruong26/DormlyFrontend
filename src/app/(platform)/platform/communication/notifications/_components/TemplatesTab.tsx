@@ -123,7 +123,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
       {/* Edit Modal */}
       {editingTemplate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm" onClick={() => setEditingTemplate(null)}>
-          <div className="relative w-full max-w-2xl rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-h-[90vh] overflow-y-auto w-full max-w-2xl rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="bg-gradient-to-r from-[#c3a26c]/20 to-[#c3a26c]/5 px-6 py-4 border-b border-white/40">
               <button onClick={() => setEditingTemplate(null)} className="absolute right-4 top-4 rounded-full p-1.5 text-stone-500 hover:bg-white/50 transition">
                 <X className="h-5 w-5" />

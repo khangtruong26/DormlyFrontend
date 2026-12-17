@@ -37,7 +37,7 @@ export function AutoAssignModal({
         initial={{ scale: 0.95, y: 20, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
         exit={{ scale: 0.95, y: 20, opacity: 0 }}
-        className="relative w-full max-w-lg rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
+        className="relative max-h-[90vh] overflow-y-auto w-full max-w-lg rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl"
       >
         {/* Header */}
         <div className="bg-gradient-to-r from-[#c3a26c]/20 to-[#c3a26c]/5 px-6 py-5 border-b border-white/40">

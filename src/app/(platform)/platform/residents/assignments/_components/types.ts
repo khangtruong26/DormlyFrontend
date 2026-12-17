@@ -11,6 +11,7 @@ export interface StudentAssignment {
   email: string;
   phone: string;
   dateOfBirth: string;
+  gender?: string;
   startYear: string;
   endYear: string;
   major: string;
@@ -62,6 +63,8 @@ export interface AvailableRoom {
   capacity: number;
   currentOccupants: number;
   availableSlots: number;
+  genderPolicy?: string;
+  status?: string;
 }
 
 // ============================================================

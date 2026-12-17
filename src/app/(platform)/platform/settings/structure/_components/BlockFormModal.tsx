@@ -175,7 +175,7 @@ export function BlockFormModal({ isOpen, block, onClose, onSave }: BlockFormModa
             initial={{ scale: 0.95, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 20 }}
-            className="relative w-full max-w-lg rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl"
+            className="relative max-h-[90vh] overflow-y-auto w-full max-w-lg rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
