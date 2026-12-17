@@ -67,6 +67,63 @@ export type MapperTranslator = (keyPath: string, defaultText?: string) => string
 
 const defaultMapperT: MapperTranslator = (_k, fallback) => fallback ?? _k;
 
+function parseBuildingNodeLocation(
+  rawNodeName: string | null | undefined,
+  dormFallback: string
+): {
+  blockId: string;
+  blockName: string;
+  floorLevel: number;
+  roomNumber: string;
+} {
+  const nodeName = (rawNodeName || '').trim();
+  if (!nodeName) {
+    return {
+      blockId: '',
+      blockName: dormFallback,
+      floorLevel: 1,
+      roomNumber: '—',
+    };
+  }
+
+  // Strip common prefix words ("Room C201", "Phòng 201", "Floor B3", "Tầng 2", "Block A")
+  const cleaned = nodeName
+    .replace(/^(?:room|phòng|floor|tầng|block|khu|building|tòa)\s+/i, '')
+    .trim();
+
+  // Match patterns like "C201", "B3", "A102"
+  const codeMatch = cleaned.match(/^([A-Za-z]+)\s*(\d+)/);
+  if (codeMatch) {
+    const blockCode = codeMatch[1].toUpperCase();
+    const firstDigit = parseInt(codeMatch[2].charAt(0), 10);
+    return {
+      blockId: blockCode,
+      blockName: `Block ${blockCode}`,
+      floorLevel: Number.isNaN(firstDigit) || firstDigit <= 0 ? 1 : firstDigit,
+      roomNumber: cleaned,
+    };
+  }
+
+  // Numeric-only room/floor like "201"
+  const numMatch = cleaned.match(/^(\d+)/);
+  if (numMatch) {
+    const firstDigit = parseInt(numMatch[1].charAt(0), 10);
+    return {
+      blockId: '',
+      blockName: dormFallback,
+      floorLevel: Number.isNaN(firstDigit) || firstDigit <= 0 ? 1 : firstDigit,
+      roomNumber: cleaned,
+    };
+  }
+
+  return {
+    blockId: '',
+    blockName: dormFallback,
+    floorLevel: 1,
+    roomNumber: cleaned || nodeName,
+  };
+}
+
 export function mapSummaryDtoToTicket(
   dto: TicketSummaryResponseDto,
   t: MapperTranslator = defaultMapperT
@@ -76,9 +133,10 @@ export function mapSummaryDtoToTicket(
   const priority = mapBackendPriorityToUiPriority(dto.priority);
   const creationTime = toIsoString(dto.createdAt);
 
-  const nodeName = dto.buildingNodeName || '';
-  const blockPrefix = nodeName.match(/^([A-Za-z]+)/)?.[1] || nodeName;
-  const floorNum = parseInt(nodeName.replace(/^[A-Za-z]+/, '').charAt(0), 10) || 1;
+  const location = parseBuildingNodeLocation(
+    dto.buildingNodeName,
+    t('opsTickets.mapperDormFallback', 'Ký túc xá')
+  );
   const studentFallback = t('opsTickets.mapperStudentFallback', 'Sinh viên');
 
   return {
@@ -90,10 +148,10 @@ export function mapSummaryDtoToTicket(
     priority,
     status,
     backendStatus: dto.status,
-    blockId: blockPrefix,
-    blockName: blockPrefix ? `Block ${blockPrefix}` : t('opsTickets.mapperDormFallback', 'Ký túc xá'),
-    floorLevel: floorNum,
-    roomNumber: nodeName || '—',
+    blockId: location.blockId,
+    blockName: location.blockName,
+    floorLevel: location.floorLevel,
+    roomNumber: location.roomNumber,
     createdBy: {
       id: dto.reporterId || dto.reporterName || 'resident',
       name: dto.reporterName || studentFallback,
@@ -142,9 +200,10 @@ export function mapDetailDtoToTicket(
   const priority = mapBackendPriorityToUiPriority(dto.priority);
   const creationTime = toIsoString(dto.createdAt);
 
-  const nodeName = dto.buildingNodeName || '';
-  const blockPrefix = nodeName.match(/^([A-Za-z]+)/)?.[1] || '';
-  const floorNum = parseInt(nodeName.replace(/^[A-Za-z]+/, '').charAt(0), 10) || 1;
+  const location = parseBuildingNodeLocation(
+    dto.buildingNodeName,
+    t('opsTickets.mapperDormFallback', 'Ký túc xá')
+  );
   const studentFallback = t('opsTickets.mapperStudentFallback', 'Sinh viên');
   const staffFallback = t('opsTickets.mapperStaffFallback', 'Nhân viên');
   const userFallback = t('opsTickets.mapperUserFallback', 'Người dùng');
@@ -272,10 +331,10 @@ export function mapDetailDtoToTicket(
     priority,
     status,
     backendStatus: dto.status,
-    blockId: blockPrefix,
-    blockName: blockPrefix ? `Block ${blockPrefix}` : nodeName || t('opsTickets.mapperDormFallback', 'Ký túc xá'),
-    floorLevel: floorNum,
-    roomNumber: nodeName || '—',
+    blockId: location.blockId,
+    blockName: location.blockName,
+    floorLevel: location.floorLevel,
+    roomNumber: location.roomNumber,
     createdBy: {
       id: dto.reporterId || 'resident',
       name: dto.reporterName || studentFallback,

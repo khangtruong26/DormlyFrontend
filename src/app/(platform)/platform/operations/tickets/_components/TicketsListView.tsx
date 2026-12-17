@@ -81,19 +81,19 @@ export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps
                   )}
                   <StatusBadge type="status" value={ticket.status} size="sm" />
                   {ticket.cycleNo && ticket.cycleNo > 1 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 border border-amber-200">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 border border-amber-200 whitespace-nowrap">
                       <RefreshCw className="h-3 w-3" />
                       {t('opsTickets.cyclePrefix', 'Chu kỳ #')}{ticket.cycleNo}
                     </span>
                   )}
                   {ticket.pendingReopenRequest && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 border border-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 border border-amber-300 whitespace-nowrap">
                       <RotateCcw className="h-3 w-3" />
                       {t('opsTickets.pendingReopenBadge', 'Chờ duyệt mở lại')}
                     </span>
                   )}
                   {isOverdue(ticket) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 border border-red-200">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 border border-red-200 whitespace-nowrap">
                       <Calendar className="h-3 w-3" />
                       {t('opsTickets.overdueBadge', 'Quá hạn')}
                     </span>
@@ -108,8 +108,11 @@ export function TicketsListView({ tickets, onTicketClick }: TicketsListViewProps
                 <h3 className="mt-1.5 font-medium text-stone-950 text-[15px]">{ticket.title}</h3>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[13px] text-stone-500">
                   <span className="flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {ticket.blockName} • F{ticket.floorLevel} • R{ticket.roomNumber}
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {ticket.blockName} • F{ticket.floorLevel} •{' '}
+                      {/^\d+$/.test(ticket.roomNumber) ? `R${ticket.roomNumber}` : ticket.roomNumber}
+                    </span>
                   </span>
                   <span className="flex items-center gap-1">
                     <User className="h-3.5 w-3.5" />

@@ -151,7 +151,7 @@ export default function PlatformIncidentsPage() {
                 type="button"
                 onClick={() => toggleStatusFilter(statusValue)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition",
+                  "rounded-full border px-3 py-1 text-xs font-medium transition whitespace-nowrap",
                   active
                     ? "border-[#2f2a24] bg-[#2f2a24] text-white"
                     : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
@@ -171,7 +171,7 @@ export default function PlatformIncidentsPage() {
                 type: (e.target.value as IncidentType) || undefined,
               })
             }
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+            className="h-9 rounded-xl border border-stone-300 bg-white px-3 text-xs"
           >
             <option value="">{t("opsIncidents.allTypes", "Tất cả loại sự cố")}</option>
             <option value="ELECTRICITY">{t("opsIncidents.typeElectricity", "Điện")}</option>
@@ -184,7 +184,7 @@ export default function PlatformIncidentsPage() {
             onChange={(e) =>
               updateFilters({ areaNodeId: e.target.value || undefined })
             }
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+            className="h-9 rounded-xl border border-stone-300 bg-white px-3 text-xs"
           >
             <option value="">{t("opsIncidents.allAreas", "Tất cả khu vực")}</option>
             {nodes.map((n) => (
@@ -199,7 +199,7 @@ export default function PlatformIncidentsPage() {
             onChange={(e) =>
               updateFilters({ ownerId: e.target.value || undefined })
             }
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+            className="h-9 rounded-xl border border-stone-300 bg-white px-3 text-xs"
           >
             <option value="">{t("opsIncidents.allOwners", "Tất cả người phụ trách")}</option>
             {owners.map((o) => (
@@ -209,7 +209,7 @@ export default function PlatformIncidentsPage() {
             ))}
           </select>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700">
+          <label className="flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 text-xs font-medium text-stone-700 whitespace-nowrap">
             <input
               type="checkbox"
               checked={Boolean(filters.updateOverdue)}
@@ -218,9 +218,9 @@ export default function PlatformIncidentsPage() {
                   updateOverdue: e.target.checked ? true : undefined,
                 })
               }
-              className="accent-red-600"
+              className="accent-red-600 shrink-0"
             />
-            {t("opsIncidents.onlyOverdue", "Chỉ hiện sự cố quá hạn cập nhật")}
+            <span className="truncate">{t("opsIncidents.onlyOverdue", "Chỉ hiện sự cố quá hạn cập nhật")}</span>
           </label>
         </div>
       </div>
@@ -253,18 +253,18 @@ export default function PlatformIncidentsPage() {
               onClick={() => setSelectedId(inc.id)}
               className="w-full text-left rounded-2xl border border-white/70 bg-white/80 p-4 shadow-xs transition hover:border-[#c3a26c] hover:bg-white"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-stone-900 px-2 py-0.5 text-xs font-semibold text-white">
+                    <span className="rounded-md bg-stone-900 px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
                       {inc.code}
                     </span>
-                    <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">
+                    <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700 whitespace-nowrap">
                       {getIncidentTypeLabel(inc.type, language)}
                     </span>
                     <span
                       className={cn(
-                        "rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                        "rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
                         INCIDENT_STATUS_BADGE[inc.status]
                       )}
                     >
@@ -272,27 +272,27 @@ export default function PlatformIncidentsPage() {
                     </span>
                     <span
                       className={cn(
-                        "rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                        "rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
                         INCIDENT_SEVERITY_BADGE[inc.severity]
                       )}
                     >
                       {getIncidentSeverityLabel(inc.severity, language)}
                     </span>
                     {inc.updateOverdue && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white">
-                        <AlertTriangle className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
+                        <AlertTriangle className="h-3 w-3 shrink-0" />
                         {t("opsIncidents.overdueBadge", "Quá hạn cập nhật")}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-base font-semibold text-stone-900">
+                  <h3 className="text-base font-semibold text-stone-900 break-words">
                     {inc.title}
                   </h3>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-stone-600">
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-stone-400" />
+                      <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" />
                       {inc.areas.map((a) => a.name).join(", ") || "—"}
                     </span>
                     <span>
@@ -301,16 +301,16 @@ export default function PlatformIncidentsPage() {
                         {inc.owner?.fullName || t("opsIncidents.unassigned", "Chưa gán")}
                       </strong>
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Link2 className="h-3.5 w-3.5 text-stone-400" />
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Link2 className="h-3.5 w-3.5 text-stone-400 shrink-0" />
                       {inc.linkedTicketCount} {t("opsIncidents.linkedTicketsSuffix", "phiếu liên kết")}
                     </span>
                   </div>
                 </div>
 
-                <div className="text-right text-xs text-stone-500 space-y-1 shrink-0">
+                <div className="sm:text-right text-xs text-stone-500 space-y-1 shrink-0 whitespace-nowrap">
                   <div className="inline-flex items-center gap-1 font-medium text-stone-700">
-                    <Clock className="h-3.5 w-3.5 text-stone-400" />
+                    <Clock className="h-3.5 w-3.5 text-stone-400 shrink-0" />
                     {t("opsIncidents.nextUpdateLabel", "Hẹn cập nhật:")} {formatTicketDateTime(inc.nextUpdateDueAt)}
                   </div>
                   <div>{t("opsIncidents.createdAtLabel", "Khởi tạo:")} {formatTicketDateTime(inc.createdAt)}</div>

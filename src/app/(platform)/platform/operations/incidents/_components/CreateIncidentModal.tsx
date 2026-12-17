@@ -173,8 +173,8 @@ export function CreateIncidentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/60 bg-[#f6f1e9] p-6 text-stone-900 shadow-2xl">
-        <div className="mb-5 flex items-center justify-between border-b border-stone-200 pb-3">
+      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/60 bg-[#f6f1e9] text-stone-900 shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-stone-200 bg-white/50 px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold">
               {t("opsIncidents.modalCreateTitle", "Khởi tạo sự cố hệ thống")}
@@ -192,7 +192,7 @@ export function CreateIncidentModal({
           </button>
         </div>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 overflow-y-auto p-6 space-y-4 overscroll-contain">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium text-stone-700">
@@ -320,16 +320,16 @@ export function CreateIncidentModal({
             )}
 
             {preview && (
-              <div className="flex flex-wrap items-center gap-4 rounded-lg bg-amber-50/90 border border-amber-200 px-3 py-2 text-xs text-amber-900">
-                <span className="inline-flex items-center gap-1 font-medium">
-                  <DoorOpen className="h-3.5 w-3.5" />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
+                <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap">
+                  <DoorOpen className="h-3.5 w-3.5 shrink-0" />
                   {preview.roomCount} {t("opsIncidents.previewRoomsSuffix", "phòng cấu hình")}
                 </span>
-                <span className="inline-flex items-center gap-1 font-semibold">
-                  <Users className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap">
+                  <Users className="h-3.5 w-3.5 shrink-0" />
                   {preview.recipientCount} {t("opsIncidents.previewRecipientsSuffix", "cư dân dự kiến nhận thông báo")}
                 </span>
-                <span className="text-amber-700">
+                <span className="text-amber-700 break-words">
                   ({preview.areas.map((a) => a.name).join(", ")})
                 </span>
               </div>

@@ -147,15 +147,15 @@ function BoardCard({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-xl border border-white/60 bg-white/75 p-3.5 shadow-xs transition hover:bg-white hover:shadow-md active:scale-[0.99] space-y-2.5"
+      className="w-full text-left rounded-xl border border-white/60 bg-white/75 p-3.5 shadow-xs transition hover:bg-white hover:shadow-md active:scale-[0.99] space-y-2.5 overflow-hidden"
     >
       <div className="flex items-center justify-between gap-1.5 flex-wrap">
-        <span className="font-mono text-[11px] font-semibold text-stone-500">
+        <span className="font-mono text-[11px] font-semibold text-stone-500 truncate">
           {item.code || item.id.slice(0, 8).toUpperCase()}
         </span>
         <span
           className={cn(
-            'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+            'rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0',
             priorityStyle.className
           )}
         >
@@ -163,31 +163,31 @@ function BoardCard({
         </span>
       </div>
 
-      <h4 className="text-sm font-semibold text-stone-900 line-clamp-2 leading-snug">
+      <h4 className="text-sm font-semibold text-stone-900 line-clamp-2 leading-snug break-words">
         {item.title}
       </h4>
 
       <div className="flex flex-wrap gap-1.5">
         {item.cycleNo && item.cycleNo > 1 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
-            <RefreshCw className="h-2.5 w-2.5" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900 whitespace-nowrap">
+            <RefreshCw className="h-2.5 w-2.5 shrink-0" />
             {t('opsTickets.cyclePrefix', 'Chu kỳ #')}{item.cycleNo}
           </span>
         )}
         {item.pendingReopenRequest && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-semibold text-amber-950">
-            <RotateCcw className="h-2.5 w-2.5" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-semibold text-amber-950 whitespace-nowrap">
+            <RotateCcw className="h-2.5 w-2.5 shrink-0" />
             {t('opsTickets.pendingReopenBadge', 'Xin mở lại')}
           </span>
         )}
         {item.needsReassignment && item.status === 'OPEN' && (
-          <span className="rounded-full bg-stone-200/90 px-2 py-0.5 text-[10px] font-medium text-stone-700">
+          <span className="rounded-full bg-stone-200/90 px-2 py-0.5 text-[10px] font-medium text-stone-700 whitespace-nowrap">
             {t('opsTickets.unassignedBadge', 'Chưa phân công')}
           </span>
         )}
         {isOverdue && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
-            <AlertTriangle className="h-2.5 w-2.5" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700 whitespace-nowrap">
+            <AlertTriangle className="h-2.5 w-2.5 shrink-0" />
             {t('opsTickets.overdueBadge', 'Quá hạn')}
           </span>
         )}
@@ -270,11 +270,11 @@ export function TicketsBoardView({
       )}
 
       {loading && totalCount === 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5">
+        <div className="flex gap-3.5 overflow-x-auto pb-3 items-start">
           {BOARD_COLUMNS.map((col) => (
             <div
               key={col.status}
-              className="rounded-2xl border border-white/50 bg-white/35 p-3 space-y-3 animate-pulse"
+              className="w-[272px] sm:w-[285px] xl:flex-1 xl:min-w-[245px] shrink-0 rounded-2xl border border-white/50 bg-white/35 p-3 space-y-3 animate-pulse"
             >
               <div className="h-10 rounded-xl bg-white/60" />
               <div className="h-28 rounded-xl bg-white/50" />
@@ -283,7 +283,7 @@ export function TicketsBoardView({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5 items-start">
+        <div className="flex gap-3.5 overflow-x-auto pb-3 items-start">
           {BOARD_COLUMNS.map((col) => {
             const items = board[col.status] ?? [];
             const Icon = col.icon;
@@ -292,7 +292,7 @@ export function TicketsBoardView({
               <div
                 key={col.status}
                 className={cn(
-                  'rounded-2xl border border-white/55 border-t-4 bg-white/35 backdrop-blur-sm overflow-hidden flex flex-col max-h-[70vh]',
+                  'w-[272px] sm:w-[285px] xl:flex-1 xl:min-w-[245px] shrink-0 rounded-2xl border border-white/55 border-t-4 bg-white/35 backdrop-blur-sm overflow-hidden flex flex-col max-h-[70vh]',
                   col.accentClass
                 )}
               >

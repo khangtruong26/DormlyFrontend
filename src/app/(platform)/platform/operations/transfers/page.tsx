@@ -282,14 +282,14 @@ export default function AdminTransfersPage() {
 
         {/* Filter bar */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/60 bg-white/35 p-4 backdrop-blur-sm shadow-sm">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => setFilterStatus(status)}
                 className={cn(
-                  'rounded-xl px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition',
+                  'rounded-xl px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap',
                   filterStatus === status
                     ? 'bg-[#c3a26c] text-white shadow-sm'
                     : 'bg-white/40 text-stone-600 hover:bg-white/70'
@@ -306,7 +306,7 @@ export default function AdminTransfersPage() {
             ))}
           </div>
 
-          <div className="relative min-w-[240px]">
+          <div className="relative min-w-[240px] flex-1 sm:flex-initial">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
             <input
               type="text"
@@ -347,18 +347,18 @@ export default function AdminTransfersPage() {
                   key={req.id}
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/60 bg-white/40 p-4 backdrop-blur-sm shadow-sm hover:border-[#c3a26c]/60 transition"
                 >
-                  <div className="flex items-start gap-3">
+                  <div className="flex flex-1 min-w-0 items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#c3a26c]/10 text-[#c3a26c]">
                       <ArrowLeftRight className="h-6 w-6" />
                     </div>
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-stone-800 text-base">
                           {u?.fullName || `${t("opsTransfers.unknownResident", "Cư dân không xác định")} (${req.userId.slice(0, 8)})`}
                         </span>
                         <span
                           className={cn(
-                            'px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider',
+                            'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap',
                             req.status === 'APPROVED' && 'bg-emerald-100 text-emerald-800',
                             req.status === 'REJECTED' && 'bg-rose-100 text-rose-800',
                             req.status === 'PENDING' && 'bg-amber-100 text-amber-800'
@@ -373,7 +373,7 @@ export default function AdminTransfersPage() {
                         {isApproved && (
                           <span
                             className={cn(
-                              'px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide',
+                              'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap',
                               req.executionStatus === 'MOVED' && 'bg-sky-100 text-sky-800',
                               req.executionStatus === 'FAILED' && 'bg-rose-100 text-rose-800',
                               (!req.executionStatus || req.executionStatus === 'WAITING') && 'bg-amber-100 text-amber-800'
@@ -390,16 +390,25 @@ export default function AdminTransfersPage() {
                       
                       {/* Preferred Room display */}
                       <div className="flex items-center gap-2 text-xs font-medium text-[#c3a26c]">
-                        <Home className="h-3.5 w-3.5" />
-                        <span>{t("opsTransfers.targetRoomLabel", "Phòng đích:")} <strong className="text-stone-900">{preferredRoom ? `${t("opsTransfers.roomPrefix", "Phòng")} ${preferredRoom}` : t("opsTransfers.noTargetRoom", "Chưa chọn phòng đích")}</strong></span>
+                        <Home className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {t("opsTransfers.targetRoomLabel", "Phòng đích:")}{' '}
+                          <strong className="text-stone-900">
+                            {preferredRoom
+                              ? /^(?:room|phòng)\s+/i.test(preferredRoom)
+                                ? preferredRoom
+                                : `${t("opsTransfers.roomPrefix", "Phòng")} ${preferredRoom}`
+                              : t("opsTransfers.noTargetRoom", "Chưa chọn phòng đích")}
+                          </strong>
+                        </span>
                       </div>
 
-                      <p className="text-xs text-stone-600 max-w-xl">
+                      <p className="text-xs text-stone-600 max-w-xl break-words">
                         {t("opsTransfers.reasonLabel", "Lý do:")} <span className="text-stone-800 font-medium">{req.reason || t("opsTransfers.noReason", "Không có lý do cụ thể")}</span>
                       </p>
 
                       {req.executionStatus === 'FAILED' && (req.failureReason || req.failureCode) && (
-                        <div className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50/90 px-2.5 py-1.5 text-xs text-rose-800">
+                        <div className="mt-1.5 flex max-w-2xl items-start gap-2 rounded-lg border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs text-rose-800 break-words">
                           <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-rose-600" />
                           <span>
                             {getPlacementFailureMessage(req.failureCode, req.failureReason, language)}
@@ -409,16 +418,16 @@ export default function AdminTransfersPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                  <div className="flex items-center gap-2.5 flex-wrap lg:flex-nowrap shrink-0">
                     {isPending && (
                       <>
                         {/* Auto Assign Button */}
                         <button
                           type="button"
                           onClick={() => setConfirmAutoReq(req)}
-                          className="flex items-center gap-1.5 rounded-xl border border-[#c3a26c] bg-[#c3a26c]/15 px-3 py-2 text-xs font-semibold text-[#8b6935] hover:bg-[#c3a26c]/25 transition"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#c3a26c] bg-[#c3a26c]/15 px-3 py-2 text-xs font-semibold text-[#8b6935] hover:bg-[#c3a26c]/25 transition whitespace-nowrap"
                         >
-                          <Wand2 className="h-3.5 w-3.5" />
+                          <Wand2 className="h-3.5 w-3.5 shrink-0" />
                           {t("opsTransfers.autoAssignBtn", "Xếp tự động")}
                         </button>
 
@@ -426,9 +435,9 @@ export default function AdminTransfersPage() {
                         <button
                           type="button"
                           onClick={() => setManualModalReq(req)}
-                          className="flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#b08f5a] shadow-sm transition"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#c3a26c] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#b08f5a] shadow-sm transition whitespace-nowrap"
                         >
-                          <DoorClosed className="h-3.5 w-3.5" />
+                          <DoorClosed className="h-3.5 w-3.5 shrink-0" />
                           {t("opsTransfers.manualAssignBtn", "Xếp thủ công")}
                         </button>
 
@@ -436,9 +445,9 @@ export default function AdminTransfersPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmRejectId(req.id)}
-                          className="flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
+                          className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition whitespace-nowrap"
                         >
-                          <XCircle className="h-3.5 w-3.5" />
+                          <XCircle className="h-3.5 w-3.5 shrink-0" />
                           {t("opsTransfers.rejectBtn", "Từ chối")}
                         </button>
                       </>
@@ -450,9 +459,9 @@ export default function AdminTransfersPage() {
                           setTargetRoomNodeId(req.toRoomId || rooms[0]?.id || '');
                           setExecuteModalReq(req);
                         }}
-                        className="flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 shadow-sm transition"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 shadow-sm transition whitespace-nowrap"
                       >
-                        <RefreshCw className="h-3.5 w-3.5" />
+                        <RefreshCw className="h-3.5 w-3.5 shrink-0" />
                         {req.executionStatus === 'FAILED' ? t("opsTransfers.retryBtn", "Thử lại") : t("opsTransfers.executeBtn", "Thực thi chuyển phòng")}
                       </button>
                     )}
@@ -467,7 +476,7 @@ export default function AdminTransfersPage() {
       {/* Manual Assign Room Modal */}
       {manualModalReq && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">{t("opsTransfers.manualModalTitle", "Xếp phòng thủ công")}</h3>
               <p className="text-xs text-stone-500 mt-0.5">
@@ -517,7 +526,7 @@ export default function AdminTransfersPage() {
       {/* Auto Assign Confirm Modal */}
       {confirmAutoReq && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 border-b pb-3 text-stone-800">
               <Wand2 className="h-6 w-6 text-[#c3a26c]" />
               <div>
@@ -555,7 +564,7 @@ export default function AdminTransfersPage() {
       {/* Execute / Retry Transfer Modal */}
       {executeModalReq && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="border-b pb-3">
               <h3 className="font-bold text-lg text-stone-800">
                 {executeModalReq.executionStatus === 'FAILED'
@@ -611,7 +620,7 @@ export default function AdminTransfersPage() {
       {/* Confirm Reject Modal */}
       {confirmRejectId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 border-b pb-3 text-rose-600">
               <AlertCircle className="h-6 w-6" />
               <div>

@@ -747,7 +747,7 @@ export function TicketDetailModal({
                           </span>
                         )}
                       </div>
-                      <h2 className="text-xl font-semibold text-stone-950 mt-1 truncate">
+                      <h2 className="text-xl font-semibold text-stone-950 mt-1 line-clamp-2 break-words">
                         {ticket.title}
                       </h2>
                     </div>
@@ -895,7 +895,7 @@ export function TicketDetailModal({
                             <MapPin className="h-4 w-4 text-stone-500" />
                             <h3 className="text-sm font-semibold text-stone-700">{t('opsTickets.locationTitle', 'Vị trí')}</h3>
                           </div>
-                          <div className="grid grid-cols-3 gap-3 pl-6">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pl-6">
                             <div className="text-sm text-stone-600">
                               {t('opsTickets.blockLabel', 'Khu:')}{' '}
                               <span className="font-medium text-stone-800">
@@ -1276,10 +1276,10 @@ export function TicketDetailModal({
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
-              className="relative w-full max-w-md rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl border border-white/60 bg-[#f3eee6] shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-red-100/60 to-red-50/30 px-5 py-4 border-b border-white/40">
+              <div className="bg-gradient-to-r from-red-100/60 to-red-50/30 px-5 py-4 border-b border-white/40 shrink-0">
                 <div className="flex items-center gap-2">
                   <XCircle className="h-5 w-5 text-red-600" />
                   <h2 className="text-base font-semibold text-stone-950">
@@ -1290,7 +1290,7 @@ export function TicketDetailModal({
                   {t('opsTickets.rejectModalSubtitle', 'Nhập lý do từ chối cụ thể để thông báo cho sinh viên (tối thiểu 10 ký tự)')}
                 </p>
               </div>
-              <div className="p-5 space-y-3">
+              <div className="p-5 space-y-3 overflow-y-auto">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-stone-700">{t('opsTickets.rejectReasonLabel', 'Lý do từ chối *')}</span>
                   <span
